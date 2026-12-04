@@ -4,6 +4,23 @@ All notable changes to howlden are documented here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
+### Added
+
+- The website in four languages: English, Portuguese, Spanish and Japanese. Each language has its own home page and guide index with hreflang links, its own search index, and a language menu that remembers the choice. Every visible string, aria label, alt text and meta tag comes from `scripts/site/i18n/`, and `npm run site:i18n` (also part of `npm run site:check`) fails when a language is missing a string.
+- The README in Spanish and Japanese, next to the Portuguese one in `i18n/`.
+
+### Changed
+
+- A new look for the website: a fire lookout radio station. Original drawings of the lookout tower, the pack's mesh of towers and a radio for the 404 page; a tuning dial under the top bar whose needle follows the section in view; the demo as a radio console with VU meters and a magic eye that closes as the friends connect; tour pictures that arrive like slow scan TV; invites shown as QSL cards. Light and dark themes both follow the system until you pick one. Notes in `scripts/site/DESIGN.md`.
+- The website now uses Monsoon 0.2.1, Voodoo.js 1.1.1 and glyphfox 1.3.1 icons, and its footer credits all three.
+- CI uses actions/checkout and actions/setup-node v7, so it no longer runs on the deprecated Node 20 action runtime.
+
+### Fixed
+
+- The backup test could fail at random: it checked that the encrypted file did not contain the letters "Ana", which base64 ciphertext sometimes does. It now looks for the name as a JSON value.
+
 ## [0.2.0] - 2026-10-17
 
 ### Added
@@ -75,6 +92,7 @@ All notable changes to howlden are documented here. The format follows [Keep a C
 - A guest who is refused no longer ends up in either friends list.
 - The landing preview, the mesh illustration and a guide still said 8 people: everything now says 5.
 
+[0.3.0]: https://github.com/kwy404/howlden/releases/tag/v0.3.0
 [0.2.0]: https://github.com/kwy404/howlden/releases/tag/v0.2.0
 [0.1.1]: https://github.com/kwy404/howlden/releases/tag/v0.1.1
 
