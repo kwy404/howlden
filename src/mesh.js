@@ -11,6 +11,10 @@
 // 4. The relay is the online member who joined first. It forwards broadcasts
 //    to members who could not open a direct link to the sender. When the
 //    relay leaves, every peer elects the next one with the same rule.
+// 5. Members who already know each other find each other again without any
+//    invite: dial(), answerDial() and completeDial() open a link whose offer
+//    and answer travel through some other channel (see presence.js). When two
+//    links to the same peer open at once, both ends keep the same one.
 //
 // The protocol only needs links with offer(), answer(), complete(), send()
 // and close(), so tests run it over an in-memory transport.
@@ -21,9 +25,9 @@ import { randomId } from './crypto.js';
 export const MAX_MEMBERS = 5;
 /** Direct conversations and 1 to 1 calls always have exactly two people. */
 export const DIRECT_MEMBERS = 2;
-/** App message types a held link may exchange before it is let in (identity proof and pairing confirmation). */
-export const HELD_TYPES = new Set(['id-hello', 'id-proof', 'pair']);
 export const INTRO_TIMEOUT = 30000;
+/** A link younger than this is never treated as stale when the other side asks for a new one. */
+export const FRESH_LINK_MS = 8000;
 
 /** The online member who joined first, by joinedAt then id. */
 export function electRelay(members) {
@@ -33,6 +37,18 @@ export function electRelay(members) {
     if (!best || m.joinedAt < best.joinedAt || (m.joinedAt === best.joinedAt && m.id < best.id)) best = m;
   }
   return best ? best.id : null;
+}
+
+/**
+ * Of two links to the same peer, the one both ends keep: the one offered by
+ * the smaller id, then the one with the smaller session id. Both ends know
+ * who offered each link and its session id, so they always agree.
+ */
+export function preferLink(a, b, selfId, peerId) {
+  const first = selfId < peerId ? selfId : peerId;
+  const aFirst = a.by === first;
+  if (aFirst !== (b.by === first)) return aFirst ? a : b;
+  return String(a.sid || '') <= String(b.sid || '') ? a : b;
 }
 
 /** Peers the relay should forward a broadcast to: linked to the relay but not to the origin. */
@@ -107,24 +123,24 @@ export class Mesh extends Emitter {
    * @param {number} [options.max]
    * @param {() => number} [options.now]
    */
-  constructor({ self, den, transport, host = false, max = MAX_MEMBERS, now = () => Date.now(), introTimeout = INTRO_TIMEOUT }) {
+  constructor({ self, den, transport, host = false, joinedAt = null, max = MAX_MEMBERS, now = () => Date.now(), introTimeout = INTRO_TIMEOUT }) {
     super();
     this.now = now;
     this.max = max;
     this.introTimeout = introTimeout;
     this.transport = transport;
     this.den = { ...den };
-    this.self = { id: self.id, name: self.name, avatar: cleanAvatar(self.avatar), ...cleanExtras(self), joinedAt: host ? now() : null, online: true };
+    this.self = { id: self.id, name: self.name, avatar: cleanAvatar(self.avatar), ...cleanExtras(self), joinedAt: joinedAt ?? (host ? now() : null), online: true };
     this.members = new Map([[this.self.id, this.self]]);
     this.links = new Map();
     this.peerLinks = new Map();
     this.pending = new Map();
     this.answeredInvites = new Map();
     this.answeredSids = new Set();
-    this.held = new Map();
+    this.dialing = new Map();
     this.outgoing = new Map();
     this.timers = new Set();
-    this.relay = host ? this.self.id : null;
+    this.relay = host || joinedAt != null ? this.self.id : null;
     this.introducer = null;
     this.seen = new Map();
     this.closed = false;
@@ -153,6 +169,7 @@ export class Mesh extends Emitter {
       if (have) {
         have.name ||= m.name;
         have.avatar ||= m.avatar;
+        have.joinedAt ??= m.joinedAt ?? null;
       } else {
         this.members.set(m.id, { id: m.id, name: String(m.name || 'member'), avatar: m.avatar || '', joinedAt: m.joinedAt ?? null, online: false });
       }
@@ -177,6 +194,8 @@ export class Mesh extends Emitter {
     const inviteId = randomId(6);
     const link = this._newLink();
     link.introduce = true;
+    link.by = this.self.id;
+    link.sid = inviteId;
     this.pending.set(inviteId, { link, createdAt: this.now() });
     const sdp = await link.offer();
     return { inviteId, sdp, full: this.full };
@@ -191,7 +210,7 @@ export class Mesh extends Emitter {
   }
 
   /** Host side: apply a reply code. */
-  async acceptReply(reply, { hold = false } = {}) {
+  async acceptReply(reply) {
     const p = this.pending.get(reply.inviteId);
     // The same reply twice (pasted again, or delivered by another tab or relay) is not an error.
     if (!p && this.answeredInvites.has(reply.inviteId)) throw new MeshError('answered', 'This reply was already used.');
@@ -205,7 +224,6 @@ export class Mesh extends Emitter {
     this.answeredInvites.set(reply.inviteId, reply.peer.id);
     p.link.peerId = reply.peer.id;
     p.link.peer = reply.peer;
-    p.link.hold = hold;
     await p.link.complete(reply.sdp);
     return p.link;
   }
@@ -216,6 +234,8 @@ export class Mesh extends Emitter {
     const link = this._newLink();
     link.peerId = invite.host.id;
     link.peer = invite.host;
+    link.by = invite.host.id;
+    link.sid = invite.inviteId;
     this.introducer = invite.host.id;
     const sdp = await link.answer(invite.sdp);
     return { inviteId: invite.inviteId, denId: this.den.id, peer: { id: this.self.id, name: this.self.name, avatar: this.self.avatar }, sdp };
@@ -235,7 +255,7 @@ export class Mesh extends Emitter {
   sendTo(peerId, body) {
     const env = { t: 'm', id: randomId(8), from: this.self.id, to: peerId, body };
     this._remember(env.id);
-    const direct = this.links.get(peerId) || this.held.get(peerId);
+    const direct = this.links.get(peerId);
     if (direct) return this._send(direct, env);
     const relay = this.links.get(this.relay);
     if (relay) return this._send(relay, env);
@@ -258,11 +278,12 @@ export class Mesh extends Emitter {
    * invite answered before its conversation id was known). This peer acts as
    * the introducer of the other side.
    */
-  adopt(link, peer, { hold = false } = {}) {
+  adopt(link, peer, { sid = '' } = {}) {
     link.peerId = peer.id;
     link.peer = peer;
     link.introduce = true;
-    link.hold = hold;
+    link.by = this.self.id;
+    link.sid = sid;
     link.onopen = () => this._onOpen(link);
     link.onmessage = (data) => this._onRaw(link, data);
     link.onclose = () => this._onClose(link);
@@ -270,30 +291,85 @@ export class Mesh extends Emitter {
     if (link.open) this._onOpen(link);
   }
 
-  /**
-   * Let a held link in: a guest who joined with six words waits here until the
-   * inviter confirms the words (or recognizes a known friend's key).
-   */
-  release(peerId) {
-    const link = this.held.get(peerId);
-    if (!link) return false;
-    this.held.delete(peerId);
-    link.hold = false;
-    const queue = link.queue || [];
-    link.queue = [];
-    this._onOpen(link);
-    for (const data of queue) this._onRaw(link, data);
+  // Finding known members again (the offer and answer travel outside the mesh)
+
+  /** Whether a link with this peer is open or being opened. */
+  connecting(peerId) {
+    if (this.links.has(peerId)) return true;
+    for (const l of this.outgoing.values()) if (l.peerId === peerId) return true;
+    for (const l of this.dialing.values()) if (l.peerId === peerId) return true;
+    return false;
+  }
+
+  /** Room for one more online person, or the peer is online already. */
+  hasRoom(peerId) {
+    return this.onlineCount() < this.max || !!this.members.get(peerId)?.online;
+  }
+
+  /** Close the link with a peer when the other side no longer has it (it reloaded or lost the network). */
+  dropStale(peerId, minAge = FRESH_LINK_MS) {
+    const link = this.links.get(peerId);
+    if (!link || this.now() - (link.openedAt || 0) < minAge) return false;
+    link.close();
     return true;
   }
 
-  /** Turn a held link away with a reason the guest's app can show. */
-  refuse(peerId, reason = 'refused') {
-    const link = this.held.get(peerId);
-    if (!link) return false;
-    this.held.delete(peerId);
-    this._send(link, { t: 'refused', reason });
-    setTimeout(() => link.close(), 200);
+  /** Offer a link to a known member. Returns { sid, sdp } to send them. */
+  async dial(peerId) {
+    if (this.closed) throw new MeshError('closed', 'This den was closed.');
+    if (peerId === this.self.id) throw new MeshError('self', 'That is me.');
+    if (!this.hasRoom(peerId)) throw new MeshError('full', 'This den is full.');
+    const sid = randomId(6);
+    const link = this._newLink();
+    Object.assign(link, { peerId, peer: this.members.get(peerId) || { id: peerId, name: 'member' }, by: this.self.id, sid, quiet: true });
+    this.outgoing.set(sid, link);
+    const sdp = await link.offer();
+    if (this.closed) {
+      link.close();
+      throw new MeshError('closed', 'This den was closed.');
+    }
+    this._expire(sid, link);
+    return { sid, sdp };
+  }
+
+  /** Answer a dial from a known member. Returns the answer sdp, or null for a repeat. */
+  async answerDial(peerId, sid, sdp) {
+    if (this.closed || peerId === this.self.id || this.answeredSids.has(sid)) return null;
+    if (!this.hasRoom(peerId)) throw new MeshError('full', 'This den is full.');
+    this.answeredSids.add(sid);
+    // They dial only when they have no link with me: an old one here is stale.
+    this.dropStale(peerId);
+    if (!this.members.has(peerId)) this.members.set(peerId, { id: peerId, name: 'member', avatar: '', joinedAt: null, online: false });
+    const link = this._newLink();
+    Object.assign(link, { peerId, peer: this.members.get(peerId), by: peerId, sid, quiet: true });
+    this.dialing.set(sid, link);
+    const answer = await link.answer(sdp);
+    if (this.closed) {
+      link.close();
+      return null;
+    }
+    this._expire(sid, link);
+    return answer;
+  }
+
+  /** Finish a dial with the answer. */
+  async completeDial(peerId, sid, sdp) {
+    const link = this.outgoing.get(sid);
+    if (!link || link.peerId !== peerId) return false;
+    this.outgoing.delete(sid);
+    this.dialing.set(sid, link);
+    await link.complete(sdp);
     return true;
+  }
+
+  _expire(sid, link) {
+    const timer = setTimeout(() => {
+      this.timers.delete(timer);
+      this.outgoing.delete(sid);
+      this.dialing.delete(sid);
+      if (!link.open) link.close();
+    }, this.introTimeout);
+    this.timers.add(timer);
   }
 
   /** Leave the den: say goodbye and close every link. */
@@ -304,9 +380,9 @@ export class Mesh extends Emitter {
     for (const t of this.timers) clearTimeout(t);
     this.timers.clear();
     for (const { link } of this.pending.values()) link.close();
-    for (const link of this.held.values()) link.close();
-    this.held.clear();
     for (const link of this.outgoing.values()) link.close();
+    for (const link of this.dialing.values()) link.close();
+    this.dialing.clear();
     for (const link of [...this.links.values()]) link.close();
     this.pending.clear();
     this.outgoing.clear();
@@ -320,7 +396,7 @@ export class Mesh extends Emitter {
     link.onopen = () => this._onOpen(link);
     link.onmessage = (data) => this._onRaw(link, data);
     link.onclose = () => this._onClose(link);
-    link.onfail = (reason) => this.emit('link-failed', { peerId: link.peerId, reason, link });
+    link.onfail = (reason) => !link.quiet && this.emit('link-failed', { peerId: link.peerId, reason, link });
     return link;
   }
 
@@ -347,9 +423,16 @@ export class Mesh extends Emitter {
     if (this.closed) return link.close();
     const id = link.peerId;
     if (!id) return;
+    for (const [sid, l] of this.dialing) if (l === link) this.dialing.delete(sid);
     const prior = this.links.get(id);
-    if (prior && prior !== link) prior.close();
+    if (prior && prior !== link && !prior.closed) {
+      // Two links opened at once (an invite and a reconnect, or both sides
+      // dialing): keep the one the other end keeps too.
+      if (preferLink(prior, link, this.self.id, id) === prior && this.now() - (prior.openedAt || 0) < FRESH_LINK_MS) return link.close();
+    }
+    link.openedAt = this.now();
     this.links.set(id, link);
+    if (prior && prior !== link) prior.close();
     if (link.introduce) {
       if (this.onlineCount() >= this.max && !this.members.get(id)?.online) {
         const count = this.onlineCount();
@@ -359,15 +442,9 @@ export class Mesh extends Emitter {
         setTimeout(() => link.close(), 200);
         return;
       }
-      if (link.hold) {
-        this.links.delete(id);
-        link.queue = [];
-        this.held.set(id, link);
-        this.emit('held', { peerId: id, link, peer: link.peer });
-        return;
-      }
       const have = this.members.get(id);
-      const member = { id, name: link.peer?.name || have?.name || 'member', avatar: link.peer?.avatar || have?.avatar || '', joinedAt: this.now(), online: true };
+      // A member coming back keeps their place (it decides who relays).
+      const member = { ...have, id, name: link.peer?.name || have?.name || 'member', avatar: link.peer?.avatar || have?.avatar || '', joinedAt: have?.joinedAt ?? this.now(), online: true };
       this.members.set(id, member);
       this._send(link, { t: 'welcome', den: this.den, relay: this.relay, members: this.memberList(), you: { joinedAt: member.joinedAt } });
       for (const [other, l] of this.links) if (other !== id) this._send(l, { t: 'joined', peer: publicMember(member) });
@@ -384,12 +461,8 @@ export class Mesh extends Emitter {
 
   _onClose(link) {
     const id = link.peerId;
-    if (id && this.held.get(id) === link) {
-      this.held.delete(id);
-      this.emit('held-close', { peerId: id });
-      return;
-    }
     for (const [sid, l] of this.outgoing) if (l === link) this.outgoing.delete(sid);
+    for (const [sid, l] of this.dialing) if (l === link) this.dialing.delete(sid);
     if (!id || this.links.get(id) !== link) return;
     this.links.delete(id);
     this.peerLinks.delete(id);
@@ -419,15 +492,7 @@ export class Mesh extends Emitter {
     }
     if (!msg || typeof msg.t !== 'string') return;
     const from = link.peerId;
-    if (from && link.hold && this.held.get(from) === link) {
-      if (msg.t === 'm' && msg.to === this.self.id && msg.from === from && HELD_TYPES.has(msg.body?.type)) {
-        this.emit('message', { from, body: msg.body, id: msg.id, via: from, direct: true, held: true });
-      } else if (link.queue.length < 200) {
-        link.queue.push(data);
-      }
-      return;
-    }
-    // Only links that made it into the mesh may talk (a refused guest may not).
+    // Only links that made it into the mesh may talk (a guest turned away from a full den may not).
     if (!from || this.links.get(from) !== link) return;
     try {
       await this._handle(link, from, msg);
@@ -450,6 +515,8 @@ export class Mesh extends Emitter {
         this.members.set(from, m);
         this.peerLinks.set(from, new Set(msg.links || []));
         if (!this.relay && msg.relay) this.relay = msg.relay;
+        // Members who found each other again agree on the relay by the same rule.
+        if (this.introducer !== from || this.welcomed) this._elect();
         this.emit('members', this.memberList());
         return;
       }
@@ -466,6 +533,7 @@ export class Mesh extends Emitter {
           if (m.online && !linked) expected.push(m.id);
         }
         this.relay = msg.relay || from;
+        this.welcomed = true;
         this.emit('welcome', { den: this.den, members: this.memberList(), expected });
         this.emit('members', this.memberList());
         await Promise.all(expected.map((id) => this._introduce(id)));
@@ -506,10 +574,6 @@ export class Mesh extends Emitter {
         link.close();
         return;
       }
-      case 'refused':
-        if (from !== this.introducer) return;
-        this.emit('refused', { reason: String(msg.reason || 'refused').slice(0, 40) });
-        return;
       case 'full':
         if (from !== this.introducer) return;
         this.emit('full', { max: Number(msg.max) || this.max, count: Number(msg.count) || Number(msg.max) || this.max });
@@ -527,6 +591,8 @@ export class Mesh extends Emitter {
     const link = this._newLink();
     link.peerId = targetId;
     link.peer = this.members.get(targetId);
+    link.by = this.self.id;
+    link.sid = sid;
     this.outgoing.set(sid, link);
     const sdp = await link.offer();
     if (this.closed) return link.close();
@@ -562,6 +628,8 @@ export class Mesh extends Emitter {
       const link = this._newLink();
       link.peerId = msg.from;
       link.peer = this.members.get(msg.from);
+      link.by = msg.from;
+      link.sid = msg.sid;
       const sdp = await link.answer(msg.sdp);
       if (this.closed) return link.close();
       this._routeSignal({ t: 'signal', to: msg.from, from: this.self.id, sid: msg.sid, kind: 'answer', sdp }, arrival);

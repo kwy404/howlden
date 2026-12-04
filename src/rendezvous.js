@@ -67,6 +67,8 @@ export class ReplayGuard {
     if (msg.ts < t - this.maxAge || msg.ts > t + this.skew) return false;
     if (this.seen.has(msg.n)) return false;
     this.seen.add(msg.n);
+    // Long lived rooms see many messages: forget the oldest nonces, they are too old by then anyway.
+    if (this.seen.size > 4000) this.seen.delete(this.seen.values().next().value);
     return true;
   }
 }
