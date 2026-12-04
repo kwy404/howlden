@@ -9,7 +9,7 @@ import { glyphSymbols } from './glyphs.mjs';
 import { LANGS, STR, fmt } from './i18n.mjs';
 
 export const SITE = 'https://kwy404.github.io/howlden/';
-export const VERSION = '0.3.0';
+export const VERSION = '0.3.1';
 export const GITHUB = 'https://github.com/kwy404/howlden';
 export const AUTHOR_GH = 'https://github.com/kwy404';
 export const AUTHOR_IN = 'https://www.linkedin.com/in/alexandre-silva-173687256/';

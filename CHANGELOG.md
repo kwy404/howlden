@@ -4,6 +4,21 @@ All notable changes to howlden are documented here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-04
+
+### Changed
+
+- The app no longer uses the browser's own form controls. Switches, checkboxes, radio cards, selects, sliders, the accent color picker and the backup file picker are Voodoo.js components drawn with the app's colors in both themes, with labels, keyboard support (the slider takes arrow keys, Page Up and Down, Home and End) and the same settings behind them. The app now loads Monsoon 0.2.1.
+- The pictures in the tour, the use cases, the guides and the guide cards are redrawn in the lookout palette of the website, with forest ridges, pine rows and the fire lookout on the far ridge, instead of the old purple drawings under a color filter.
+- Every guide is now also in Portuguese, Spanish and Japanese. The guide index, the home page, the footer, search and the sitemap of each language link to the guides in that language.
+- CI also runs on Node 24.
+
+### Fixed
+
+- The 404 page works on the local server: `scripts/serve.mjs` also answers under `/howlden/`, the base path of GitHub Pages. Search results on the 404 page pointed to a broken address and now open the right page.
+- The create channel dialog labeled the channel type as "Channel name".
+- A wrong answer in the friendly check at sign up logged an error when its shake animation ended.
+
 ## [0.3.0] - 2026-12-04
 
 ### Added
@@ -92,6 +107,7 @@ All notable changes to howlden are documented here. The format follows [Keep a C
 - A guest who is refused no longer ends up in either friends list.
 - The landing preview, the mesh illustration and a guide still said 8 people: everything now says 5.
 
+[0.3.1]: https://github.com/kwy404/howlden/releases/tag/v0.3.1
 [0.3.0]: https://github.com/kwy404/howlden/releases/tag/v0.3.0
 [0.2.0]: https://github.com/kwy404/howlden/releases/tag/v0.2.0
 [0.1.1]: https://github.com/kwy404/howlden/releases/tag/v0.1.1
