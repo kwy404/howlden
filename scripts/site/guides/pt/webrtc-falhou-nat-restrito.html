@@ -1,0 +1,87 @@
+<!--meta
+{
+  "slug": "pt/webrtc-falhou-nat-restrito",
+  "lang": "pt-BR",
+  "en": "webrtc-connection-failed-strict-nat",
+  "title": "Quando a conexão falha | howlden",
+  "description": "Por que dois navegadores às vezes não se alcançam, as verificações rápidas que resolvem a maioria dos casos e como adicionar um relay TURN.",
+  "h1": "Quando a conexão falha",
+  "lede": "Por que dois navegadores às vezes não se alcançam, as verificações rápidas que resolvem muitos casos e como um relay TURN faz a conexão passar quando mais nada funciona.",
+  "short": "Quando a conexão falha",
+  "icon": "strict-nat",
+  "scene": "relay-bridge",
+  "related": [
+    "peer-to-peer-chat-explained",
+    "voice-chat-in-browser-no-download"
+  ],
+  "faq": [
+    {
+      "q": "O que significa conexão falhou?",
+      "a": "Significa que os navegadores tentaram todos os caminhos de rede possíveis entre eles e nenhum funcionou. A causa mais comum é um NAT restrito ou um firewall nos dois lados."
+    },
+    {
+      "q": "O que é NAT restrito?",
+      "a": "É um roteador ou firewall que entrega uma porta pública diferente para cada destino, ou bloqueia tráfego de entrada inesperado e UDP. Conexões diretas passando por ele ficam pouco confiáveis, principalmente quando a outra pessoa também está atrás de um."
+    },
+    {
+      "q": "Eu sempre preciso de um servidor TURN?",
+      "a": "Não. A maioria das redes de casa conecta direto usando só o STUN. Você só precisa de TURN quando o caminho direto falha, normalmente quando as duas pessoas estão em redes restritas."
+    },
+    {
+      "q": "Um servidor TURN consegue ler minhas mensagens ou ouvir minhas chamadas?",
+      "a": "Não. O tráfego WebRTC é criptografado de ponta a ponta com DTLS e SRTP, então o relay só repassa pacotes criptografados. Ele consegue ver endereços IP, horários e quanto dado passou."
+    }
+  ]
+}
+-->
+<section id="what-the-error-means"><h2>O que "conexão falhou" realmente quer dizer</h2>
+<p>Seu amigo digitou as seis palavras e depois nada: a chamada nunca conecta, ou o howlden avisa que a conexão falhou. Num app de conexão direta, essa mensagem quase sempre tem a mesma causa. Os dois navegadores não encontraram nenhum caminho de rede entre eles. O handshake funcionou direitinho (essa parte viaja lacrada pelos relays), mas a conexão de verdade entre os dois aparelhos foi bloqueada em algum ponto do caminho.</p>
+<p>Este guia explica por que isso acontece, como descobrir em que tipo de rede você está e quando um servidor TURN é a solução de verdade. Uma lembrança rápida antes: o howlden não tem servidor no meio. Cada par de pessoas se conecta direto com WebRTC, então, se dois navegadores não se alcançam, não existe plano B a menos que você mesmo providencie um. Se esse modelo é novidade para você, <a href="chat-p2p-explicado.html">como o howlden funciona</a> mostra o básico.</p>
+</section>
+<section id="nat-in-plain-words"><h2>NAT em palavras simples</h2>
+<p>Seu celular ou notebook quase nunca tem um endereço público de internet só dele. Ele fica atrás de um roteador que faz NAT (tradução de endereços de rede): vários aparelhos dividem um endereço público, e o roteador mantém uma tabela de qual conversa de saída pertence a qual aparelho. As respostas a algo que você enviou passam. Pacotes inesperados vindos de fora são descartados.</p>
+<p>Isso é um problema para chamadas diretas, porque cada lado parece um desconhecido para o outro. O WebRTC contorna isso com o ICE. Os dois navegadores perguntam a um servidor STUN "qual é o meu endereço público?", os endereços viajam dentro do handshake lacrado, e então os dois navegadores enviam sondas um para o outro quase no mesmo instante. Cada roteador vê primeiro um pacote de saída, abre uma porta para a resposta, e as sondas se encontram no meio do caminho. Esse truque funciona na maioria das redes de casa.</p>
+<p>Ele falha no que o pessoal chama de <strong>NAT restrito</strong> (um nome técnico é NAT simétrico). Esses roteadores escolhem uma porta pública diferente para cada destino, então o endereço que o STUN informou não é o que as sondas do seu amigo precisam acertar. Algumas redes também bloqueiam UDP, o transporte que o WebRTC prefere, ou permitem apenas tráfego web comum. Isso aparece em alguns escritórios, escolas, hotéis, aeroportos e operadoras móveis. Se só um dos lados é restrito, o outro muitas vezes ainda consegue passar. Quando os dois lados são restritos, o caminho direto geralmente some.</p>
+</section>
+<section id="candidate-types"><h2>As três formas de o ICE conectar</h2>
+<p>Cada endereço possível que o ICE reúne se chama candidato. Existem três tipos:</p>
+<table><thead><tr><th>Tipo de candidato</th><th>De onde vem</th><th>Quando funciona</th></tr></thead><tbody>
+<tr><td>Host</td><td>O endereço local do seu aparelho</td><td>As duas pessoas na mesma rede</td></tr>
+<tr><td>Server reflexive (srflx)</td><td>Seu endereço público, descoberto pelo STUN</td><td>A maioria das redes de casa e muitas redes móveis</td></tr>
+<tr><td>Relay</td><td>Um endereço num servidor TURN que você configurou</td><td>Quase em qualquer lugar, inclusive com NAT restrito nos dois lados</td></tr>
+</tbody></table>
+<p>O howlden consegue os dois primeiros de graça: ele faz uma única pergunta aos servidores STUN públicos do Google, e eles nunca veem suas mensagens nem suas chamadas. O terceiro só existe se houver um servidor TURN configurado, porque um relay precisa ser uma máquina de verdade na internet repassando o tráfego, e o howlden propositalmente não mantém servidor nenhum.</p>
+</section>
+<section id="try-these-first"><h2>O que tentar antes de configurar o TURN</h2>
+<ol>
+<li><strong>Troque a rede de uma das pessoas.</strong> Passar um dos lados para outra rede, como o hotspot do celular ou o Wi-Fi de casa, é o teste mais rápido. Se conectar, a rede original era o bloqueio. As operadoras móveis variam bastante, então teste em vez de supor.</li>
+<li><strong>Desligue a VPN.</strong> Algumas VPNs bloqueiam UDP ou desviam o tráfego de um jeito que quebra as sondas. Teste primeiro com ela desligada, depois ligada, e compare.</li>
+<li><strong>Confira extensões e configurações do navegador.</strong> Algumas extensões de privacidade limitam ou desativam o WebRTC para esconder o seu endereço local. Tente uma janela privada sem extensões, ou outro navegador.</li>
+<li><strong>Faça um convite novo.</strong> Os endereços dentro de um convite antigo podem ficar desatualizados quando o notebook troca de Wi-Fi ou o celular passa para os dados móveis. Um novo conjunto de seis palavras coleta endereços novos.</li>
+<li><strong>Olhe os detalhes.</strong> No Chrome, abra <code>chrome://webrtc-internals</code>, e no Firefox, <code>about:webrtc</code>. Se você vê candidatos do tipo "srflx" nos dois lados, mas nenhum par chega a funcionar, o NAT restrito é a causa provável. Se não aparece nenhum candidato srflx, algo está bloqueando o STUN, geralmente um firewall.</li>
+</ol>
+<p>Numa den, lembre que cada par de membros tem a sua própria conexão. É comum uma pessoa numa rede restrita alcançar alguns membros e outros não. Esse padrão é uma pista forte de que o problema é a rede, não o app.</p>
+</section>
+<section id="adding-a-turn-server"><h2>Adicionando um servidor TURN no howlden</h2>
+<p>Quando os dois lados estão mesmo travados, um relay TURN é a solução. Ele recebe os pacotes criptografados de um navegador e repassa para o outro. Como o WebRTC criptografa toda conexão de ponta a ponta com DTLS (e SRTP para áudio e vídeo), o relay não consegue ler suas mensagens nem ouvir sua chamada. Ele vê o que qualquer operador de rede veria: os endereços IP envolvidos, quando você conectou e mais ou menos quanto dado passou. Um relay que você mesmo mantém, ou um mantido por alguém de confiança, é a melhor escolha.</p>
+<p>O howlden percebe quando uma conexão falha, explica em palavras simples e deixa você adicionar o seu próprio servidor TURN nas configurações. Os dados ficam guardados só no armazenamento local do seu navegador. Você precisa de três coisas de quem mantém o servidor:</p>
+<ul>
+<li>um endereço de servidor como <code>turn:turn.example.com:3478</code> e, de preferência, um endereço <code>turns:</code> na porta 443 para redes que só permitem tráfego web,</li>
+<li>um nome de usuário,</li>
+<li>uma credencial (a senha do relay).</li>
+</ul>
+<p>Muitas vezes basta uma pessoa ter um TURN configurado, já que o outro lado costuma conseguir alcançar o endereço público do relay. Adicionar nos dois lados é a configuração mais confiável quando as duas redes são restritas.</p>
+<aside class="note"><p>Um relay só é usado pelos pares que precisam dele. O ICE prefere caminhos diretos, então os membros que conseguem se conectar direto continuam fazendo isso, e só o par travado pega o desvio.</p></aside>
+</section>
+<section id="where-turn-servers-come-from"><h2>De onde vêm os servidores TURN, com sinceridade</h2>
+<p>Não existe um relay gratuito mágico para indicarmos, e não vamos prometer que algum servidor gratuito específico funciona ou continua funcionando. Suas opções realistas são:</p>
+<ul>
+<li><strong>Mantenha o seu.</strong> O coturn é um servidor TURN de código aberto muito usado. Uma máquina pequena na nuvem com endereço IP público dá conta de uns poucos amigos. O custo principal é a banda, porque toda chamada retransmitida passa por essa máquina, e o vídeo pesa rápido.</li>
+<li><strong>Use um serviço de TURN hospedado.</strong> Várias empresas vendem acesso a TURN cobrado por tráfego. Leia os termos de privacidade, já que elas vão ver metadados da conexão.</li>
+<li><strong>Pergunte na sua organização.</strong> Se a rede restrita é a do trabalho ou da escola, o pessoal de TI pode já ter um relay ou topar liberar o tráfego WebRTC.</li>
+</ul>
+<p>Lembre que um relay adiciona um pouco de atraso, porque os pacotes fazem um desvio, então um caminho direto continua sendo a experiência melhor quando você consegue um.</p>
+</section>
+<section id="try-again"><h2>Tente de novo</h2>
+<p>Muitas falhas de conexão se resumem a uma única rede restrita, e trocar de rede resolve boa parte delas. <a href="../app/">Abra a sua den</a>, tente um convite novo a partir de outra rede e, se funcionar, você já sabe exatamente o que levar para o pessoal de TI ou para a recepção do hotel. Para entender melhor as peças envolvidas, leia <a href="chat-p2p-explicado.html">como o howlden funciona</a>. Depois <a href="../app/">volte para a den</a>.</p>
+</section>

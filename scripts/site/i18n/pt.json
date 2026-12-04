@@ -584,27 +584,7 @@
     "kicker": "Guias",
     "title": "Guias da torre de vigia",
     "text": "Quatro guias curtos, em palavras simples.",
-    "all": "Todos os guias",
-    "inEnglish": "Em inglês",
-    "inPortuguese": "Em português",
-    "items": {
-      "chat-without-signing-up": {
-        "short": "Primeiros passos",
-        "description": "Como abrir um den só com um nome e um avatar, como os amigos entram com seis palavras e o que você abre mão sem uma conta."
-      },
-      "voice-chat-in-browser-no-download": {
-        "short": "Chamadas de voz e vídeo",
-        "description": "Como iniciar uma chamada no navegador, resolver permissões do microfone, compartilhar câmera ou tela e manter o som limpo."
-      },
-      "peer-to-peer-chat-explained": {
-        "short": "Como o howlden funciona",
-        "description": "Como dois navegadores se encontram, como seis palavras levam o handshake, o que STUN e TURN fazem e onde um den ponto a ponto tem limites."
-      },
-      "webrtc-connection-failed-strict-nat": {
-        "short": "Quando a conexão falha",
-        "description": "Por que dois navegadores às vezes não se alcançam, as checagens rápidas que resolvem a maioria dos casos e como adicionar um relay TURN quando nada mais funciona."
-      }
-    }
+    "all": "Todos os guias"
   },
   "closing": {
     "title": "Sua matilha está esperando. Comece a uivar.",
@@ -615,11 +595,7 @@
     "home": "Início",
     "crumb": "Guias",
     "h1": "Guias da torre de vigia",
-    "lede": "Quatro guias curtos: primeiros passos, chamadas, como a conexão funciona e o que fazer quando ela falha.",
-    "englishTitle": "Guias em inglês",
-    "portugueseTitle": "Guias em português",
-    "portugueseText": "Os mesmos dens, explicados em português do Brasil.",
-    "note": "Os guias completos estão escritos em inglês, e dois deles também em português. Os resumos acima estão no seu idioma."
+    "lede": "Quatro guias curtos: primeiros passos, chamadas, como a conexão funciona e o que fazer quando ela falha."
   },
   "article": {
     "home": "Início",

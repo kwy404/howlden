@@ -281,14 +281,9 @@ export function homeBody({ lang, base: b, guides, qr }) {
   const C = S.compare;
   const rows = C.rows.map(([k, a, c]) => `<tr><th scope="row">${esc(k)}</th><td data-label="${esc(C.serverShort)}">${esc(a)}</td><td data-label="${esc(C.usShort)}">${esc(c)}</td></tr>`).join('');
   const faq = S.faq.items.map(([q, a], i) => `<details class="lk-faq-item"${i === 0 ? ' open' : ''}><summary><h3>${esc(q)}</h3>${icon('chevron', 'ic lk-chev')}</summary><div class="lk-faq-a"><p>${esc(a)}</p></div></details>`).join('');
-  const hl = lang === 'en' ? '' : ' hreflang="en"';
-  const guideCards = guides.slice(0, 4).map((g) => {
-    const tr = S.guides.items[g.slug] || g;
-    const local = g.local && g.local[lang];
-    const href = local ? `${b}${local}.html` : `${b}${g.slug}.html`;
-    const tag = local || lang === 'en' ? '' : `<em class="lk-tag">${S.guides.inEnglish}</em>`;
-    return `<li><a href="${href}" class="lk-guide-card"${local ? '' : hl}>${art(g.icon, 'hi hi-lg')}<span class="lk-gc-b"><b>${esc(tr.short)}</b><small>${esc(tr.description)}</small>${tag}</span>${icon('arrow', 'ic lk-go')}</a></li>`;
-  }).join('');
+  // The page of a guide in this language, from its English slug.
+  const gl = (slug) => `${b}${(guides.find((g) => g.en === slug) || { slug }).slug}.html`;
+  const guideCards = guides.slice(0, 4).map((g) => `<li><a href="${b}${g.slug}.html" class="lk-guide-card">${art(g.icon, 'hi hi-lg')}<span class="lk-gc-b"><b>${esc(g.short)}</b><small>${esc(g.description)}</small></span>${icon('arrow', 'ic lk-go')}</a></li>`).join('');
   const M = S.panels;
   return `
 <section class="lk-hero" aria-labelledby="hero-title">
@@ -341,8 +336,8 @@ export function homeBody({ lang, base: b, guides, qr }) {
 </section>
 
 <div class="lk-panels">
-${panel({ id: 'chat', freq: 'CH 1', media: chatMock(S, b), kicker: M.chat.kicker, title: M.chat.title, text: M.chat.text, extra: `<a href="${b}chat-without-signing-up.html" class="lk-more"${hl}>${M.chat.more}${icon('arrow')}</a>` })}
-${panel({ id: 'share', flip: true, freq: 'CH 2', media: shareMock(S, b), kicker: M.share.kicker, title: M.share.title, text: M.share.text, extra: `<ul class="lk-ticks">${M.share.ticks.map(tick).join('')}</ul><a href="${b}voice-chat-in-browser-no-download.html" class="lk-more"${hl}>${M.share.more}${icon('arrow')}</a>` })}
+${panel({ id: 'chat', freq: 'CH 1', media: chatMock(S, b), kicker: M.chat.kicker, title: M.chat.title, text: M.chat.text, extra: `<a href="${gl('chat-without-signing-up')}" class="lk-more">${M.chat.more}${icon('arrow')}</a>` })}
+${panel({ id: 'share', flip: true, freq: 'CH 2', media: shareMock(S, b), kicker: M.share.kicker, title: M.share.title, text: M.share.text, extra: `<ul class="lk-ticks">${M.share.ticks.map(tick).join('')}</ul><a href="${gl('voice-chat-in-browser-no-download')}" class="lk-more">${M.share.more}${icon('arrow')}</a>` })}
 ${panel({ id: 'account', freq: 'CH 3', media: profileMock(S, b), kicker: M.account.kicker, title: M.account.title, text: M.account.text, extra: `<ul class="lk-ticks">${M.account.ticks.map(tick).join('')}</ul>` })}
 </div>
 
@@ -356,7 +351,7 @@ ${panel({ id: 'account', freq: 'CH 3', media: profileMock(S, b), kicker: M.accou
         <h3 class="lk-h3">${S.invite.qrTitle}</h3>
         <p>${S.invite.qrBody}</p>
         <ul class="lk-ticks">${S.invite.ticks.map(tick).join('')}</ul>
-        <a href="${b}peer-to-peer-chat-explained.html" class="lk-more"${hl}>${S.invite.more}${icon('arrow')}</a>
+        <a href="${gl('peer-to-peer-chat-explained')}" class="lk-more">${S.invite.more}${icon('arrow')}</a>
       </div>
     </div>
   </div>
@@ -392,7 +387,7 @@ ${panel({ id: 'account', freq: 'CH 3', media: profileMock(S, b), kicker: M.accou
         <tbody>${rows}</tbody>
       </table>
     </div>
-    <p class="lk-compare-note">${fmt(C.note, `${b}peer-to-peer-chat-explained.html`)}</p>
+    <p class="lk-compare-note">${fmt(C.note, gl('peer-to-peer-chat-explained'))}</p>
   </div>
 </section>
 
@@ -403,7 +398,7 @@ ${panel({ id: 'account', freq: 'CH 3', media: profileMock(S, b), kicker: M.accou
       <header class="lk-head lk-head-left rv"><p class="lk-kicker"><span class="lk-freq">5</span>${S.mesh.kicker}</p><h2 id="mesh-title" class="lk-h2">${S.mesh.title}</h2></header>
       <p>${S.mesh.p1}</p>
       <p>${S.mesh.p2}</p>
-      <ul class="lk-ticks">${S.mesh.ticks.map((x) => tick(fmt(x, `${b}webrtc-connection-failed-strict-nat.html`))).join('')}</ul>
+      <ul class="lk-ticks">${S.mesh.ticks.map((x) => tick(fmt(x, gl('webrtc-connection-failed-strict-nat')))).join('')}</ul>
     </div>
   </div>
 </section>
@@ -474,7 +469,7 @@ export function homeJsonLd(lang, guides) {
       screenshot: `${SITE}og.png`,
       image: `${SITE}assets/mascot.svg`,
       author: { '@type': 'Person', name: 'Alexandre Kohler', url: 'https://github.com/kwy404', sameAs: ['https://www.linkedin.com/in/alexandre-silva-173687256/'] },
-      hasPart: guides.map((g) => ({ '@type': 'TechArticle', headline: g.h1, url: `${SITE}${g.slug}.html`, inLanguage: 'en' })),
+      hasPart: guides.map((g) => ({ '@type': 'TechArticle', headline: g.h1, url: `${SITE}${g.slug}.html`, inLanguage: g.lang })),
     },
     {
       '@context': 'https://schema.org',

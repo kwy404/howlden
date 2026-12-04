@@ -11,16 +11,18 @@ const words = (html) => html.replace(/<pre[\s\S]*?<\/pre>/g, ' ').replace(/<[^>]
 const attr = (html, re) => (re.exec(html) || [])[1];
 
 const en = readdirSync(join(process.cwd(), 'scripts', 'site', 'guides')).filter((f) => f.endsWith('.html'));
-const pt = readdirSync(join(process.cwd(), 'scripts', 'site', 'guides', 'pt')).filter((f) => f.endsWith('.html'));
 const langs = ['pt', 'es', 'ja'];
+const TAGS = { pt: 'pt-BR', es: 'es', ja: 'ja' };
+const local = Object.fromEntries(langs.map((l) => [l, readdirSync(join(process.cwd(), 'scripts', 'site', 'guides', l)).filter((f) => f.endsWith('.html'))]));
+const translated = langs.flatMap((l) => local[l].map((f) => `${l}/${f}`));
 const homes = ['index.html', 'guides.html', ...langs.flatMap((l) => [`${l}/index.html`, `${l}/guides.html`])];
-const pages = [...homes, '404.html', ...en, ...pt.map((f) => `pt/${f}`)];
+const pages = [...homes, '404.html', ...en, ...translated];
 
 describe('site pages', () => {
-  it('keeps a small set of guides: at most 4 in English and 2 in Portuguese', () => {
+  it('keeps a small set of guides, at most 4, each one translated into pt, es and ja', () => {
     expect(en.length).toBeGreaterThanOrEqual(1);
     expect(en.length).toBeLessThanOrEqual(4);
-    expect(pt.length).toBeLessThanOrEqual(2);
+    for (const l of langs) expect(local[l].length, l).toBe(en.length);
   });
 
   it('has no keyword lists in meta tags or JSON-LD', () => {
@@ -87,26 +89,42 @@ describe('site pages', () => {
     for (const m of html.matchAll(/<script type="application\/ld\+json">\n([\s\S]*?)\n<\/script>/g)) expect(() => JSON.parse(m[1])).not.toThrow();
   });
 
-  it.each([...en, ...pt.map((f) => `pt/${f}`)])('%s is a real guide with canonical, FAQ and 800+ words', (p) => {
+  it.each([...en, ...translated])('%s is a real guide with canonical, FAQ and 800+ words', (p) => {
     const html = read(p);
     expect(html).toContain(`<link rel="canonical" href="${SITE}${p}">`);
     expect(html).toContain('"@type": "FAQPage"');
     expect(html).toContain('"@type": "TechArticle"');
     expect(html).toContain('"@type": "BreadcrumbList"');
     const body = /<div class="guide-prose">([\s\S]*?)<section id="faq"/.exec(html)[1];
-    expect(words(body)).toBeGreaterThanOrEqual(800);
+    // Japanese has no spaces between words: two characters count as one.
+    const size = p.startsWith('ja/') ? body.replace(/<[^>]+>/g, '').replace(/[^\p{L}\p{N}]/gu, '').length / 2 : words(body);
+    expect(size).toBeGreaterThanOrEqual(800);
     expect(html).toMatch(/href="(\.\.\/)?app\/"/);
   });
 
-  it('pairs every Portuguese guide with its English twin through hreflang', () => {
-    for (const f of pt) {
-      const html = read(`pt/${f}`);
-      expect(html).toContain('<html lang="pt-BR">');
+  it('pairs every translated guide with its English twin through hreflang', () => {
+    for (const p of translated) {
+      const html = read(p);
+      const tag = TAGS[p.slice(0, 2)];
+      expect(html).toContain(`<html lang="${tag}">`);
       const enUrl = attr(html, /hreflang="en" href="([^"]+)"/);
       expect(enUrl).toBeTruthy();
       const twin = read(enUrl.slice(SITE.length));
-      expect(twin).toContain(`hreflang="pt-BR" href="${SITE}pt/${f}"`);
+      expect(twin).toContain(`hreflang="${tag}" href="${SITE}${p}"`);
+      for (const t of Object.values(TAGS)) expect(html).toContain(`hreflang="${t}"`);
       expect(html).toContain('hreflang="x-default"');
+    }
+  });
+
+  it('links each guide index and home page to guides in its own language', () => {
+    for (const l of ['en', ...langs]) {
+      for (const page of ['index.html', 'guides.html']) {
+        const html = read(l === 'en' ? page : `${l}/${page}`).replace(/<footer class="lk-foot"[\s\S]*$/, '');
+        const own = l === 'en' ? en : local[l].map((f) => `${l}/${f}`);
+        const linked = [...html.matchAll(/href="(?:\.\.\/)?((?:[a-z]{2}\/)?[a-z0-9-]+\.html)"/g)].map((m) => m[1]).filter((h) => !/(^|\/)(guides|index)\.html$/.test(h));
+        expect(linked.length, `${l}/${page}`).toBeGreaterThan(0);
+        for (const h of linked) expect(own, `${l}/${page} links ${h}`).toContain(h);
+      }
     }
   });
 

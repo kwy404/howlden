@@ -4,7 +4,14 @@ import { LANGS, STR, fmt } from './i18n.mjs';
 import { SITE, UPDATED, art, esc, guidesOf, homeOf, icon, pic } from './layout.mjs';
 import { noSignal } from './radio-art.mjs';
 
-export const words = (html) => html.replace(/<pre[\s\S]*?<\/pre>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+const plain = (html) => html.replace(/<pre[\s\S]*?<\/pre>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ');
+/** Word count. Japanese has no spaces, so there two characters count as a word, about the same reading time. */
+export const words = (html, lang = 'en') =>
+  lang === 'ja' ? Math.round(plain(html).replace(/[^\p{L}\p{N}]/gu, '').length / 2) : plain(html).split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+
+const CODES = { 'pt-BR': 'pt', es: 'es', ja: 'ja' };
+const codeOf = (m) => CODES[m.lang] || 'en';
+const tagOf = (code) => (code === 'pt' ? 'pt-BR' : code);
 
 /** Turns figure placeholders into pictures. */
 function figures(body, base) {
@@ -19,19 +26,20 @@ const faqHtml = (items) => items.map((f, i) => `<details class="lk-faq-item"${i 
 
 export function guideBody(g, all, base) {
   const m = g.meta;
-  const lang = m.lang === 'pt-BR' ? 'pt' : 'en';
+  const lang = codeOf(m);
   const t = STR[lang].article;
   const toc = [...g.body.matchAll(/<section id="([^"]+)"><h2>([\s\S]*?)<\/h2>/g)].map(([, id, h]) => `<li><a href="#${id}">${h}</a></li>`).join('');
-  const minutes = Math.max(3, Math.round(words(g.body) / 220));
-  const same = all.filter((x) => (x.meta.lang === 'pt-BR') === (lang === 'pt') && x.meta.slug !== m.slug);
-  const pick = (m.related || []).map((s) => same.find((x) => x.meta.slug === s)).filter(Boolean);
+  const minutes = Math.max(3, Math.round(words(g.body, lang) / 220));
+  const same = all.filter((x) => codeOf(x.meta) === lang && x.meta.slug !== m.slug);
+  // related names English slugs; a translation picks its own versions of them.
+  const pick = (m.related || []).map((s) => same.find((x) => (x.meta.en || x.meta.slug) === s)).filter(Boolean);
   for (const x of same) if (pick.length < 3 && !pick.includes(x)) pick.push(x);
-  const href = (x) => (lang === 'pt' ? `${x.meta.slug.replace(/^pt\//, '')}.html` : `${x.meta.slug}.html`);
+  const href = (x) => `${x.meta.slug.replace(/^[a-z]{2}\//, '')}.html`;
   const related = pick.slice(0, 3).map((x) => `<li><a href="${href(x)}" class="lk-guide-card">${art(x.meta.icon, 'hi hi-lg')}<span class="lk-gc-b"><b>${esc(x.meta.short)}</b><small>${esc(x.meta.description)}</small></span>${icon('arrow', 'ic lk-go')}</a></li>`).join('');
-  const twin = lang === 'pt' ? `<a class="lk-lang-link" href="../${m.en}.html" hreflang="en" lang="en">${icon('globe')}Read in English</a>` : g.pt ? `<a class="lk-lang-link" href="${g.pt}.html" hreflang="pt-BR" lang="pt-BR">${icon('globe')}Leia em português</a>` : '';
+  const twin = lang === 'en' ? '' : `<a class="lk-lang-link" href="../${m.en}.html" hreflang="en" lang="en">${icon('globe')}Read in English</a>`;
   const sc = SCENES[m.scene];
   return `
-<article class="lk-guide" lang="${lang === 'pt' ? 'pt-BR' : 'en'}">
+<article class="lk-guide" lang="${tagOf(lang)}">
   <header class="lk-guide-hero">
     <div class="wrap lk-guide-hero-grid">
       <div>
@@ -59,14 +67,16 @@ ${figures(g.body, base)}
 export function guideJsonLd(g) {
   const m = g.meta;
   const url = `${SITE}${m.slug}.html`;
-  const pt = m.lang === 'pt-BR';
+  const code = codeOf(m);
+  const tag = tagOf(code);
+  const dir = code === 'en' ? '' : `${code}/`;
   return [
     {
       '@context': 'https://schema.org',
       '@type': 'TechArticle',
       headline: m.h1,
       description: m.description,
-      inLanguage: pt ? 'pt-BR' : 'en',
+      inLanguage: tag,
       url,
       mainEntityOfPage: url,
       image: `${SITE}og/${m.slug.replace('/', '-')}.png`,
@@ -79,34 +89,25 @@ export function guideJsonLd(g) {
     {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      inLanguage: pt ? 'pt-BR' : 'en',
+      inLanguage: tag,
       mainEntity: m.faq.map((f) => ({ '@type': 'Question', name: f.q.replace(/<[^>]+>/g, ''), acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })),
     },
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'howlden', item: pt ? `${SITE}pt/` : SITE },
-        { '@type': 'ListItem', position: 2, name: STR[pt ? 'pt' : 'en'].article.guides, item: `${SITE}${pt ? 'pt/' : ''}guides.html` },
+        { '@type': 'ListItem', position: 1, name: 'howlden', item: `${SITE}${dir}` },
+        { '@type': 'ListItem', position: 2, name: STR[code].article.guides, item: `${SITE}${dir}guides.html` },
         { '@type': 'ListItem', position: 3, name: m.short, item: url },
       ],
     },
   ];
 }
 
-/** The guide index of one language: its own guides first, then English. */
-export function indexBody(lang, base, en, pt) {
-  const S = STR[lang];
-  const t = S.guidesPage;
-  const card = (g, href, own) => {
-    const tr = own ? g.meta : { ...g.meta, ...(S.guides.items[g.meta.slug] || {}) };
-    const tag = own ? '' : `<em class="lk-tag">${S.guides.inEnglish}</em>`;
-    return `<li><a href="${href}" class="lk-guide-card lk-guide-card-big"${own ? '' : ' hreflang="en"'}>${pic(base, g.meta.scene, '', { cls: 'lk-card-pic lk-sstv' })}<span class="lk-gc-b">${art(g.meta.icon, 'hi hi-lg')}<b>${esc(tr.short)}</b><small>${esc(tr.description)}</small>${tag}</span></a></li>`;
-  };
-  const enCards = en.map((g) => card(g, `${base}${g.meta.slug}.html`, lang === 'en')).join('');
-  const ptCards = pt.map((g) => `<li><a href="${base}${g.meta.slug}.html" class="lk-guide-card lk-guide-card-big"${lang === 'pt' ? '' : ' hreflang="pt-BR"'}>${pic(base, g.meta.scene, '', { cls: 'lk-card-pic lk-sstv' })}<span class="lk-gc-b">${art(g.meta.icon, 'hi hi-lg')}<b lang="pt-BR">${esc(g.meta.short)}</b><small lang="pt-BR">${esc(g.meta.description)}</small>${lang === 'pt' ? '' : `<em class="lk-tag">${S.guides.inPortuguese}</em>`}</span></a></li>`).join('');
-  const ptSection = `<section class="lk-band" aria-labelledby="g-pt"><div class="wrap"><header class="lk-head"><p class="lk-kicker"><span class="lk-freq">PT</span>${t.portugueseTitle}</p><h2 id="g-pt" class="lk-h2">${t.portugueseTitle}</h2><p>${t.portugueseText}</p></header><ul class="lk-guides lk-guides-big">${ptCards}</ul></div></section>`;
-  const enSection = `<section class="lk-band${lang === 'pt' ? ' lk-band-log' : ''}" aria-labelledby="g-en"><div class="wrap">${lang === 'en' ? `<h2 id="g-en" class="sr-only">${t.englishTitle}</h2>` : `<header class="lk-head"><p class="lk-kicker"><span class="lk-freq">EN</span>${t.englishTitle}</p><h2 id="g-en" class="lk-h2">${t.englishTitle}</h2>${lang === 'pt' ? '' : `<p>${t.note}</p>`}</header>`}<ul class="lk-guides lk-guides-big">${enCards}</ul></div></section>`;
+/** The guide index of one language: every guide, in that language. */
+export function indexBody(lang, base, list) {
+  const t = STR[lang].guidesPage;
+  const cards = list.map((g) => `<li><a href="${base}${g.meta.slug}.html" class="lk-guide-card lk-guide-card-big">${pic(base, g.meta.scene, '', { cls: 'lk-card-pic lk-sstv' })}<span class="lk-gc-b">${art(g.meta.icon, 'hi hi-lg')}<b>${esc(g.meta.short)}</b><small>${esc(g.meta.description)}</small></span></a></li>`).join('');
   return `
 <section class="lk-guide-hero lk-index-hero">
   <div class="wrap">
@@ -116,10 +117,10 @@ export function indexBody(lang, base, en, pt) {
     <p class="lk-lede">${t.lede}</p>
   </div>
 </section>
-${lang === 'pt' ? `${ptSection}\n${enSection}` : `${enSection}\n${ptSection}`}`;
+<section class="lk-band" aria-labelledby="g-list"><div class="wrap"><h2 id="g-list" class="sr-only">${t.crumb}</h2><ul class="lk-guides lk-guides-big">${cards}</ul></div></section>`;
 }
 
-export function indexJsonLd(lang, en, pt) {
+export function indexJsonLd(lang, list) {
   const S = STR[lang];
   const url = `${SITE}${lang === 'en' ? '' : `${lang}/`}guides.html`;
   return [
@@ -129,7 +130,7 @@ export function indexJsonLd(lang, en, pt) {
       name: S.guidesPage.h1,
       inLanguage: lang === 'pt' ? 'pt-BR' : lang,
       url,
-      hasPart: [...en, ...pt].map((g) => ({ '@type': 'TechArticle', headline: g.meta.h1, url: `${SITE}${g.meta.slug}.html`, inLanguage: g.meta.lang || 'en' })),
+      hasPart: list.map((g) => ({ '@type': 'TechArticle', headline: g.meta.h1, url: `${SITE}${g.meta.slug}.html`, inLanguage: g.meta.lang || 'en' })),
     },
     {
       '@context': 'https://schema.org',

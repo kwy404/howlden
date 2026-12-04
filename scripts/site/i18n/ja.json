@@ -584,27 +584,7 @@
     "kicker": "ガイド",
     "title": "見張り台からのガイド",
     "text": "4本の短いガイドを、やさしい言葉で。",
-    "all": "ガイド一覧",
-    "inEnglish": "英語版",
-    "inPortuguese": "ポルトガル語版",
-    "items": {
-      "chat-without-signing-up": {
-        "short": "はじめ方",
-        "description": "名前とアバターだけで den を始める方法、友だちが6つの単語で参加する方法、アカウントなしで諦めることになるもの。"
-      },
-      "voice-chat-in-browser-no-download": {
-        "short": "音声通話とビデオ通話",
-        "description": "ブラウザで通話を始める方法、マイクの権限の直し方、カメラや画面の共有、音をきれいに保つコツ。"
-      },
-      "peer-to-peer-chat-explained": {
-        "short": "howlden のしくみ",
-        "description": "2つのブラウザがお互いを見つける方法、6つの単語が握手を運ぶしくみ、STUN と TURN の役割、ピアツーピアの den の限界。"
-      },
-      "webrtc-connection-failed-strict-nat": {
-        "short": "接続できないとき",
-        "description": "2つのブラウザがつながらないことがある理由、ほとんどの場合に効く簡単な確認、ほかに手がないときの TURN リレーの追加方法。"
-      }
-    }
+    "all": "ガイド一覧"
   },
   "closing": {
     "title": "仲間が待っています。遠吠えを始めよう。",
@@ -615,11 +595,7 @@
     "home": "ホーム",
     "crumb": "ガイド",
     "h1": "見張り台からのガイド",
-    "lede": "4本の短いガイド：はじめ方、通話、接続のしくみ、つながらないときの対処法。",
-    "englishTitle": "英語のガイド",
-    "portugueseTitle": "ポルトガル語のガイド",
-    "portugueseText": "同じ den の説明を、ブラジルのポルトガル語で。",
-    "note": "ガイド本文は英語で書かれていて、そのうち2本はポルトガル語版もあります。上の概要はお使いの言語で表示しています。"
+    "lede": "4本の短いガイド：はじめ方、通話、接続のしくみ、つながらないときの対処法。"
   },
   "article": {
     "home": "ホーム",

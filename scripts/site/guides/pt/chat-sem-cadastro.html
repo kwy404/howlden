@@ -37,7 +37,7 @@
 </section>
 <section id="como-funciona"><h2>Como funciona sem conta</h2>
 <p>Ao abrir o howlden pela primeira vez, você escolhe um nome de exibição e um avatar. É só isso. Esses dados ficam guardados apenas no armazenamento local do seu navegador. Não existe um banco de dados do howlden com o seu nome, porque simplesmente não existe servidor do howlden: o site é um conjunto de arquivos estáticos hospedados no GitHub Pages.</p>
-<p>Então como as mensagens chegam aos seus amigos? Pela tecnologia WebRTC, que já vem embutida em todo navegador moderno. Ela permite que dois navegadores conversem diretamente, de ponto a ponto (P2P), sem um servidor no meio guardando ou repassando o conteúdo. Se quiser entender os detalhes, o guia <a href="../peer-to-peer-chat-explained.html">how howlden works</a> (em inglês) mostra tudo passo a passo.</p>
+<p>Então como as mensagens chegam aos seus amigos? Pela tecnologia WebRTC, que já vem embutida em todo navegador moderno. Ela permite que dois navegadores conversem diretamente, de ponto a ponto (P2P), sem um servidor no meio guardando ou repassando o conteúdo. Se quiser entender os detalhes, o guia <a href="chat-p2p-explicado.html">how howlden works</a> (em inglês) mostra tudo passo a passo.</p>
 <p>Para descobrir o próprio endereço público na internet, o app faz uma única pergunta a servidores STUN públicos e gratuitos (os do Google): "qual é o meu endereço?". Esses servidores não veem suas mensagens nem suas chamadas. Eles só respondem essa pergunta e mais nada.</p>
 </section>
 <section id="convite"><h2>Como chamar os amigos</h2>
@@ -71,7 +71,7 @@
 <ul>
 <li><strong>Até 5 pessoas por den.</strong> Na malha, cada membro manda áudio e vídeo diretamente para todos os outros. Para grupos grandes, uma ferramenta com servidor é a escolha certa.</li>
 <li><strong>Todo mundo precisa estar online ao mesmo tempo.</strong> Não há servidor guardando mensagens para quem está ausente. Quando alguém volta, os membros online compartilham o que ficou para trás; se ninguém estiver online, a den fica quieta.</li>
-<li><strong>Algumas redes bloqueiam a conexão direta.</strong> Com NAT restrito dos dois lados (comum em algumas empresas, escolas, operadoras de celular e hotéis), a conexão pode falhar. O howlden avisa em palavras simples e deixa você adicionar seu próprio servidor TURN nas configurações. Um TURN só repassa pacotes criptografados e não consegue lê-los. O guia <a href="../webrtc-connection-failed-strict-nat.html">when a connection fails</a> (em inglês) explica o que fazer.</li>
+<li><strong>Algumas redes bloqueiam a conexão direta.</strong> Com NAT restrito dos dois lados (comum em algumas empresas, escolas, operadoras de celular e hotéis), a conexão pode falhar. O howlden avisa em palavras simples e deixa você adicionar seu próprio servidor TURN nas configurações. Um TURN só repassa pacotes criptografados e não consegue lê-los. O guia <a href="webrtc-falhou-nat-restrito.html">when a connection fails</a> (em inglês) explica o que fazer.</li>
 <li><strong>Vídeo com muita gente pesa no upload.</strong> Áudio é leve, mas várias câmeras ligadas ao mesmo tempo exigem uma boa conexão de envio.</li>
 </ul>
 <p>Para um grupo de amigos, uma turma de estudos ou uma partida com o pessoal, esses limites raramente atrapalham. Para uma comunidade aberta com centenas de pessoas, outro tipo de ferramenta faz mais sentido. Se você está comparando opções, a <a href="../#compare">comparação entre apps com servidor e conexão direta</a> (em inglês) mostra as diferenças de abordagem.</p>

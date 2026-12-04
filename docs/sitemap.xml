@@ -71,30 +71,128 @@
     <loc>https://kwy404.github.io/howlden/chat-without-signing-up.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/chat-without-signing-up.html"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/chat-sem-cadastro.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/howlden/es/chat-sin-registro.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/howlden/ja/chat-without-signing-up.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/chat-without-signing-up.html"/>
   </url>
   <url>
     <loc>https://kwy404.github.io/howlden/voice-chat-in-browser-no-download.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/voice-chat-in-browser-no-download.html"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/chamada-de-voz-no-navegador.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/howlden/es/chat-de-voz-en-el-navegador.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/howlden/ja/voice-chat-in-browser.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/voice-chat-in-browser-no-download.html"/>
   </url>
   <url>
     <loc>https://kwy404.github.io/howlden/peer-to-peer-chat-explained.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/peer-to-peer-chat-explained.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/chat-p2p-explicado.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/howlden/es/chat-p2p-explicado.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/howlden/ja/peer-to-peer-chat-explained.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/peer-to-peer-chat-explained.html"/>
   </url>
   <url>
     <loc>https://kwy404.github.io/howlden/webrtc-connection-failed-strict-nat.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://kwy404.github.io/howlden/pt/chamada-de-voz-no-navegador.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/voice-chat-in-browser-no-download.html"/>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/chamada-de-voz-no-navegador.html"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/voice-chat-in-browser-no-download.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/webrtc-connection-failed-strict-nat.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/webrtc-falhou-nat-restrito.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/howlden/es/webrtc-fallo-nat-estricto.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/howlden/ja/webrtc-strict-nat.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/webrtc-connection-failed-strict-nat.html"/>
   </url>
   <url>
     <loc>https://kwy404.github.io/howlden/pt/chat-sem-cadastro.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/chat-without-signing-up.html"/>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/chat-sem-cadastro.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/howlden/es/chat-sin-registro.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/howlden/ja/chat-without-signing-up.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/chat-without-signing-up.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/howlden/pt/chamada-de-voz-no-navegador.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/voice-chat-in-browser-no-download.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/chamada-de-voz-no-navegador.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/howlden/es/chat-de-voz-en-el-navegador.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/howlden/ja/voice-chat-in-browser.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/voice-chat-in-browser-no-download.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/howlden/pt/chat-p2p-explicado.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/peer-to-peer-chat-explained.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/chat-p2p-explicado.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/howlden/es/chat-p2p-explicado.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/howlden/ja/peer-to-peer-chat-explained.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/peer-to-peer-chat-explained.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/howlden/pt/webrtc-falhou-nat-restrito.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/webrtc-connection-failed-strict-nat.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/webrtc-falhou-nat-restrito.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/howlden/es/webrtc-fallo-nat-estricto.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/howlden/ja/webrtc-strict-nat.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/webrtc-connection-failed-strict-nat.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/howlden/es/chat-sin-registro.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/chat-without-signing-up.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/chat-sem-cadastro.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/howlden/es/chat-sin-registro.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/howlden/ja/chat-without-signing-up.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/chat-without-signing-up.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/howlden/es/chat-de-voz-en-el-navegador.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/voice-chat-in-browser-no-download.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/chamada-de-voz-no-navegador.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/howlden/es/chat-de-voz-en-el-navegador.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/howlden/ja/voice-chat-in-browser.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/voice-chat-in-browser-no-download.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/howlden/es/chat-p2p-explicado.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/peer-to-peer-chat-explained.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/chat-p2p-explicado.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/howlden/es/chat-p2p-explicado.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/howlden/ja/peer-to-peer-chat-explained.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/peer-to-peer-chat-explained.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/howlden/es/webrtc-fallo-nat-estricto.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/webrtc-connection-failed-strict-nat.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/webrtc-falhou-nat-restrito.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/howlden/es/webrtc-fallo-nat-estricto.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/howlden/ja/webrtc-strict-nat.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/webrtc-connection-failed-strict-nat.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/howlden/ja/chat-without-signing-up.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/chat-without-signing-up.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/chat-sem-cadastro.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/howlden/es/chat-sin-registro.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/howlden/ja/chat-without-signing-up.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/chat-without-signing-up.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/howlden/ja/voice-chat-in-browser.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/voice-chat-in-browser-no-download.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/chamada-de-voz-no-navegador.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/howlden/es/chat-de-voz-en-el-navegador.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/howlden/ja/voice-chat-in-browser.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/voice-chat-in-browser-no-download.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/howlden/ja/peer-to-peer-chat-explained.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/peer-to-peer-chat-explained.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/chat-p2p-explicado.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/howlden/es/chat-p2p-explicado.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/howlden/ja/peer-to-peer-chat-explained.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/peer-to-peer-chat-explained.html"/>
+  </url>
+  <url>
+    <loc>https://kwy404.github.io/howlden/ja/webrtc-strict-nat.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kwy404.github.io/howlden/webrtc-connection-failed-strict-nat.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/howlden/pt/webrtc-falhou-nat-restrito.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://kwy404.github.io/howlden/es/webrtc-fallo-nat-estricto.html"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://kwy404.github.io/howlden/ja/webrtc-strict-nat.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/howlden/webrtc-connection-failed-strict-nat.html"/>
   </url>
 </urlset>

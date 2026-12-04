@@ -217,7 +217,7 @@ export function footer(p, guides) {
   const home = homeOf(b, p.lang);
   const hashes = ['tour', 'look', 'invite', 'private', 'chat', 'use-cases', 'compare', 'faq'];
   const site = t.links.map((label, i) => `<li><a href="${p.kind === 'home' ? '' : home}#${hashes[i]}">${label}</a></li>`).join('');
-  const g = guides.map((x) => `<li><a href="${b}${x.slug}.html"${p.lang === 'en' ? '' : ' hreflang="en"'}>${esc(S.guides.items[x.slug]?.short || x.short)}</a></li>`).join('');
+  const g = guides.map((x) => `<li><a href="${b}${x.slug}.html">${esc(x.short)}</a></li>`).join('');
   const more = MORE.map(([n, u], i) => `<li><a href="${u}">${n}</a><small>${t.moreDesc[i]}</small></li>`).join('');
   const built = fmt(t.built, '<a href="https://github.com/kwy404/monsoon">Monsoon</a>', '<a href="https://github.com/kwy404/Voodoo.js">Voodoo.js</a>', '<a href="https://github.com/kwy404/glyphfox">glyphfox</a>');
   return `<footer class="lk-foot">

@@ -1,0 +1,102 @@
+<!--meta
+{
+  "slug": "es/chat-de-voz-en-el-navegador",
+  "lang": "es",
+  "en": "voice-chat-in-browser-no-download",
+  "title": "Llamadas de voz y video | howlden",
+  "description": "Cómo iniciar una llamada en el navegador, arreglar los permisos del micrófono, compartir cámara o pantalla y lograr un buen sonido.",
+  "h1": "Llamadas de voz y video",
+  "lede": "Tu navegador ya sabe llevar una llamada. Esta guía te muestra cómo iniciar una con tus amigos, hacer funcionar el micrófono, compartir la pantalla y lograr que suene bien.",
+  "short": "Llamadas de voz y video",
+  "icon": "browser",
+  "scene": "campfire-voice",
+  "related": [
+    "webrtc-connection-failed-strict-nat",
+    "peer-to-peer-chat-explained"
+  ],
+  "faq": [
+    {
+      "q": "¿Necesito instalar algo?",
+      "a": "No. Los navegadores modernos de escritorio y de celular incluyen WebRTC, que puede capturar tu micrófono y enviar el audio directamente a otras personas. Solo <a href=\"../app/\">abres un den</a> y entras a un canal de voz."
+    },
+    {
+      "q": "¿Por qué mis amigos no me escuchan?",
+      "a": "Lo más común es que el navegador bloqueó el acceso al micrófono, que el sistema operativo bloquea al navegador o que está seleccionado el dispositivo de entrada equivocado. Revisa primero los permisos del sitio junto a la barra de direcciones y luego los ajustes de privacidad de tu sistema."
+    },
+    {
+      "q": "¿Funciona en un celular?",
+      "a": "Sí. Mantén la página al frente durante la llamada, usa audífonos para evitar el eco y permite el micrófono cuando te lo pidan. Compartir la pantalla desde el navegador de un celular está limitado por el propio celular."
+    },
+    {
+      "q": "¿Cuántos datos usa una llamada?",
+      "a": "El audio es ligero. El video con varias personas necesita mucho más ancho de banda de subida, así que apaga la cámara si tu conexión se complica."
+    }
+  ]
+}
+-->
+<section id="already-in-your-browser"><h2>Tu navegador ya trae un motor de llamadas</h2>
+<p>Durante años, una llamada de voz significaba instalar algo: un cliente de escritorio, un complemento, una app de una tienda. Eso cambió cuando los navegadores incorporaron WebRTC, un estándar web para audio, video y datos en tiempo real. Hoy todos los navegadores modernos, en computadoras y en celulares, pueden pedir tu micrófono, comprimir tu voz y enviarla directo a otro navegador, todo dentro de una página web normal.</p>
+<p>howlden está construido justo sobre eso. Cuando entras a un canal de voz, la página le pide el micrófono al navegador, y el navegador envía tu audio por conexiones que cifra de extremo a extremo con DTLS y SRTP. Ese cifrado es parte de WebRTC mismo, así que está activo en cada llamada y no se puede apagar. Nada pasa por un servidor de howlden, porque no hay servidor de howlden: el sitio son archivos estáticos, y la llamada va de tu dispositivo a los dispositivos de tus amigos.</p>
+<p>La conclusión es simple. Si puedes abrir una página web, puedes entrar a una llamada. Si te gusta la idea de tener un ícono en la pantalla de inicio, howlden también es una PWA que puedes instalar desde el menú del navegador, pero es opcional, y las llamadas funcionan igual de las dos maneras.</p>
+</section>
+<section id="first-call"><h2>Tu primera llamada, paso a paso</h2>
+<ol>
+<li><a href="../app/">Abre la app</a>, elige un nombre para mostrar y un avatar. No hay cuenta ni correo de por medio; ambos se guardan en tu navegador.</li>
+<li>Crea un den. Viene con canales de texto y de voz y una lista de miembros, el diseño conocido de las apps de chat basadas en servidor.</li>
+<li>Haz clic en Invitar y léele las seis palabras a un amigo, o envíaselas por cualquier mensajero.</li>
+<li>Tu amigo escribe las palabras en la app y te lee seis palabras de confirmación. Tú las escribes, y ya está dentro del den.</li>
+<li>Los dos hacen clic en un canal de voz. Permite el micrófono cuando el navegador lo pida. Saluda y mira cómo se ilumina el anillo alrededor de tu avatar.</li>
+</ol>
+<p>Repite la invitación con cada amigo nuevo, hasta 5 personas por den. howlden conecta a cada recién llegado con el resto del den por sí solo.</p>
+</section>
+<section id="microphone"><h2>Cuando el micrófono no funciona</h2>
+<p>Casi todos los problemas de "no me escuchan" se reducen a los permisos o al dispositivo equivocado. Revisa esto en orden:</p>
+<ul>
+<li><strong>El aviso del navegador.</strong> La primera vez que entras a un canal de voz, el navegador pregunta si el sitio puede usar tu micrófono. Si hiciste clic en Bloquear, o cerraste el aviso, el navegador lo recuerda. Haz clic en el ícono a la izquierda de la barra de direcciones, abre los permisos del sitio, cambia Micrófono a Permitir y recarga.</li>
+<li><strong>El sistema operativo.</strong> Windows, macOS, Android e iOS tienen cada uno sus propios interruptores de privacidad del micrófono. Si el navegador mismo no tiene permiso para usar el micrófono, el permiso del sitio por sí solo no basta. Busca en los ajustes de privacidad de tu sistema la lista de micrófonos y asegúrate de que tu navegador esté activado.</li>
+<li><strong>La entrada equivocada.</strong> Las laptops con unos audífonos conectados, o una cámara web con su propio micrófono, pueden tener dos o tres entradas. Revisa cuál está usando tu sistema o tu navegador.</li>
+<li><strong>Otra app tiene el micrófono.</strong> Algunos programas toman el micrófono de forma exclusiva. Cierra las demás apps de llamadas e inténtalo de nuevo.</li>
+<li><strong>Una página segura.</strong> Los navegadores solo ofrecen el micrófono a páginas cargadas por HTTPS. La dirección oficial de howlden usa HTTPS, así que ábrelo desde ahí y no desde un archivo guardado.</li>
+</ul>
+<p>Una prueba rápida: habla y mira tu avatar. Si el anillo de voz se ilumina, tu micrófono está llegando a howlden, y cualquier problema que quede está del lado de la red.</p>
+</section>
+<section id="video-and-screen"><h2>Cámaras y pantalla compartida</h2>
+<p>El video y la pantalla compartida viven dentro de los canales de voz. Cuando estás en uno, el botón de cámara enciende tu cámara, y el botón de pantalla te deja elegir una ventana, una pestaña del navegador o toda la pantalla. El navegador siempre pregunta primero y muestra su propio indicador mientras compartes, así que nada empieza a tus espaldas.</p>
+<p>Cada transmisión va directo a cada amigo del den, sellada con SRTP igual que tu voz. Eso es privado, pero también significa que tu dispositivo envía una copia de tu video a cada uno de los demás miembros. En un den lleno, el video le exige mucho a la subida de una conexión doméstica; si la llamada empieza a entrecortarse, apaga primero las cámaras y deja la pantalla compartida.</p>
+</section>
+<section id="sound-better"><h2>Cómo lograr que la llamada suene bien</h2>
+<p>El audio del navegador puede sonar tan limpio como el de cualquier app instalada si le das una pequeña ayuda:</p>
+<ul>
+<li><strong>Usa audífonos.</strong> Los parlantes dejan que la voz de tus amigos se cuele de vuelta en tu micrófono, y ellos lo escuchan como eco. Hasta unos audífonos baratos arreglan casi todo.</li>
+<li><strong>Silénciate cuando no hables.</strong> El botón de silenciar evita que tu micrófono envíe nada. Útil para teclados, perros y lavavajillas.</li>
+<li><strong>Ensordécete cuando te ausentes.</strong> Ensordecer silencia a todos para ti y también te silencia a ti, una forma educada de decir "vuelvo en cinco".</li>
+<li><strong>Deja la cámara apagada si no la necesitas.</strong> El audio gasta poco ancho de banda. El video, sobre todo con varias personas, usa mucha subida, y en una conexión débil es lo primero que provoca cortes.</li>
+</ul>
+</section>
+<section id="call-tools"><h2>Pulsar para hablar, modo música y grabación</h2>
+<ul>
+<li><strong>Pulsar para hablar.</strong> Actívalo desde el menú Más de la llamada y tu micrófono solo estará abierto mientras mantengas el botón de hablar o tu tecla de atajo. En un celular aparece un botón grande de Mantén para hablar, muy útil en un bus ruidoso.</li>
+<li><strong>Modo música.</strong> La supresión de ruido y la cancelación de eco son geniales para las voces y malas para una guitarra. El modo música apaga esos filtros, usa estéreo donde el dispositivo lo tiene y sube la calidad hasta 128 kbps. Usa audífonos, o el eco vuelve.</li>
+<li><strong>Grabación local.</strong> Puedes grabar lo que tu dispositivo escucha en una llamada. El archivo se guarda solo en tu dispositivo, después de que lo confirmes, y todos en la llamada ven un aviso de Grabando y oyen un sonido corto. Pregunta antes de grabar; en muchos lugares es obligatorio. El aviso lo emite el propio howlden, así que no puede detener a alguien que grabe con otro programa.</li>
+</ul>
+</section>
+<section id="on-a-phone"><h2>Llamadas desde el navegador del celular</h2>
+<p>howlden funciona en los celulares igual que en las laptops. Unos cuantos hábitos ayudan. Mantén howlden en primer plano durante la llamada, ya que los navegadores del celular pueden pausar las páginas que quedan en segundo plano. Conecta unos audífonos, porque el parlante de un celular está pegado a su micrófono. Y si llamas seguido, usa la opción de instalar o "Agregar a la pantalla de inicio" del navegador para que howlden se abra como una app. Una vez instalada y cargada, la estructura de la app se abre incluso sin conexión, aunque por supuesto una llamada sí necesita red.</p>
+<p>Los datos móviles están bien para la voz. Si una persona está en la red de un operador con un NAT estricto y la otra también está detrás de un NAT estricto, la conexión directa puede fallar. howlden lo detecta y lo explica con palabras simples; la guía sobre <a href="webrtc-fallo-nat-estricto.html">cuando una conexión falla</a> explica qué hacer, incluido agregar tu propio relay TURN en los ajustes.</p>
+</section>
+<section id="limits"><h2>Lo que una llamada en el navegador no puede hacer</h2>
+<p>Ser honestos sobre los límites te ahorra una noche frustrante:</p>
+<table>
+<thead><tr><th>Situación</th><th>Qué pasa</th></tr></thead>
+<tbody>
+<tr><td>Más de 5 personas</td><td>Un den tiene un tope de 5, porque cada miembro envía audio directamente a todos los demás.</td></tr>
+<tr><td>Un amigo se une tarde</td><td>Escucha la llamada desde el momento en que se conecta. No se guarda nada en un servidor para él.</td></tr>
+<tr><td>Ambos lados detrás de un NAT estricto</td><td>La conexión directa puede fallar, y necesitas un relay TURN que reenvíe los paquetes cifrados.</td></tr>
+<tr><td>Todos encienden el video</td><td>El ancho de banda de subida se dispara. Solo con audio sigue siendo ligero.</td></tr>
+</tbody>
+</table>
+<p>Si quieres saber cómo se establece la conexión en sí, lee <a href="chat-p2p-explicado.html">cómo funciona howlden</a>.</p>
+</section>
+<section id="try-it"><h2>Inicia una llamada</h2>
+<p>Toma unos audífonos, <a href="../app/">abre un den</a>, comparte seis palabras y entren juntos al canal de voz. Si el anillo se ilumina cuando hablas, ya está: sin instalador, sin cuenta, solo una pestaña del navegador y tus amigos alrededor de la fogata.</p>
+</section>

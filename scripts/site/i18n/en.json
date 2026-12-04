@@ -584,27 +584,7 @@
     "kicker": "Guides",
     "title": "Guides from the lookout",
     "text": "Four short guides, in plain words.",
-    "all": "All guides",
-    "inEnglish": "In English",
-    "inPortuguese": "In Portuguese",
-    "items": {
-      "chat-without-signing-up": {
-        "short": "Getting started",
-        "description": "How to start a den with only a name and an avatar, how friends join with six words, and what you give up without an account."
-      },
-      "voice-chat-in-browser-no-download": {
-        "short": "Voice and video calls",
-        "description": "How to start a call in the browser, fix microphone permissions, share a camera or a screen, and keep the sound clean."
-      },
-      "peer-to-peer-chat-explained": {
-        "short": "How howlden works",
-        "description": "How two browsers find each other, how six words carry the handshake, what STUN and TURN do, and where a peer to peer den has limits."
-      },
-      "webrtc-connection-failed-strict-nat": {
-        "short": "When a connection fails",
-        "description": "Why two browsers sometimes cannot reach each other, the quick checks that fix most cases, and how to add a TURN relay when nothing else works."
-      }
-    }
+    "all": "All guides"
   },
   "closing": {
     "title": "Your pack is waiting. Start howling.",
@@ -615,11 +595,7 @@
     "home": "Home",
     "crumb": "Guides",
     "h1": "Guides from the lookout",
-    "lede": "Four short guides: getting started, calls, how the connection works, and what to do when it fails.",
-    "englishTitle": "Guides in English",
-    "portugueseTitle": "Guides in Portuguese",
-    "portugueseText": "The same dens, explained in Brazilian Portuguese.",
-    "note": "The full guides are written in English, and two of them also in Portuguese. The summaries above are in your language."
+    "lede": "Four short guides: getting started, calls, how the connection works, and what to do when it fails."
   },
   "article": {
     "home": "Home",

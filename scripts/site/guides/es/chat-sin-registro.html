@@ -1,0 +1,83 @@
+<!--meta
+{
+  "slug": "es/chat-sin-registro",
+  "lang": "es",
+  "en": "chat-without-signing-up",
+  "title": "Primeros pasos sin cuenta | howlden",
+  "description": "Cómo abrir un den solo con un nombre y un avatar, cómo entran tus amigos con seis palabras y qué cambia cuando no hay cuenta.",
+  "h1": "Primeros pasos sin cuenta",
+  "lede": "Sin correo, sin contraseña, sin número de teléfono. Elige un nombre, invita a un amigo con seis palabras y empiecen a hablar en el navegador. Así funciona, y esto es lo que te cuesta.",
+  "short": "Primeros pasos",
+  "icon": "no-account",
+  "scene": "owl-invite",
+  "related": [
+    "peer-to-peer-chat-explained",
+    "voice-chat-in-browser-no-download"
+  ],
+  "faq": [
+    {
+      "q": "¿Necesito una cuenta?",
+      "a": "No. Eliges un nombre y un avatar, que se quedan en tu propio navegador junto con una llave de identidad creada en tu dispositivo. No hay correo, contraseña ni número de teléfono, y puedes <a href=\"../app/\">abrir un den</a> ahora mismo."
+    },
+    {
+      "q": "¿Mis amigos necesitan una cuenta para entrar?",
+      "a": "No. Les muestras seis palabras, ellos las escriben en la app y te leen seis palabras de confirmación. Nadie se registra en nada."
+    },
+    {
+      "q": "¿Cuántas personas caben en un den?",
+      "a": "Hasta 5, porque cada miembro se conecta directamente con todos los demás. Las comunidades más grandes se atienden mejor con una herramienta basada en servidor."
+    },
+    {
+      "q": "¿Puedo llevar mi perfil a otro dispositivo?",
+      "a": "Sí. Guarda un archivo de respaldo cifrado desde Ajustes e impórtalo en el otro dispositivo. Solo la contraseña de tu respaldo lo abre."
+    }
+  ]
+}
+-->
+<section id="why-accounts"><h2>Por qué casi todas las apps de chat te piden registrarte</h2>
+<p>La mayoría de las apps de chat empiezan con un formulario: correo, contraseña, quizás un número de teléfono y luego un código que llega por mensaje de texto. Hay buenas razones para eso. Un servicio de chat que guarda tus mensajes en sus servidores necesita saber quién eres para mostrarte el mismo historial en tu laptop y en tu celular, dejarte recuperar una contraseña olvidada y mantener fuera las cuentas de spam en las salas públicas grandes. La cuenta es la llave de un casillero que la empresa guarda por ti.</p>
+<p>Muchas veces, sin embargo, no necesitas un casillero. Quieres hablar esta noche con cuatro amigos, organizar un viaje con tus primos o hacer una sesión de estudio rápida. Llenar un formulario de registro, confirmar un correo y convencer a todos los demás de hacer lo mismo puede tardar más que la propia conversación. Y cada cuenta es una copia más de tu correo y de tu teléfono en la base de datos de alguien más.</p>
+<p>howlden toma otro camino. No tiene servidores que guarden mensajes, así que no tiene nada que meter en un casillero, y no necesita saber quién eres.</p>
+</section>
+<section id="what-you-pick"><h2>Lo que le das a howlden en lugar de una cuenta</h2>
+<p>Cuando <a href="../app/">abres la app</a> por primera vez, eliges dos cosas: un nombre para mostrar y un avatar. Esa es toda la configuración. No hay campo de correo, ni contraseña, ni número de teléfono, ni un paso que te pida tu fecha de nacimiento.</p>
+<p>Ambas elecciones se guardan en el almacenamiento local de tu propio navegador, junto con tus ajustes y la lista de dens a los que perteneces. No se suben a ningún lado, porque no hay a dónde subirlas: el sitio de howlden es un conjunto de archivos estáticos en GitHub Pages, sin backend, sin base de datos y sin analíticas. Cuando cambias tu nombre, el cambio ocurre en tu dispositivo y tus amigos lo ven la próxima vez que estés conectado.</p>
+<p>Una consecuencia práctica: los nombres no se reservan. Dos personas en dens distintos pueden llamarse Luna. Dentro de un den sabes quién es quién porque se invitaron personalmente, no porque un servidor haya verificado un nombre de usuario.</p>
+</section>
+<section id="invite-round-trip"><h2>Cómo entran tus amigos</h2>
+<p>Si no hay cuenta ni servidor, ¿cómo encuentra alguien tu den? No lo encuentra. Un den es solo con invitación, y nadie puede toparse con él desde una búsqueda o una lista pública. Entrar toma seis palabras de ida y seis de vuelta:</p>
+<ol>
+<li><strong>Haces clic en Invitar.</strong> howlden muestra seis palabras y un pequeño código QR con las mismas palabras. Léelas en una llamada o envíalas por lo que ya uses: un mensaje de texto, un mensajero o un correo.</li>
+<li><strong>Tu amigo escribe las seis palabras.</strong> En la pantalla Unirse de la app escribe las palabras o escanea el código QR. Ambos navegadores usan las palabras para encontrarse a través de relays públicos, y el saludo corto viaja sellado, así que los relays solo ven texto cifrado. Las palabras funcionan una sola vez y vencen a los diez minutos.</li>
+<li><strong>Tú escribes las palabras de confirmación.</strong> Tu amigo ve ahora seis palabras de confirmación hechas a partir de ambas conexiones. Te las lee, tú las escribes y listo, ya está adentro. A un amigo que ya conoces se le deja entrar con su llave verificada, sin este último paso.</li>
+</ol>
+<p>En un celular, <strong>Llamar a un amigo</strong> en la pantalla de inicio genera las seis palabras y abre el menú de compartir con un solo toque. Cuando una persona nueva se conecta, howlden se la presenta automáticamente a todos los demás del den, por las conexiones cifradas que ya existen.</p>
+<p>Si te da curiosidad lo que pasa por debajo, <a href="chat-p2p-explicado.html">cómo funciona howlden</a> lo recorre con palabras simples.</p>
+</section>
+<section id="what-you-can-do"><h2>Qué puedes hacer cuando todos ya están adentro</h2>
+<p>Un den sigue el diseño conocido de los chats de comunidad, así que se siente natural desde el primer momento. Tienes una lista de canales de texto y de voz, además de una lista de miembros. En los canales de texto puedes:</p>
+<ul>
+<li>escribir con formato sencillo: negrita, cursiva, tachado, spoilers, código, citas, listas y enlaces;</li>
+<li>mencionar a alguien, responder a un mensaje específico y agregar reacciones;</li>
+<li>compartir archivos, que viajan directo de un navegador a otro en lugar de subirse a una carpeta en la nube.</li>
+</ul>
+<p>Entra a un canal de voz y podrás hablar, con un anillo que se ilumina alrededor de quien habla, además de botones para silenciar y ensordecer. La cámara y la pantalla compartida también viven en los canales de voz. Todo viaja por conexiones WebRTC, que todos los navegadores modernos cifran de extremo a extremo con DTLS (y SRTP para audio y video). Ese cifrado viene incluido y no se puede apagar.</p>
+</section>
+<section id="trade-offs"><h2>Las concesiones honestas de chatear sin cuenta</h2>
+<p>Saltarse el registro no es magia gratis. Al quitar la cuenta también se quitan las cosas que una cuenta suele pagar. Esto es lo que debes esperar:</p>
+<ul>
+<li><strong>Todos tienen que estar en línea a la vez.</strong> Ningún servidor guarda mensajes para quienes no están. Cuando un amigo vuelve, los miembros que están en línea le comparten lo que se perdió, pero si nadie está en línea el den queda en silencio.</li>
+<li><strong>Tu configuración vive en tu dispositivo.</strong> Tu nombre, avatar, llave y lista de dens están en este navegador. Si borras los datos del navegador, también se borran, y no existe un enlace para restablecer la contraseña. Guarda un archivo de respaldo cifrado desde Ajustes para pasarte a otro dispositivo o para estar tranquilo.</li>
+<li><strong>Solo grupos pequeños.</strong> Un den admite hasta 5 personas. Cada miembro se conecta directamente con todos los demás, y eso solo escala hasta cierto punto. Una comunidad de cincuenta necesita una herramienta basada en servidor.</li>
+<li><strong>Algunas redes estorban.</strong> Cuando las dos personas están detrás de un NAT estricto (algunas redes de escuelas, oficinas, hoteles u operadores móviles), la conexión directa puede fallar. howlden te avisa con palabras simples cuando eso pasa y te deja agregar tu propio relay TURN en los ajustes.</li>
+</ul>
+<p>Para un grupo de amigos que de todos modos se conecta al mismo tiempo, estos límites casi nunca importan. Para un equipo que necesita un archivo con búsqueda de la primavera pasada, importan muchísimo.</p>
+</section>
+<section id="when-accounts-win"><h2>Cuándo es mejor un chat basado en cuentas</h2>
+<p>Vale la pena ser claros en esto. Los servicios construidos con cuentas y servidores son muy buenos en cosas que howlden deliberadamente no intenta hacer: entregar mensajes a alguien que está desconectado, sincronizar el historial en todos tus dispositivos, alojar comunidades públicas grandes y ayudarte a volver a entrar cuando pierdes un celular. Si necesitas alguna de ellas, la cuenta está haciendo un trabajo real por ti, y registrarte es un trato justo.</p>
+<p>howlden encaja en el otro caso: un grupo pequeño e invitado, que habla ahora mismo y prefiere no repartir direcciones de correo para lograrlo. Mucha gente usa las dos opciones, una app con cuentas para los hilos de grupo de larga duración y un den para la llamada de la noche o una sesión de planificación puntual.</p>
+<aside class="note"><p>Como la invitación viaja por un mensajero en el que ya confías, las personas de tu den son exactamente las que elegiste para enviársela. ¿Quieres comprobar que nadie se metió en el medio? Compara la huella corta de la conexión que muestra howlden, en voz alta o lado a lado.</p></aside>
+</section>
+<section id="try-it"><h2>Pruébalo en un minuto</h2>
+<p>No hay nada que instalar. <a href="../app/">Abre un den</a>, elige un nombre y un avatar, haz clic en Invitar y léele las seis palabras a un amigo. Cuando él te lea de vuelta las palabras de confirmación, ya estarán hablando. Si prefieres hablar a escribir, la guía sobre <a href="chat-de-voz-en-el-navegador.html">llamadas de voz y video</a> explica los micrófonos y los permisos.</p>
+</section>

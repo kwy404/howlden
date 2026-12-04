@@ -584,27 +584,7 @@
     "kicker": "Guías",
     "title": "Guías desde la torre",
     "text": "Cuatro guías cortas, con palabras simples.",
-    "all": "Todas las guías",
-    "inEnglish": "En inglés",
-    "inPortuguese": "En portugués",
-    "items": {
-      "chat-without-signing-up": {
-        "short": "Primeros pasos",
-        "description": "Cómo crear un den solo con un nombre y un avatar, cómo se unen los amigos con seis palabras y a qué renuncias al no tener una cuenta."
-      },
-      "voice-chat-in-browser-no-download": {
-        "short": "Llamadas de voz y video",
-        "description": "Cómo iniciar una llamada en el navegador, arreglar los permisos del micrófono, compartir una cámara o una pantalla y mantener el sonido limpio."
-      },
-      "peer-to-peer-chat-explained": {
-        "short": "Cómo funciona howlden",
-        "description": "Cómo se encuentran dos navegadores, cómo las seis palabras llevan el saludo, qué hacen STUN y TURN, y dónde tiene límites un den de persona a persona."
-      },
-      "webrtc-connection-failed-strict-nat": {
-        "short": "Cuando una conexión falla",
-        "description": "Por qué a veces dos navegadores no se alcanzan, las revisiones rápidas que arreglan la mayoría de los casos y cómo agregar un relay TURN cuando nada más funciona."
-      }
-    }
+    "all": "Todas las guías"
   },
   "closing": {
     "title": "Tu manada te espera. Empieza a aullar.",
@@ -615,11 +595,7 @@
     "home": "Inicio",
     "crumb": "Guías",
     "h1": "Guías desde la torre",
-    "lede": "Cuatro guías cortas: primeros pasos, llamadas, cómo funciona la conexión y qué hacer cuando falla.",
-    "englishTitle": "Guías en inglés",
-    "portugueseTitle": "Guías en portugués",
-    "portugueseText": "Los mismos dens, explicados en portugués de Brasil.",
-    "note": "Las guías completas están escritas en inglés, y dos de ellas también en portugués. Los resúmenes de arriba están en tu idioma."
+    "lede": "Cuatro guías cortas: primeros pasos, llamadas, cómo funciona la conexión y qué hacer cuando falla."
   },
   "article": {
     "home": "Inicio",

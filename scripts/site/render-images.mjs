@@ -23,9 +23,15 @@ const jobs = [
   { out: 'docs/og/guides.png', size: [1200, 630], title: 'Guides from the lookout', sub: 'Private group chat, voice and video in the browser, explained in plain words.', kind: 'Guides', sceneName: 'moonlit-den' },
   { out: 'assets/social-preview.png', size: [1280, 640], title: 'Call your pack. No server in sight.', sub: 'Serverless peer to peer chat, voice and video in the browser. End to end encrypted, invite only.', kind: 'Open source', sceneName: 'campfire-voice' },
 ];
-for (const m of [...meta(join(here, 'guides')), ...meta(join(here, 'guides', 'pt'))]) {
-  const pt = m.lang === 'pt-BR';
-  jobs.push({ out: `docs/og/${m.slug.replace('/', '-')}.png`, size: [1200, 630], title: m.h1, sub: m.lede.replace(/<[^>]+>/g, ''), kind: pt ? 'Guia' : 'Guide', sceneName: m.scene, pills: pt ? ['Sem conta', 'Criptografia ponta a ponta', 'Só com convite'] : undefined });
+// The label and pills of a guide card in each translated language (English uses the defaults).
+const CARD = {
+  'pt-BR': ['Guia', ['Sem conta', 'Criptografia ponta a ponta', 'Só com convite']],
+  es: ['Guía', ['Sin cuenta', 'Cifrado de extremo a extremo', 'Solo con invitación']],
+  ja: ['ガイド', ['アカウント不要', 'エンドツーエンド暗号化', '招待制']],
+};
+for (const m of ['', 'pt', 'es', 'ja'].flatMap((d) => meta(join(here, 'guides', d)))) {
+  const [kind, pills] = CARD[m.lang] || ['Guide', undefined];
+  jobs.push({ out: `docs/og/${m.slug.replace('/', '-')}.png`, size: [1200, 630], title: m.h1, sub: m.lede.replace(/<[^>]+>/g, ''), kind, sceneName: m.scene, pills });
 }
 
 mkdirSync(join(root, 'docs', 'og'), { recursive: true });

@@ -1,0 +1,86 @@
+<!--meta
+{
+  "slug": "es/chat-p2p-explicado",
+  "lang": "es",
+  "en": "peer-to-peer-chat-explained",
+  "title": "Cómo funciona howlden | howlden",
+  "description": "Cómo se encuentran dos navegadores, cómo seis palabras llevan el saludo, qué hacen STUN y TURN y dónde tiene límites un den de persona a persona.",
+  "h1": "Cómo funciona howlden",
+  "lede": "Cómo hablan dos navegadores directamente entre sí, qué tiene que pasar antes de que puedan hacerlo y por qué eso cambia quién puede ver tu conversación.",
+  "short": "Cómo funciona howlden",
+  "icon": "mesh",
+  "scene": "pack-mesh",
+  "related": [
+    "webrtc-connection-failed-strict-nat",
+    "chat-without-signing-up"
+  ],
+  "faq": [
+    {
+      "q": "¿Qué significa persona a persona aquí?",
+      "a": "Tus mensajes, tu voz y tus archivos viajan directamente de tu dispositivo a los dispositivos de tus amigos, en lugar de subirse a un servidor de una empresa que se los pasa."
+    },
+    {
+      "q": "¿Es más seguro que una app de chat basada en servidor?",
+      "a": "Elimina un lugar donde tus datos podrían guardarse o leerse: el servidor del medio. Además, WebRTC cifra cada conexión de extremo a extremo. Tu propio dispositivo y tu navegador siguen necesitando estar seguros, así que es un compromiso distinto, no magia."
+    },
+    {
+      "q": "¿Por qué las personas tienen que estar en línea al mismo tiempo?",
+      "a": "Porque no hay un servidor que guarde los mensajes mientras no estás. Cuando vuelves, los miembros que están en línea te comparten lo que te perdiste."
+    },
+    {
+      "q": "¿Funciona en todas las redes?",
+      "a": "La mayoría de las redes domésticas y de celular funcionan bien. Cuando ambos lados están detrás de un NAT estricto, un camino directo puede fallar y hace falta un relay TURN. Mira <a href=\"webrtc-fallo-nat-estricto.html\">cuando una conexión falla</a>."
+    }
+  ]
+}
+-->
+<section id="two-ways-to-send-a-message"><h2>Dos formas de enviar un mensaje</h2>
+<p>Casi todas las apps de chat que has usado funcionan como una oficina de correos. Escribes un mensaje, tu celular lo sube a los servidores de la empresa y esos servidores se lo entregan a tu amigo, muchas veces guardando una copia para que pueda aparecer después en otro dispositivo. Ese diseño es bueno para muchas cosas: grupos enormes, historial de mensajes, personas que pasan días sin conexión.</p>
+<p>Persona a persona (a menudo abreviado P2P) funciona más bien como dos personas pasándose notas por encima de una mesa. Tu dispositivo envía el mensaje directo al dispositivo de tu amigo. No hay una oficina de correos en el medio clasificando la correspondencia. En <a href="../app/">howlden</a> eso es cierto para el texto, la voz, el video, la pantalla compartida y los archivos: todo va de navegador a navegador.</p>
+<p>La idea suena simple, pero internet no se construyó para ponérselo fácil. Lo interesante es todo lo que tiene que ocurrir antes de que esos dos dispositivos puedan hablar.</p>
+</section>
+<section id="finding-each-other"><h2>Problema uno: encontrarse</h2>
+<p>Tu laptop no tiene un número de teléfono público en internet. Detrás de tu router tiene una dirección privada que solo tiene sentido dentro de tu red doméstica. Tu router usa algo llamado NAT (traducción de direcciones de red) para compartir una sola dirección pública entre todos los dispositivos de la casa. Eso es estupendo para el router, e incómodo para quien intenta llegar a tu laptop desde afuera.</p>
+<p>Así que la primera pregunta que hace un navegador es: "¿cómo se ve mi dirección desde afuera?". Para responderla, howlden consulta a un servidor <strong>STUN</strong> público (Google mantiene unos gratuitos). El servidor STUN responde con tu dirección y puerto públicos, y eso es todo lo que hace. Nunca ve tus mensajes ni tus llamadas, y no participa una vez que empieza la conversación.</p>
+<p>Luego tu navegador reúne algunas rutas posibles para llegar a ti (dirección local, dirección pública y una ruta de relay si configuraste una) y las empaqueta en una <strong>oferta de conexión</strong>. En el lenguaje de WebRTC, estas rutas se llaman candidatos ICE, por si quieres leer más en <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Connectivity">MDN</a>.</p>
+</section>
+<section id="the-handshake"><h2>Problema dos: el saludo</h2>
+<p>Los dos navegadores necesitan la oferta del otro antes de poder conectarse. La mayoría de las apps persona a persona resuelven esto con un "servidor de señalización" que pasa las ofertas de un lado a otro sin hacer ruido. howlden no tiene servidor propio, así que usa seis palabras:</p>
+<ol>
+<li>Un miembro del den hace clic en Invitar. howlden elige seis palabras al azar y las muestra, con un pequeño código QR.</li>
+<li>Tu amigo escribe las seis palabras. Ambos navegadores derivan un punto de encuentro y una llave AES-GCM a partir de las palabras y se encuentran en relays MQTT públicos. Las ofertas viajan selladas con esa llave, así que los relays solo ven texto cifrado. Las palabras funcionan una sola vez y vencen a los diez minutos.</li>
+<li>Tu amigo ve seis palabras de confirmación hechas a partir de los certificados de ambas conexiones y te las lee. El miembro que invitó las escribe, y los dos navegadores se conectan directamente. A un amigo cuya llave ya se conoce se le deja entrar solo con la firma.</li>
+</ol>
+<p>Nunca ves texto técnico en bruto, y nadie puede meterse a un den sin invitación: sin las seis palabras, y sin que quien invitó escriba las palabras de confirmación, no hay forma de entrar.</p>
+</section>
+<section id="locking-the-line"><h2>Problema tres: mantener la línea privada</h2>
+<p>Una vez que se encuentra una ruta, WebRTC establece el cifrado antes de que fluya cualquier otra cosa. Los canales de datos (texto y archivos) usan <strong>DTLS</strong>, y el audio y el video usan <strong>SRTP</strong> con llaves acordadas mediante ese saludo DTLS. Esto viene integrado en todos los navegadores modernos y no se puede apagar. El resultado es que la conexión está cifrada de extremo a extremo entre los dos navegadores.</p>
+<p>¿Cómo sabes que el otro extremo es de verdad tu amigo y no alguien metido en el medio? howlden muestra una <strong>huella de la conexión</strong> corta. Léela en voz alta en la llamada o compárala en la pantalla. Si los dos ven lo mismo, la línea es la que crees.</p>
+<aside class="note"><p>¿Quieres un segundo candado? Un den puede tener una <strong>frase secreta</strong> opcional. howlden deriva una llave a partir de ella con PBKDF2 y agrega una capa AES-GCM a los mensajes y archivos, así solo las personas que conocen la frase secreta pueden leerlos.</p></aside>
+</section>
+<section id="from-two-to-a-pack"><h2>De dos personas a toda la manada</h2>
+<p>Un chat entre dos personas es una sola conexión. Un den con cinco personas es una <strong>malla</strong>: cada miembro mantiene una conexión directa y cifrada con todos los demás miembros. Cuando un amigo nuevo entra con una invitación, howlden usa las conexiones que ya existen para presentárselo automáticamente a todos los demás, así que solo haces el intercambio de seis palabras una vez por cada recién llegado.</p>
+<figure data-scene="pack-mesh"></figure>
+<p>Una malla tiene un costo que crece con el grupo. Si compartes tu cámara en un den de cinco, tu dispositivo envía tu video cuatro veces por separado, una a cada amigo. El audio es ligero, así que un chat de voz se mantiene cómodo, pero el video se come el ancho de banda de subida rápidamente. Por eso un den de howlden admite <strong>hasta 5 personas</strong>. Los grupos más grandes son trabajo de una herramienta basada en servidor, que puede recibir una transmisión y copiarla a cientos de oyentes.</p>
+</section>
+<section id="when-the-direct-path-fails"><h2>Cuando falla el camino directo</h2>
+<p>La mayoría de las redes domésticas y móviles dejan que dos navegadores se conecten directamente después del paso de STUN. Algunas redes son más estrictas: ciertas redes de oficinas, escuelas, hoteles y operadores móviles usan lo que se llama NAT estricto, y cuando <em>ambas</em> personas están detrás de uno, la ruta directa puede fallar.</p>
+<p>La solución es un <strong>relay TURN</strong>, un servidor que reenvía paquetes entre los dos lados. Como el tráfico ya está cifrado, el relay solo ve paquetes revueltos y no puede leerlos. howlden se da cuenta cuando una conexión falla, te lo dice con palabras simples y te deja agregar tu propio servidor TURN en los ajustes, guardado solo en tu navegador. La guía sobre <a href="webrtc-fallo-nat-estricto.html">cuando una conexión falla</a> lo explica paso a paso.</p>
+</section>
+<section id="trade-offs"><h2>Las concesiones honestas</h2>
+<p>Persona a persona no es "mejor" en todo. Es un enfoque distinto, y brilla en unos lugares y en otros no.</p>
+<table>
+<thead><tr><th>Pregunta</th><th>Chat basado en servidor</th><th>Persona a persona (howlden)</th></tr></thead>
+<tbody>
+<tr><td>¿Quién guarda tus mensajes?</td><td>Los servidores del servicio</td><td>Solo los dispositivos del den</td></tr>
+<tr><td>¿Amigo sin conexión?</td><td>El mensaje espera en el servidor</td><td>Los miembros en línea comparten lo que se perdió</td></tr>
+<tr><td>Tamaño del grupo</td><td>Puede ser muy grande</td><td>Hasta 5 personas</td></tr>
+<tr><td>¿Hace falta una cuenta?</td><td>Normalmente sí</td><td>No, solo un nombre para mostrar en tu navegador</td></tr>
+<tr><td>Entrar</td><td>Búsqueda o un enlace de invitación público</td><td>Seis palabras de ida y seis de vuelta, nadie más puede encontrar el den</td></tr>
+</tbody>
+</table>
+<p>Dos cosas más que conviene decir con claridad. El cifrado protege la conexión, no tu dispositivo: si un celular o una laptop está comprometido, ningún protocolo puede arreglarlo. Y como no se guarda nada en línea, tu nombre, tus ajustes y tu lista de dens viven en el almacenamiento local de tu navegador, así que borrar los datos del sitio también los borra, salvo que hayas guardado un archivo de respaldo cifrado.</p>
+</section>
+<section id="try-it"><h2>Compruébalo tú mismo</h2>
+<p>La forma más rápida de entenderlo es verlo suceder. Abre un den en tu laptop, invita a tu propio celular con el código QR y envía un mensaje de uno al otro. Si quieres saber cómo viajan las llamadas por la misma conexión, lee a continuación <a href="chat-de-voz-en-el-navegador.html">llamadas de voz y video</a>. Cuando estés listo, <a href="../app/">abre un den</a> e invita a un amigo.</p>
+</section>

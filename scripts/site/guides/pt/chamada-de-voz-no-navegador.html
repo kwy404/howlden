@@ -70,7 +70,7 @@
 <section id="por-tras"><h2>O que acontece por trás da chamada</h2>
 <p>Numa chamada tradicional por aplicativo, sua voz costuma ir até um servidor da empresa, que repassa para os outros participantes. No howlden, a voz vai <strong>direto de um navegador para o outro</strong>. Cada membro da den tem uma conexão própria com cada um dos outros, numa malha completa.</p>
 <p>Para isso funcionar, o app pergunta uma única coisa a servidores STUN públicos e gratuitos (os do Google): qual é o seu endereço público na internet. Esses servidores não escutam nada e não veem suas mensagens. Depois disso, os navegadores se conectam e o WebRTC criptografa tudo de ponta a ponta, com DTLS e SRTP para áudio e vídeo. Essa criptografia vem do próprio navegador e não pode ser desligada.</p>
-<p>Também dá para conferir a <strong>impressão digital da conexão</strong>: um código curto que vocês leem em voz alta durante a chamada. Se os dois lados enxergam o mesmo código, ninguém está no meio. Para quem gosta de detalhes técnicos, o guia <a href="../peer-to-peer-chat-explained.html">how howlden works</a> (em inglês) mostra como a conexão é montada.</p>
+<p>Também dá para conferir a <strong>impressão digital da conexão</strong>: um código curto que vocês leem em voz alta durante a chamada. Se os dois lados enxergam o mesmo código, ninguém está no meio. Para quem gosta de detalhes técnicos, o guia <a href="chat-p2p-explicado.html">how howlden works</a> (em inglês) mostra como a conexão é montada.</p>
 </section>
 <section id="limites"><h2>Limites honestos</h2>
 <table>
@@ -83,7 +83,7 @@
 <tr><td>Alguém offline</td><td>Não recebe nada depois. Não existe servidor guardando mensagens.</td></tr>
 </tbody>
 </table>
-<p>Quando a conexão falha, o howlden explica o motivo em palavras simples e deixa você adicionar o seu próprio servidor TURN nas configurações (fica salvo só no seu navegador). Um TURN apenas repassa pacotes criptografados e não consegue ouvir a conversa. O guia <a href="../webrtc-connection-failed-strict-nat.html">when a connection fails</a> (em inglês) explica cada caso.</p>
+<p>Quando a conexão falha, o howlden explica o motivo em palavras simples e deixa você adicionar o seu próprio servidor TURN nas configurações (fica salvo só no seu navegador). Um TURN apenas repassa pacotes criptografados e não consegue ouvir a conversa. O guia <a href="webrtc-falhou-nat-restrito.html">when a connection fails</a> (em inglês) explica cada caso.</p>
 </section>
 <section id="experimente"><h2>Bora testar</h2>
 <p>O jeito mais rápido de entender é fazer uma chamada de verdade. <a href="../app/">Abra uma den</a>, leia as seis palavras para um amigo e entrem juntos no canal de voz. Se ainda estiver na dúvida sobre a parte de conta e privacidade, leia também o guia de <a href="chat-sem-cadastro.html">primeiros passos</a> ou as <a href="../#faq">perguntas frequentes</a>.</p>

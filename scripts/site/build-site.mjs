@@ -1,7 +1,7 @@
 // Builds the howlden website (every page in docs/ except docs/app/) and the
 // art in assets/ from the sources in scripts/site/.
 //   scripts/site/guides/*.html      English guides: a meta comment, then sections
-//   scripts/site/guides/pt/*.html   Portuguese guides, paired with hreflang
+//   scripts/site/guides/{pt,es,ja}/ translated guides, paired with hreflang
 //   scripts/site/i18n/*.json        strings of the site in en, pt, es and ja
 //   scripts/site/*.mjs              layout, landing page, guide pages and art
 // Code samples are highlighted with Shiki (light-plus and dark-plus) at build
@@ -47,20 +47,31 @@ function readGuides(dir) {
 // Reading order of the English guides.
 const ORDER = ['chat-without-signing-up', 'voice-chat-in-browser-no-download', 'peer-to-peer-chat-explained', 'webrtc-connection-failed-strict-nat'];
 const en = readGuides(join(here, 'guides')).sort((a, b) => ORDER.indexOf(a.meta.slug) - ORDER.indexOf(b.meta.slug));
-const pt = readGuides(join(here, 'guides', 'pt'));
-for (const g of pt) {
-  const twin = en.find((x) => x.meta.slug === g.meta.en);
-  if (!twin) throw new Error(`${g.meta.slug}: no English counterpart ${g.meta.en}`);
-  twin.pt = g.meta.slug.replace(/^pt\//, 'pt/');
+// Translations live in guides/<code>/ and name their English twin in meta.en.
+const LOCAL = { pt: 'pt-BR', es: 'es', ja: 'ja' };
+const loc = {};
+for (const [code, tag] of Object.entries(LOCAL)) {
+  loc[code] = readGuides(join(here, 'guides', code)).sort((a, b) => ORDER.indexOf(a.meta.en) - ORDER.indexOf(b.meta.en));
+  for (const g of loc[code]) {
+    const twin = en.find((x) => x.meta.slug === g.meta.en);
+    if (!twin) throw new Error(`${g.meta.slug}: no English counterpart ${g.meta.en}`);
+    if (g.meta.lang !== tag || !g.meta.slug.startsWith(`${code}/`)) throw new Error(`${g.meta.slug}: lang must be ${tag} and the slug must start with ${code}/`);
+    twin.tr = { ...twin.tr, [code]: g.meta.slug };
+    g.twin = twin;
+  }
 }
+const all = [...en, ...Object.values(loc).flat()];
+const guidesIn = (code) => (code === 'en' ? en : loc[code]);
+const codeOf = (g) => Object.keys(LOCAL).find((c) => LOCAL[c] === g.meta.lang) || 'en';
+const enOf = (g) => g.twin || g;
 
 const problems = [];
-for (const g of [...en, ...pt]) {
+for (const g of all) {
   const m = g.meta;
   const where = `guide ${m.slug}`;
   if (m.title.length > 65) problems.push(`${where}: title is ${m.title.length} characters`);
   if (m.description.length < 60 || m.description.length > 160) problems.push(`${where}: description is ${m.description.length} characters`);
-  if (words(g.body) < 800) problems.push(`${where}: only ${words(g.body)} words`);
+  if (words(g.body, m.lang) < 800) problems.push(`${where}: only ${words(g.body, m.lang)} words`);
   if (!SCENE_NAMES.includes(m.scene)) problems.push(`${where}: unknown scene ${m.scene}`);
   if (!ICON_NAMES.includes(m.icon)) problems.push(`${where}: unknown icon ${m.icon}`);
   if (!m.faq?.length) problems.push(`${where}: no FAQ`);
@@ -126,7 +137,8 @@ const i18n = checkStrings();
 problems.push(...i18n.problems);
 
 const out = {};
-const guideList = en.map((g) => ({ slug: g.meta.slug, short: g.meta.short, icon: g.meta.icon, description: g.meta.description, h1: g.meta.h1, local: g.pt ? { pt: g.pt } : null }));
+// The guides of one language, for the home page, the footer and the JSON-LD.
+const listOf = (code) => guidesIn(code).map((g) => ({ slug: g.meta.slug, short: g.meta.short, icon: g.meta.icon, description: g.meta.description, h1: g.meta.h1, lang: g.meta.lang || 'en', en: g.meta.en || g.meta.slug }));
 const qrFor = (code) => qrSvg(encodeQR(`${SITE}app/`, { ecl: 'M' }), { margin: 2, dark: '#14201b', light: '#ffffff', title: STR[code].invite.qrAlt });
 const homeUrl = (code) => `${SITE}${lang(code).dir}`;
 const indexUrl = (code) => `${SITE}${lang(code).dir}guides.html`;
@@ -141,11 +153,11 @@ for (const L of LANGS) {
       title: S.meta.homeTitle, description: S.meta.homeDesc,
       alternates: allAlternates(homeUrl),
       switch: Object.fromEntries(LANGS.map((x) => [x.code, `${base}${x.dir}` || './'])),
-      jsonld: homeJsonLd(L.code, guideList),
+      jsonld: homeJsonLd(L.code, listOf(L.code)),
       js: jsStrings(L.code),
     },
-    homeBody({ lang: L.code, base, guides: guideList, qr: qrFor(L.code) }),
-    guideList,
+    homeBody({ lang: L.code, base, guides: listOf(L.code), qr: qrFor(L.code) }),
+    listOf(L.code),
   );
   out[`${L.dir}guides.html`] = page(
     {
@@ -153,31 +165,39 @@ for (const L of LANGS) {
       title: S.meta.guidesTitle, description: S.meta.guidesDesc,
       alternates: allAlternates(indexUrl),
       switch: Object.fromEntries(LANGS.map((x) => [x.code, `${base}${x.dir}guides.html`])),
-      jsonld: indexJsonLd(L.code, en, pt),
+      jsonld: indexJsonLd(L.code, guidesIn(L.code)),
     },
-    indexBody(L.code, base, en, pt),
-    guideList,
+    indexBody(L.code, base, guidesIn(L.code)),
+    listOf(L.code),
   );
 }
 
-for (const g of [...en, ...pt]) {
+// Every language version of a guide, as [hreflang, slug] pairs.
+const versions = (g) => {
+  const e = enOf(g);
+  return [['en', e.meta.slug], ...Object.entries(e.tr || {}).map(([c, slug]) => [LOCAL[c], slug])];
+};
+const guideAlternates = (g) => {
+  const v = versions(g);
+  return v.length > 1 ? [...v.map(([l, slug]) => [l, `${SITE}${slug}.html`]), ['x-default', `${SITE}${v[0][1]}.html`]] : [];
+};
+
+for (const g of all) {
   codeId = 0;
-  const isPt = g.meta.lang === 'pt-BR';
-  const base = isPt ? '../' : '';
-  const alternates = [];
-  const enSlug = isPt ? g.meta.en : g.meta.slug;
-  const ptSlug = isPt ? g.meta.slug : g.pt;
-  if (ptSlug) alternates.push(['en', `${SITE}${enSlug}.html`], ['pt-BR', `${SITE}${ptSlug}.html`], ['x-default', `${SITE}${enSlug}.html`]);
-  const sw = { en: `${base}${enSlug}.html`, pt: ptSlug ? `${base}${ptSlug}.html` : `${base}pt/guides.html`, es: `${base}es/guides.html`, ja: `${base}ja/guides.html` };
-  const rendered = { ...g, body: await renderCode(g.body, isPt ? 'pt' : 'en') };
+  const code = codeOf(g);
+  const base = code === 'en' ? '' : '../';
+  const alternates = guideAlternates(g);
+  const e = enOf(g);
+  const sw = Object.fromEntries(LANGS.map((x) => [x.code, x.code === 'en' ? `${base}${e.meta.slug}.html` : e.tr?.[x.code] ? `${base}${e.tr[x.code]}.html` : `${base}${x.dir}guides.html`]));
+  const rendered = { ...g, body: await renderCode(g.body, code) };
   out[`${g.meta.slug}.html`] = page(
     {
-      kind: 'guide', path: `${g.meta.slug}.html`, base, lang: isPt ? 'pt' : 'en', nav: 'guides', ogType: 'article',
+      kind: 'guide', path: `${g.meta.slug}.html`, base, lang: code, nav: 'guides', ogType: 'article',
       og: `og/${g.meta.slug.replace('/', '-')}.png`, ogAlt: `${g.meta.h1}: howlden`,
       title: g.meta.title, description: g.meta.description, alternates, switch: sw, jsonld: guideJsonLd(g),
     },
-    guideBody(rendered, [...en, ...pt], base),
-    guideList,
+    guideBody(rendered, all, base),
+    listOf(code),
   );
 }
 
@@ -191,7 +211,7 @@ out['404.html'] = rootLinks(
   page(
     { kind: 'notfound', lang: 'en', path: '404.html', base: '', noindex: true, og: 'og.png', title: STR.en.meta.notFoundTitle, description: STR.en.meta.notFoundDesc },
     notFoundBody(),
-    guideList,
+    listOf('en'),
   ),
 );
 
@@ -203,27 +223,18 @@ for (const L of LANGS) {
   const S = STR[L.code];
   const k = S.search;
   const list = S.search.pages.map(([title, sub], i) => ({ kind: k.page, title, sub, url: HASHES[i] === 'app/' ? 'app/' : `${L.dir}${HASHES[i]}` || './' }));
-  const own = L.code === 'pt' ? pt : L.code === 'en' ? en : [];
-  for (const g of own) {
+  for (const g of guidesIn(L.code)) {
     list.push({ kind: k.guide, title: g.meta.h1, sub: g.meta.description, url: `${g.meta.slug}.html` });
     for (const m of g.body.matchAll(/<section id="([^"]+)"><h2>([\s\S]*?)<\/h2>/g)) list.push({ kind: k.section, title: m[2].replace(/<[^>]+>/g, ''), sub: g.meta.short, url: `${g.meta.slug}.html#${m[1]}` });
     for (const f of g.meta.faq) list.push({ kind: k.question, title: f.q.replace(/<[^>]+>/g, ''), sub: g.meta.short, url: `${g.meta.slug}.html#faq` });
   }
-  if (L.code !== 'en') for (const g of en) list.push({ kind: k.guide, title: S.guides.items[g.meta.slug].short, sub: `${S.guides.items[g.meta.slug].description} (${S.guides.inEnglish})`, url: `${g.meta.slug}.html` });
   for (const [q] of S.faq.items) list.push({ kind: k.question, title: q, sub: k.homeFaq, url: `${L.dir}#faq` });
   searchFiles[`docs/search.${L.code}.json`] = `${JSON.stringify(list)}\n`;
 }
 
 // ---------- Sitemap and robots ----------
 
-const pairs = Object.fromEntries(pt.flatMap((g) => [[g.meta.en, g.meta.slug], [g.meta.slug, g.meta.en]]));
 const xalt = (list) => list.map(([l, u]) => `\n    <xhtml:link rel="alternate" hreflang="${l}" href="${u}"/>`).join('');
-const articleAlt = (slug) => {
-  if (!pairs[slug]) return '';
-  const enS = slug.startsWith('pt/') ? pairs[slug] : slug;
-  const ptS = slug.startsWith('pt/') ? slug : pairs[slug];
-  return xalt([['en', `${SITE}${enS}.html`], ['pt-BR', `${SITE}${ptS}.html`], ['x-default', `${SITE}${enS}.html`]]);
-};
 const entry = (loc, freq, prio, alts = '') => `  <url>\n    <loc>${loc}</loc><lastmod>${UPDATED}</lastmod><changefreq>${freq}</changefreq><priority>${prio}</priority>${alts}\n  </url>`;
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
@@ -231,7 +242,7 @@ ${[
   ...LANGS.map((l) => entry(homeUrl(l.code), 'weekly', l.code === 'en' ? '1.0' : '0.9', xalt(allAlternates(homeUrl)))),
   entry(`${SITE}app/`, 'weekly', '0.9'),
   ...LANGS.map((l) => entry(indexUrl(l.code), 'monthly', '0.8', xalt(allAlternates(indexUrl)))),
-  ...[...en, ...pt].map((g) => entry(`${SITE}${g.meta.slug}.html`, 'monthly', '0.8', articleAlt(g.meta.slug))),
+  ...all.map((g) => entry(`${SITE}${g.meta.slug}.html`, 'monthly', '0.8', xalt(guideAlternates(g)))),
 ].join('\n')}
 </urlset>
 `;
@@ -324,6 +335,6 @@ if (check) {
     writeFileSync(join(root, name), content);
   }
   writeFileSync(CACHE, cacheText);
-  const counts = [...en, ...pt].map((g) => `${g.meta.slug} ${words(g.body)}`).join(', ');
+  const counts = all.map((g) => `${g.meta.slug} ${words(g.body, g.meta.lang)}`).join(', ');
   console.log(`site: built ${Object.keys(out).length} pages and ${Object.keys(files).length - Object.keys(out).length} other files\nwords: ${counts}`);
 }
