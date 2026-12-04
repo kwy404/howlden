@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/kwy404/howlden@5a825300d45710bd67a8134cb2591ac638670bca/assets/banner-dark.svg">
-    <img src="https://cdn.jsdelivr.net/gh/kwy404/howlden@5a825300d45710bd67a8134cb2591ac638670bca/assets/banner.svg" width="880" alt="howlden banner: Luna the wolf howls into her headset mic">
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/kwy404/howlden@4dfbdbaa4ad0f17231a3b8f7fe80e2777161d428/assets/banner-dark.svg">
+    <img src="https://cdn.jsdelivr.net/gh/kwy404/howlden@4dfbdbaa4ad0f17231a3b8f7fe80e2777161d428/assets/banner.svg" width="880" alt="howlden banner: Luna the wolf howls into her headset mic">
   </picture>
 </p>
 
