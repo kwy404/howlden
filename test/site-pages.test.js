@@ -35,7 +35,7 @@ describe('site pages', () => {
 
   it.each(pages)('%s loads the seasons script before the styles and has the season chip', (p) => {
     const html = read(p);
-    const at = html.search(/<script src="(\.\.\/|\/howlden\/)?seasons\.js"><\/script>/);
+    const at = html.search(/<script src="(\.\.\/|\/howlden\/)?seasons\.js\?v=[0-9a-f]{10}"><\/script>/);
     expect(at).toBeGreaterThan(0);
     expect(at).toBeLessThan(html.indexOf('site.css'));
     expect(html).toContain('id="season-chip"');
