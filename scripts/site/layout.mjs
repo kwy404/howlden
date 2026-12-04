@@ -133,6 +133,7 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" 
 <meta name="author" content="Alexandre Kohler">
 <meta name="theme-color" content="#f7f4ff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d0a1f" media="(prefers-color-scheme: dark)">
+<script>(function(){var r=document.documentElement,m=document.querySelectorAll('meta[name="theme-color"]'),c=[],d,l,i;for(i=0;i<m.length;i++){c.push(m[i].content);var q=m[i].media||"";if(/dark/.test(q))d=m[i].content;else if(/light/.test(q))l=m[i].content}function s(){var t=r.getAttribute("data-theme");for(var j=0;j<m.length;j++)m[j].content=t==="dark"&&d?d:t==="light"&&l?l:c[j]}s();new MutationObserver(s).observe(r,{attributes:true,attributeFilter:["data-theme"]})})();</script>
 <meta property="og:type" content="${p.ogType || 'website'}">
 <meta property="og:site_name" content="howlden">
 <meta property="og:locale" content="${p.lang === 'pt' ? 'pt_BR' : 'en_US'}">
@@ -177,7 +178,7 @@ export function topbar(p) {
     <div class="top-right">
       <button type="button" class="search-btn" data-search-open v-hotkey="mod+k" aria-haspopup="dialog" aria-label="${t.searchSite}">${icon('search')}<span class="search-label">${t.search}</span><kbd class="kbd kbd-xs">Ctrl K</kbd></button>
       <a href="${GITHUB}" class="icon-btn hide-xs" aria-label="howlden on GitHub">${icon('github')}</a>
-      <button type="button" class="icon-btn theme-btn" v-theme-toggle.cycle aria-label="${t.theme}" title="Theme: system, dusk or night">${icon('system', 'ic ti-system')}${icon('sun', 'ic ti-light')}${icon('moon', 'ic ti-dark')}</button>
+      <button type="button" class="icon-btn theme-btn" v-theme-toggle aria-label="${t.theme}" title="dusk or night theme">${icon('system', 'ic ti-system')}${icon('sun', 'ic ti-light')}${icon('moon', 'ic ti-dark')}</button>
       <a href="${p.base}app/" class="btn btn-primary btn-sm open-btn">${t.open}</a>
       <button type="button" class="icon-btn nav-btn" aria-controls="topnav" :aria-expanded="open ? 'true' : 'false'" aria-expanded="false" @click="open = !open" aria-label="${t.menu}">${icon('menu')}</button>
     </div>
