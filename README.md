@@ -29,7 +29,7 @@ howlden is a small group chat that runs entirely in the browser: dens with text 
 
 1. Open **[kwy404.github.io/howlden/app](https://kwy404.github.io/howlden/app/)** and pick a name and an avatar.
 2. Create a den and click **Invite**. Read the six words to a friend, or send them in any messenger.
-3. Your friend types the words and reads six confirmation words back. Type them, and you are connected.
+3. Your friend types, pastes or scans the words and is in. There is no second step.
 
 Nothing to install. It works in current Chrome, Edge, Firefox and Safari, on desktop and on phones, and you can install it as an app from the browser.
 
@@ -54,9 +54,9 @@ Nothing to install. It works in current Chrome, Edge, Firefox and Safari, on des
 
 ## How inviting works
 
-There is no server to introduce you, so friends introduce themselves with six words. Both browsers derive a meeting place and an AES-GCM key from the words and meet on public MQTT relays, so the relays only ever see ciphertext. The words work once and expire after 10 minutes. Your friend then reads six confirmation words, made from both connection certificates, back to you. A friend whose key you already know is let in on the signature alone.
+There is no server to introduce you, so friends introduce themselves with six words. Both browsers derive a meeting place and an AES-GCM key from the words and meet on public MQTT relays, so the relays only ever see ciphertext. Only someone who knows the words can join, so a stranger on a relay cannot. Den words work for everyone you give them to until they expire after 10 minutes, and friend words are for one person. Everyone already in the den then connects to the newcomer automatically, and identity keys are verified on every connection. Friends and den members are permanent: after a reload, a network change or days apart, they reconnect by themselves when both have the app open, with no new invite.
 
-Friends can type the words, paste them or scan the QR code. The inviter always confirms the newcomer, so leaked words alone are not enough. More in [how howlden works](https://kwy404.github.io/howlden/peer-to-peer-chat-explained.html).
+Friends can type the words, paste them or scan the QR code. Share the words only with the people you invite: a leaked set of words lets someone in until it expires. More in [how howlden works](https://kwy404.github.io/howlden/peer-to-peer-chat-explained.html).
 
 ## Privacy and limits
 

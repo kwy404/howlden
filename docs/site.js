@@ -265,13 +265,13 @@ if (preview) {
 }
 
 // ---------- The two window demo: Luna and Nova connect ----------
-// Steps: 0 idle, 1 invite, 2 share, 3 type, 4 find, 5 confirm, 6 talk.
+// Steps: 0 idle, 1 invite, 2 share, 3 type, 4 find, 5 talk.
 
-const DM = V.reactive({ step: 0, typed: 0, ctyped: 0, playing: false, speaking: '' });
-const DEMO_MS = [1800, 2400, 2600, 3200, 2800, 3600, 7000];
+const DM = V.reactive({ step: 0, typed: 0, playing: false, speaking: '' });
+const DEMO_MS = [1800, 2400, 2600, 3200, 7000];
 const DT = I.demo || {};
 const DL = DT.links || [];
-const LINK = ['', '', DL[0], '', DL[1], DL[2], DL[3]];
+const LINK = ['', '', DL[0], '', DL[1], DL[2]];
 const demoText = DT.captions || [];
 let dmTimers = [];
 let dmVisible = false;
@@ -296,11 +296,9 @@ function demoGo(step, fromTimer = false) {
   }
   DM.step = step;
   DM.typed = step > 3 ? 6 : 0;
-  DM.ctyped = step > 5 ? 6 : 0;
   DM.speaking = '';
   if (step === 3) dmType('typed');
-  if (step === 5) dmType('ctyped');
-  if (step === 6 && !reduced) {
+  if (step === 5 && !reduced) {
     let n = 0;
     const talk = () => {
       DM.speaking = ['nova', '', 'luna', '', 'nova', 'luna'][n++ % 6];
@@ -312,7 +310,7 @@ function demoGo(step, fromTimer = false) {
 }
 function demoPlay() {
   DM.playing = true;
-  demoGo(DM.step === 6 ? 0 : DM.step, true);
+  demoGo(DM.step === 5 ? 0 : DM.step, true);
 }
 function demoToggle() {
   if (DM.playing) {
@@ -327,7 +325,7 @@ function demoToggle() {
 const demoEl = $('.dm');
 if (demoEl) {
   // Reduced motion: no autoplay, start on the connected state.
-  if (reduced) demoGo(6);
+  if (reduced) demoGo(5);
   const sync = () => {
     const should = dmWanted && dmVisible && !document.hidden;
     if (should && !DM.playing) demoPlay();
@@ -686,7 +684,7 @@ Object.assign(V.config.globals, {
   demoCaption: (step) => (step ? `${step}. ${demoText[step - 1] || ''}` : DT.intro || ''),
   demoWait: (step) => (3 < step ? DT.found : DT.waiting) || '',
   demoPlayLabel: (playing) => (playing ? DT.pause : DT.play) || '',
-  eyeState: (step) => (DT.eye || [])[step >= 6 ? 2 : step > 0 ? 1 : 0] || '',
+  eyeState: (step) => (DT.eye || [])[step >= 5 ? 2 : step > 0 ? 1 : 0] || '',
   tourGo: (i) => {
     tourGo(i);
     if (!TR.playing) TR.ended = false;

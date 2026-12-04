@@ -57,7 +57,7 @@
 <li><strong>Troque a rede de uma das pessoas.</strong> Passar um dos lados para outra rede, como o hotspot do celular ou o Wi-Fi de casa, é o teste mais rápido. Se conectar, a rede original era o bloqueio. As operadoras móveis variam bastante, então teste em vez de supor.</li>
 <li><strong>Desligue a VPN.</strong> Algumas VPNs bloqueiam UDP ou desviam o tráfego de um jeito que quebra as sondas. Teste primeiro com ela desligada, depois ligada, e compare.</li>
 <li><strong>Confira extensões e configurações do navegador.</strong> Algumas extensões de privacidade limitam ou desativam o WebRTC para esconder o seu endereço local. Tente uma janela privada sem extensões, ou outro navegador.</li>
-<li><strong>Faça um convite novo.</strong> Os endereços dentro de um convite antigo podem ficar desatualizados quando o notebook troca de Wi-Fi ou o celular passa para os dados móveis. Um novo conjunto de seis palavras coleta endereços novos.</li>
+<li><strong>Faça um convite novo para quem ainda não conectou.</strong> Os endereços dentro de um convite antigo podem ficar desatualizados quando o notebook troca de Wi-Fi ou o celular passa para os dados móveis. Um novo conjunto de seis palavras coleta endereços novos. Amigos e membros da den que já se conectaram se reconectam sozinhos assim que uma conexão funciona, então o convite novo só é preciso para quem nunca conectou.</li>
 <li><strong>Olhe os detalhes.</strong> No Chrome, abra <code>chrome://webrtc-internals</code>, e no Firefox, <code>about:webrtc</code>. Se você vê candidatos do tipo "srflx" nos dois lados, mas nenhum par chega a funcionar, o NAT restrito é a causa provável. Se não aparece nenhum candidato srflx, algo está bloqueando o STUN, geralmente um firewall.</li>
 </ol>
 <p>Numa den, lembre que cada par de membros tem a sua própria conexão. É comum uma pessoa numa rede restrita alcançar alguns membros e outros não. Esse padrão é uma pista forte de que o problema é a rede, não o app.</p>
@@ -83,5 +83,5 @@
 <p>Lembre que um relay adiciona um pouco de atraso, porque os pacotes fazem um desvio, então um caminho direto continua sendo a experiência melhor quando você consegue um.</p>
 </section>
 <section id="try-again"><h2>Tente de novo</h2>
-<p>Muitas falhas de conexão se resumem a uma única rede restrita, e trocar de rede resolve boa parte delas. <a href="../app/">Abra a sua den</a>, tente um convite novo a partir de outra rede e, se funcionar, você já sabe exatamente o que levar para o pessoal de TI ou para a recepção do hotel. Para entender melhor as peças envolvidas, leia <a href="chat-p2p-explicado.html">como o howlden funciona</a>. Depois <a href="../app/">volte para a den</a>.</p>
+<p>Muitas falhas de conexão se resumem a uma única rede restrita, e trocar de rede resolve boa parte delas. <a href="../app/">Abra a sua den</a>, tente de novo a partir de outra rede e, se funcionar, você já sabe exatamente o que levar para o pessoal de TI ou para a recepção do hotel. Para entender melhor as peças envolvidas, leia <a href="chat-p2p-explicado.html">como o howlden funciona</a>. Depois <a href="../app/">volte para a den</a>.</p>
 </section>

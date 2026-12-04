@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var t=localStorage.getItem('voodoo:theme');if(t&&t.charAt(0)==='"')t=JSON.parse(t);var r=document.documentElement;if(t==='light'||t==='dark'){r.setAttribute('data-theme',t);r.style.colorScheme=t}else{r.removeAttribute('data-theme')}}catch(e){}})();</script>
-<script src="../seasons.js?v=299c60f18d"></script>
+<script src="../seasons.js?v=50326ccf65"></script>
 <title>Primeiros passos sem conta | howlden</title>
 <meta name="description" content="Como abrir uma den só com um nome e um avatar, como os amigos entram com seis palavras e o que muda quando não existe conta.">
 <link rel="canonical" href="https://kwy404.github.io/howlden/pt/chat-sem-cadastro.html">
@@ -38,9 +38,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Rethink+Sans:ital,wght@0,400..800;1,400..800&amp;family=Space+Mono:wght@400;700&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monsooncss@0.2.1/dist/monsoon.min.css">
-<link rel="stylesheet" href="../site.css?v=299c60f18d">
+<link rel="stylesheet" href="../site.css?v=50326ccf65">
 <script src="https://cdn.jsdelivr.net/npm/voodoojs@1.1.1/dist/voodoo.full.min.js" data-manual defer></script>
-<script type="module" src="../site.js?v=299c60f18d"></script>
+<script type="module" src="../site.js?v=50326ccf65"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -97,7 +97,7 @@
       "name": "Um desconhecido pode entrar na minha den?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Não sem um convite. Não existe lista pública de dens, e quem convidou precisa digitar as palavras de confirmação que a pessoa lê de volta."
+        "text": "Não sem as seis palavras. Não existe lista pública de dens, e só entra quem recebeu as palavras de alguém da den. Compartilhe só com quem você convidar: quem tiver as palavras entra até elas expirarem, em dez minutos."
       }
     },
     {
@@ -168,7 +168,7 @@
         <p class="lk-kicker"><span class="lk-freq"><svg class="hi" aria-hidden="true" focusable="false"><use href="#k-no-account"/></svg></span>Guia</p>
         <h1 class="lk-h1 lk-h1-md">Primeiros passos sem conta</h1>
         <p class="lk-lede">Converse em grupo por texto, voz e vídeo sem criar conta, sem e-mail e sem número de telefone. Veja como o howlden faz isso e quais são os limites de verdade.</p>
-        <p class="lk-guide-meta"><span>Atualizado <time datetime="2026-12-04">14 de outubro de 2026</time></span><span>5 min de leitura</span><a class="lk-lang-link" href="../chat-without-signing-up.html" hreflang="en" lang="en"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg>Read in English</a></p>
+        <p class="lk-guide-meta"><span>Atualizado <time datetime="2026-12-04">14 de outubro de 2026</time></span><span>6 min de leitura</span><a class="lk-lang-link" href="../chat-without-signing-up.html" hreflang="en" lang="en"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg>Read in English</a></p>
       </div>
       <span class="pic lk-guide-pic lk-sstv"><img class="only-light" src="../assets/art/light/owl-invite.svg" width="640" height="420" alt="An owl flying over the hills at night carrying an invite envelope with a QR code to a friend's den." fetchpriority="high"><img class="only-dark" src="../assets/art/dark/owl-invite.svg" width="640" height="420" alt="" fetchpriority="high"></span>
     </div>
@@ -187,13 +187,13 @@
 <p>Para descobrir o próprio endereço público na internet, o app faz uma única pergunta a servidores STUN públicos e gratuitos (os do Google): "qual é o meu endereço?". Esses servidores não veem suas mensagens nem suas chamadas. Eles só respondem essa pergunta e mais nada.</p>
 </section>
 <section id="convite"><h2>Como chamar os amigos</h2>
-<p>Sem conta, não dá para procurar alguém pelo nome de usuário. E isso é proposital: ninguém encontra nem entra numa den sem convite. Den é o nome que o howlden dá para um espaço de grupo com canais e lista de membros (em inglês, den é a toca do lobo). O convite usa seis palavras de cada lado:</p>
+<p>Sem conta, não dá para procurar alguém pelo nome de usuário. E isso é proposital: ninguém encontra nem entra numa den sem convite. Den é o nome que o howlden dá para um espaço de grupo com canais e lista de membros (em inglês, den é a toca do lobo). Entrar é um passo só, com seis palavras:</p>
 <ol>
 <li>Alguém que já está na den clica em Convidar. O howlden mostra seis palavras e um QR code pequeno com elas. Você lê as palavras numa ligação ou manda pelo mensageiro que já usa.</li>
-<li>Seu amigo digita as seis palavras no app, ou escaneia o QR code. Os dois navegadores se encontram por relays públicos, e o handshake viaja lacrado, então os relays só veem texto cifrado. As palavras valem uma vez e expiram em dez minutos.</li>
-<li>Seu amigo vê seis <strong>palavras de confirmação</strong> e lê para você. Você digita, e pronto, ele entrou. Um amigo que você já conhece entra direto pela chave verificada.</li>
+<li>Seu amigo digita ou cola as seis palavras no app, ou escaneia o QR code, e entra. As palavras formam um ponto de encontro e uma chave AES-GCM em relays públicos, então só quem as conhece consegue entrar e os relays só veem texto cifrado. As palavras de uma den valem para todos que as receberem, até expirarem em dez minutos. As de um amigo valem para uma pessoa.</li>
+<li>Quem já está na den conecta com ele sozinho. Ninguém lê nada de volta e ninguém aperta aceitar. As chaves de identidade são verificadas a cada conexão, e se a chave de um amigo conhecido mudou, o app mostra um aviso.</li>
 </ol>
-<p>No celular, o botão <strong>Ligar para um amigo</strong> cria as seis palavras e abre o menu de compartilhar num toque só. Depois disso, o howlden conecta o novo membro a todas as outras pessoas da den de forma automática, usando as conexões criptografadas que já existem. Cada membro fica com uma conexão direta com cada um dos outros, numa malha completa.</p>
+<p>No celular, o botão <strong>Ligar para um amigo</strong> cria as seis palavras e abre o menu de compartilhar num toque só. Depois disso, o howlden conecta o novo membro a todas as outras pessoas da den de forma automática, usando as conexões criptografadas que já existem. Cada membro fica com uma conexão direta com cada um dos outros, numa malha completa. Amigos e membros da den ficam salvos: depois de recarregar, trocar de rede ou ficar dias sem se falar, eles se reconectam sozinhos quando os dois abrem o app, sem novo convite. Amigos offline aparecem como offline.</p>
 </section>
 <section id="o-que-da-para-fazer"><h2>O que dá para fazer dentro de uma den</h2>
 <p>Uma den tem a cara que você já conhece de outros apps de comunidade: uma lista de canais de texto, canais de voz e a lista de membros ao lado. Cabem até 5 pessoas.</p>
@@ -226,7 +226,7 @@
 <p>Não precisa baixar nada nem preencher formulário. <a href="../app/">Abra o howlden</a>, escolha um nome e um avatar, crie uma den e leia as seis palavras do convite para um amigo. Em um minuto vocês estão conversando em volta da mesma fogueira.</p>
 <p>Ficou alguma dúvida? Dê uma olhada nas <a href="../#faq">perguntas frequentes</a> ou simplesmente <a href="../app/">crie sua primeira den</a> e teste com alguém de confiança.</p>
 </section>
-      <section id="faq" class="lk-guide-faq"><h2>Perguntas frequentes</h2><div class="lk-faq"><details class="lk-faq-item" open><summary><h3>Preciso criar uma conta?</h3><svg class="ic lk-chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="lk-faq-a"><p>Não. Você só escolhe um nome e um avatar, que ficam salvos no seu próprio navegador junto com uma chave de identidade criada no aparelho. <a href="../app/">Abra uma den</a> para testar.</p></div></details><details class="lk-faq-item"><summary><h3>Preciso baixar algum aplicativo?</h3><svg class="ic lk-chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="lk-faq-a"><p>Não. Tudo roda no navegador do computador ou do celular. Se quiser, dá para instalar como PWA pelo próprio navegador, mas não é obrigatório.</p></div></details><details class="lk-faq-item"><summary><h3>Um desconhecido pode entrar na minha den?</h3><svg class="ic lk-chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="lk-faq-a"><p>Não sem um convite. Não existe lista pública de dens, e quem convidou precisa digitar as palavras de confirmação que a pessoa lê de volta.</p></div></details><details class="lk-faq-item"><summary><h3>As mensagens ficam salvas em algum servidor?</h3><svg class="ic lk-chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="lk-faq-a"><p>Não. Elas vão direto de navegador para navegador. Quando alguém volta, os membros que estão online compartilham o que ficou para trás.</p></div></details></div></section>
+      <section id="faq" class="lk-guide-faq"><h2>Perguntas frequentes</h2><div class="lk-faq"><details class="lk-faq-item" open><summary><h3>Preciso criar uma conta?</h3><svg class="ic lk-chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="lk-faq-a"><p>Não. Você só escolhe um nome e um avatar, que ficam salvos no seu próprio navegador junto com uma chave de identidade criada no aparelho. <a href="../app/">Abra uma den</a> para testar.</p></div></details><details class="lk-faq-item"><summary><h3>Preciso baixar algum aplicativo?</h3><svg class="ic lk-chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="lk-faq-a"><p>Não. Tudo roda no navegador do computador ou do celular. Se quiser, dá para instalar como PWA pelo próprio navegador, mas não é obrigatório.</p></div></details><details class="lk-faq-item"><summary><h3>Um desconhecido pode entrar na minha den?</h3><svg class="ic lk-chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="lk-faq-a"><p>Não sem as seis palavras. Não existe lista pública de dens, e só entra quem recebeu as palavras de alguém da den. Compartilhe só com quem você convidar: quem tiver as palavras entra até elas expirarem, em dez minutos.</p></div></details><details class="lk-faq-item"><summary><h3>As mensagens ficam salvas em algum servidor?</h3><svg class="ic lk-chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="lk-faq-a"><p>Não. Elas vão direto de navegador para navegador. Quando alguém volta, os membros que estão online compartilham o que ficou para trás.</p></div></details></div></section>
       <aside class="lk-cta-card"><span class="pic lk-cta-pic lk-sstv"><img class="only-light" src="../assets/art/light/campfire-voice.svg" width="640" height="420" alt="" loading="lazy" decoding="async"><img class="only-dark" src="../assets/art/dark/campfire-voice.svg" width="640" height="420" alt="" loading="lazy" decoding="async"></span><div><h2>Pronto para testar?</h2><p>Abra um den, compartilhe seis palavras e converse. Sem conta, sem download, sem servidor nosso.</p><a href="../app/" class="lk-btn lk-btn-lg"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-radio"/></svg>Abrir um den</a></div></aside>
       <nav class="lk-related" aria-labelledby="rel-title"><h2 id="rel-title">Continue lendo</h2><ul class="lk-guides"><li><a href="chamada-de-voz-no-navegador.html" class="lk-guide-card"><svg class="hi hi-lg" aria-hidden="true" focusable="false"><use href="#k-voice-channel"/></svg><span class="lk-gc-b"><b>Chamadas de voz e vídeo</b><small>Como começar uma chamada no navegador, liberar o microfone, ligar a câmera ou mostrar a tela, e o que fazer quando a conexão falha.</small></span><svg class="ic lk-go" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li><li><a href="chat-p2p-explicado.html" class="lk-guide-card"><svg class="hi hi-lg" aria-hidden="true" focusable="false"><use href="#k-mesh"/></svg><span class="lk-gc-b"><b>Como o howlden funciona</b><small>Como dois navegadores se encontram, como seis palavras levam o handshake, o que STUN e TURN fazem e onde uma den ponto a ponto tem limites.</small></span><svg class="ic lk-go" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li><li><a href="webrtc-falhou-nat-restrito.html" class="lk-guide-card"><svg class="hi hi-lg" aria-hidden="true" focusable="false"><use href="#k-strict-nat"/></svg><span class="lk-gc-b"><b>Quando a conexão falha</b><small>Por que dois navegadores às vezes não se alcançam, as verificações rápidas que resolvem a maioria dos casos e como adicionar um relay TURN.</small></span><svg class="ic lk-go" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></li></ul></nav>
     </div>

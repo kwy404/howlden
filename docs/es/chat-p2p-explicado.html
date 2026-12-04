@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var t=localStorage.getItem('voodoo:theme');if(t&&t.charAt(0)==='"')t=JSON.parse(t);var r=document.documentElement;if(t==='light'||t==='dark'){r.setAttribute('data-theme',t);r.style.colorScheme=t}else{r.removeAttribute('data-theme')}}catch(e){}})();</script>
-<script src="../seasons.js?v=299c60f18d"></script>
+<script src="../seasons.js?v=50326ccf65"></script>
 <title>Cómo funciona howlden | howlden</title>
 <meta name="description" content="Cómo se encuentran dos navegadores, cómo seis palabras llevan el saludo, qué hacen STUN y TURN y dónde tiene límites un den de persona a persona.">
 <link rel="canonical" href="https://kwy404.github.io/howlden/es/chat-p2p-explicado.html">
@@ -38,9 +38,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Rethink+Sans:ital,wght@0,400..800;1,400..800&amp;family=Space+Mono:wght@400;700&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monsooncss@0.2.1/dist/monsoon.min.css">
-<link rel="stylesheet" href="../site.css?v=299c60f18d">
+<link rel="stylesheet" href="../site.css?v=50326ccf65">
 <script src="https://cdn.jsdelivr.net/npm/voodoojs@1.1.1/dist/voodoo.full.min.js" data-manual defer></script>
-<script type="module" src="../site.js?v=299c60f18d"></script>
+<script type="module" src="../site.js?v=50326ccf65"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -190,10 +190,10 @@
 <p>Los dos navegadores necesitan la oferta del otro antes de poder conectarse. La mayoría de las apps persona a persona resuelven esto con un "servidor de señalización" que pasa las ofertas de un lado a otro sin hacer ruido. howlden no tiene servidor propio, así que usa seis palabras:</p>
 <ol>
 <li>Un miembro del den hace clic en Invitar. howlden elige seis palabras al azar y las muestra, con un pequeño código QR.</li>
-<li>Tu amigo escribe las seis palabras. Ambos navegadores derivan un punto de encuentro y una llave AES-GCM a partir de las palabras y se encuentran en relays MQTT públicos. Las ofertas viajan selladas con esa llave, así que los relays solo ven texto cifrado. Las palabras funcionan una sola vez y vencen a los diez minutos.</li>
-<li>Tu amigo ve seis palabras de confirmación hechas a partir de los certificados de ambas conexiones y te las lee. El miembro que invitó las escribe, y los dos navegadores se conectan directamente. A un amigo cuya llave ya se conoce se le deja entrar solo con la firma.</li>
+<li>Tu amigo escribe las seis palabras. Ambos navegadores derivan un punto de encuentro y una llave AES-GCM a partir de las palabras y se encuentran en relays MQTT públicos. Las ofertas viajan selladas con esa llave, así que los relays solo ven texto cifrado y un extraño en el relay no puede entrar. Las palabras de un den sirven para todos a quienes se las des, hasta que vencen a los diez minutos. Las de un amigo son para una sola persona.</li>
+<li>Quienes ya están en el den se conectan solos con el recién llegado, y las llaves de identidad se verifican en cada conexión. Si la llave de un amigo conocido cambió, howlden muestra un aviso en lugar de bloquear.</li>
 </ol>
-<p>Nunca ves texto técnico en bruto, y nadie puede meterse a un den sin invitación: sin las seis palabras, y sin que quien invitó escriba las palabras de confirmación, no hay forma de entrar.</p>
+<p>Nunca ves texto técnico en bruto, y nadie puede meterse a un den sin invitación: sin las seis palabras no hay forma de entrar. Compártelas solo con quien invites, porque quien las tenga puede entrar hasta que venzan.</p>
 </section>
 <section id="locking-the-line"><h2>Problema tres: mantener la línea privada</h2>
 <p>Una vez que se encuentra una ruta, WebRTC establece el cifrado antes de que fluya cualquier otra cosa. Los canales de datos (texto y archivos) usan <strong>DTLS</strong>, y el audio y el video usan <strong>SRTP</strong> con llaves acordadas mediante ese saludo DTLS. Esto viene integrado en todos los navegadores modernos y no se puede apagar. El resultado es que la conexión está cifrada de extremo a extremo entre los dos navegadores.</p>
@@ -201,7 +201,7 @@
 <aside class="note"><p>¿Quieres un segundo candado? Un den puede tener una <strong>frase secreta</strong> opcional. howlden deriva una llave a partir de ella con PBKDF2 y agrega una capa AES-GCM a los mensajes y archivos, así solo las personas que conocen la frase secreta pueden leerlos.</p></aside>
 </section>
 <section id="from-two-to-a-pack"><h2>De dos personas a toda la manada</h2>
-<p>Un chat entre dos personas es una sola conexión. Un den con cinco personas es una <strong>malla</strong>: cada miembro mantiene una conexión directa y cifrada con todos los demás miembros. Cuando un amigo nuevo entra con una invitación, howlden usa las conexiones que ya existen para presentárselo automáticamente a todos los demás, así que solo haces el intercambio de seis palabras una vez por cada recién llegado.</p>
+<p>Un chat entre dos personas es una sola conexión. Un den con cinco personas es una <strong>malla</strong>: cada miembro mantiene una conexión directa y cifrada con todos los demás miembros. Cuando un amigo nuevo entra con una invitación, howlden usa las conexiones que ya existen para presentárselo automáticamente a todos los demás, así que solo compartes las seis palabras una vez por cada recién llegado. Los amigos y los miembros del den quedan guardados y se reconectan solos cuando ambos abren la app, sin otra invitación.</p>
 <figure class="fig"><span class="pic lk-sstv"><img class="only-light" src="../assets/art/light/pack-mesh.svg" width="640" height="420" alt="Five wolf faces shining like stars in the night sky, each one linked to all the others, like the mesh of a full howlden den." loading="lazy" decoding="async"><img class="only-dark" src="../assets/art/dark/pack-mesh.svg" width="640" height="420" alt="" loading="lazy" decoding="async"></span><figcaption>Five wolf faces shining like stars in the night sky, each one linked to all the others, like the mesh of a full howlden den.</figcaption></figure>
 <p>Una malla tiene un costo que crece con el grupo. Si compartes tu cámara en un den de cinco, tu dispositivo envía tu video cuatro veces por separado, una a cada amigo. El audio es ligero, así que un chat de voz se mantiene cómodo, pero el video se come el ancho de banda de subida rápidamente. Por eso un den de howlden admite <strong>hasta 5 personas</strong>. Los grupos más grandes son trabajo de una herramienta basada en servidor, que puede recibir una transmisión y copiarla a cientos de oyentes.</p>
 </section>
@@ -218,7 +218,7 @@
 <tr><td>¿Amigo sin conexión?</td><td>El mensaje espera en el servidor</td><td>Los miembros en línea comparten lo que se perdió</td></tr>
 <tr><td>Tamaño del grupo</td><td>Puede ser muy grande</td><td>Hasta 5 personas</td></tr>
 <tr><td>¿Hace falta una cuenta?</td><td>Normalmente sí</td><td>No, solo un nombre para mostrar en tu navegador</td></tr>
-<tr><td>Entrar</td><td>Búsqueda o un enlace de invitación público</td><td>Seis palabras de ida y seis de vuelta, nadie más puede encontrar el den</td></tr>
+<tr><td>Entrar</td><td>Búsqueda o un enlace de invitación público</td><td>Seis palabras escritas una vez, nadie sin ellas puede encontrar el den</td></tr>
 </tbody>
 </table>
 <p>Dos cosas más que conviene decir con claridad. El cifrado protege la conexión, no tu dispositivo: si un celular o una laptop está comprometido, ningún protocolo puede arreglarlo. Y como no se guarda nada en línea, tu nombre, tus ajustes y tu lista de dens viven en el almacenamiento local de tu navegador, así que borrar los datos del sitio también los borra, salvo que hayas guardado un archivo de respaldo cifrado.</p>

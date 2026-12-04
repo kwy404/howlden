@@ -21,7 +21,7 @@
     },
     {
       "q": "Um desconhecido pode entrar na minha den?",
-      "a": "Não sem um convite. Não existe lista pública de dens, e quem convidou precisa digitar as palavras de confirmação que a pessoa lê de volta."
+      "a": "Não sem as seis palavras. Não existe lista pública de dens, e só entra quem recebeu as palavras de alguém da den. Compartilhe só com quem você convidar: quem tiver as palavras entra até elas expirarem, em dez minutos."
     },
     {
       "q": "As mensagens ficam salvas em algum servidor?",
@@ -41,13 +41,13 @@
 <p>Para descobrir o próprio endereço público na internet, o app faz uma única pergunta a servidores STUN públicos e gratuitos (os do Google): "qual é o meu endereço?". Esses servidores não veem suas mensagens nem suas chamadas. Eles só respondem essa pergunta e mais nada.</p>
 </section>
 <section id="convite"><h2>Como chamar os amigos</h2>
-<p>Sem conta, não dá para procurar alguém pelo nome de usuário. E isso é proposital: ninguém encontra nem entra numa den sem convite. Den é o nome que o howlden dá para um espaço de grupo com canais e lista de membros (em inglês, den é a toca do lobo). O convite usa seis palavras de cada lado:</p>
+<p>Sem conta, não dá para procurar alguém pelo nome de usuário. E isso é proposital: ninguém encontra nem entra numa den sem convite. Den é o nome que o howlden dá para um espaço de grupo com canais e lista de membros (em inglês, den é a toca do lobo). Entrar é um passo só, com seis palavras:</p>
 <ol>
 <li>Alguém que já está na den clica em Convidar. O howlden mostra seis palavras e um QR code pequeno com elas. Você lê as palavras numa ligação ou manda pelo mensageiro que já usa.</li>
-<li>Seu amigo digita as seis palavras no app, ou escaneia o QR code. Os dois navegadores se encontram por relays públicos, e o handshake viaja lacrado, então os relays só veem texto cifrado. As palavras valem uma vez e expiram em dez minutos.</li>
-<li>Seu amigo vê seis <strong>palavras de confirmação</strong> e lê para você. Você digita, e pronto, ele entrou. Um amigo que você já conhece entra direto pela chave verificada.</li>
+<li>Seu amigo digita ou cola as seis palavras no app, ou escaneia o QR code, e entra. As palavras formam um ponto de encontro e uma chave AES-GCM em relays públicos, então só quem as conhece consegue entrar e os relays só veem texto cifrado. As palavras de uma den valem para todos que as receberem, até expirarem em dez minutos. As de um amigo valem para uma pessoa.</li>
+<li>Quem já está na den conecta com ele sozinho. Ninguém lê nada de volta e ninguém aperta aceitar. As chaves de identidade são verificadas a cada conexão, e se a chave de um amigo conhecido mudou, o app mostra um aviso.</li>
 </ol>
-<p>No celular, o botão <strong>Ligar para um amigo</strong> cria as seis palavras e abre o menu de compartilhar num toque só. Depois disso, o howlden conecta o novo membro a todas as outras pessoas da den de forma automática, usando as conexões criptografadas que já existem. Cada membro fica com uma conexão direta com cada um dos outros, numa malha completa.</p>
+<p>No celular, o botão <strong>Ligar para um amigo</strong> cria as seis palavras e abre o menu de compartilhar num toque só. Depois disso, o howlden conecta o novo membro a todas as outras pessoas da den de forma automática, usando as conexões criptografadas que já existem. Cada membro fica com uma conexão direta com cada um dos outros, numa malha completa. Amigos e membros da den ficam salvos: depois de recarregar, trocar de rede ou ficar dias sem se falar, eles se reconectam sozinhos quando os dois abrem o app, sem novo convite. Amigos offline aparecem como offline.</p>
 </section>
 <section id="o-que-da-para-fazer"><h2>O que dá para fazer dentro de uma den</h2>
 <p>Uma den tem a cara que você já conhece de outros apps de comunidade: uma lista de canais de texto, canais de voz e a lista de membros ao lado. Cabem até 5 pessoas.</p>

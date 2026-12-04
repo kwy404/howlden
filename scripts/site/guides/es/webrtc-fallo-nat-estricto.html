@@ -57,7 +57,7 @@
 <li><strong>Cambia la red de una de las personas.</strong> Pasar un lado a otra red, como el hotspot de un celular o el Wi-Fi de casa, es la prueba más rápida. Si se conecta, la red original era el obstáculo. Los operadores móviles varían mucho, así que pruébalo en lugar de suponer.</li>
 <li><strong>Apaga la VPN.</strong> Algunas VPN bloquean UDP o enrutan el tráfico de maneras que rompen los sondeos. Prueba primero con ella apagada, luego encendida, y compara.</li>
 <li><strong>Revisa las extensiones y los ajustes del navegador.</strong> Algunas extensiones de privacidad limitan o desactivan WebRTC para ocultar tu dirección local. Prueba una ventana privada sin extensiones, o con otro navegador.</li>
-<li><strong>Haz una invitación nueva.</strong> Las direcciones dentro de una invitación vieja pueden quedar obsoletas cuando una laptop cambia de Wi-Fi o un celular pasa a datos móviles. Un nuevo conjunto de seis palabras reúne direcciones frescas.</li>
+<li><strong>Haz una invitación nueva para quien aún no se ha conectado.</strong> Las direcciones dentro de una invitación vieja pueden quedar obsoletas cuando una laptop cambia de Wi-Fi o un celular pasa a datos móviles. Un nuevo conjunto de seis palabras reúne direcciones frescas. Los amigos y miembros del den que ya se conectaron se reconectan solos en cuanto una conexión funciona, así que la invitación nueva solo hace falta para quien nunca se ha conectado.</li>
 <li><strong>Mira los detalles.</strong> En Chrome, abre <code>chrome://webrtc-internals</code>, y en Firefox, <code>about:webrtc</code>. Si ves candidatos de tipo "srflx" en ambos lados pero ningún par llega a funcionar, lo más probable es un NAT estricto. Si no ves ningún candidato srflx, algo está bloqueando STUN, muchas veces un firewall.</li>
 </ol>
 <p>En un den, recuerda que cada par de miembros tiene su propia conexión. Es común que una persona en una red estricta llegue a algunos miembros pero no a otros. Ese patrón es una fuerte pista de que el problema es la red, no la app.</p>
@@ -83,5 +83,5 @@
 <p>Ten en cuenta que un relay agrega un poco de retraso, porque los paquetes dan un rodeo, así que un camino directo sigue siendo la mejor experiencia cuando puedes conseguirlo.</p>
 </section>
 <section id="try-again"><h2>Inténtalo de nuevo</h2>
-<p>Muchas fallas de conexión se reducen a una red estricta, y cambiar de red arregla buena parte de ellas. <a href="../app/">Abre tu den</a>, prueba una invitación nueva desde otra red y, si funciona, sabrás exactamente qué plantearle a TI o a la recepción del hotel. Para entender las piezas con más profundidad, lee <a href="chat-p2p-explicado.html">cómo funciona howlden</a>. Luego <a href="../app/">vuelve al den</a>.</p>
+<p>Muchas fallas de conexión se reducen a una red estricta, y cambiar de red arregla buena parte de ellas. <a href="../app/">Abre tu den</a>, prueba de nuevo desde otra red y, si funciona, sabrás exactamente qué plantearle a TI o a la recepción del hotel. Para entender las piezas con más profundidad, lee <a href="chat-p2p-explicado.html">cómo funciona howlden</a>. Luego <a href="../app/">vuelve al den</a>.</p>
 </section>

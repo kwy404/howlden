@@ -140,7 +140,6 @@
     "readWords": "Leia estas seis palavras para o seu amigo",
     "waiting": "Esperando seu amigo. As palavras expiram em 10 minutos.",
     "found": "A Nova achou o seu den. Verificando...",
-    "typeBack": "Digite as seis palavras que a Nova ler para você",
     "lounge": "Sala de papo",
     "encrypted": "Criptografado",
     "novaMsg": "Entrei! Oi do ônibus.",
@@ -148,7 +147,6 @@
     "typeGiven": "Digite as seis palavras que você recebeu.",
     "finding": "Procurando o den",
     "sealed": "Handshake selado",
-    "readToLuna": "Leia estas palavras para a Luna",
     "welcome": "Bem‑vinda ao den!",
     "stepsLabel": "Passos da demo",
     "steps": [
@@ -156,22 +154,19 @@
       "Envio",
       "Digitar",
       "Achar",
-      "Confirmar",
       "Papo"
     ],
     "captions": [
       "A Luna clica em Convidar. O howlden mostra as seis palavras.",
       "Ela lê as palavras para a Nova numa ligação ou manda por qualquer mensageiro.",
       "A Nova digita as seis palavras no celular.",
-      "Os dois navegadores se encontram. O handshake curto é selado, então os relays públicos só veem texto cifrado.",
-      "A Nova lê seis palavras de confirmação e a Luna digita, assim ninguém mais consegue entrar de penetra.",
+      "Os dois navegadores se encontram. As seis palavras formam o ponto de encontro e a chave, então os relays públicos só veem texto cifrado.",
       "Conectados. Voz e chat agora vão direto entre as duas, com criptografia de ponta a ponta."
     ],
     "intro": "A Luna quer ligar para a Nova. Veja as duas se conectarem com seis palavras.",
     "links": [
       "Lidas em voz alta ou enviadas por mensageiro",
       "Handshake selado por relays públicos",
-      "Seis palavras de volta",
       "Direto e com criptografia de ponta a ponta"
     ],
     "note": "Uma animação desta página. No app, as palavras são novas a cada vez.",
@@ -201,8 +196,8 @@
         "d": "Toque em Ligar para um amigo, ou em Convidar num den, e leia as seis palavras em voz alta ou mande por qualquer mensageiro."
       },
       {
-        "t": "Confirme e pronto, você entrou",
-        "d": "Seu amigo digita as palavras e depois lê seis palavras de volta para você. Esse é o handshake inteiro."
+        "t": "Digite e pronto, você entrou",
+        "d": "Seu amigo digita, cola ou escaneia as palavras e entra. Não existe segundo passo."
       },
       {
         "t": "Converse em canais",
@@ -301,7 +296,7 @@
       "Quem topa uma partida hoje à noite?",
       "Eu! A lição está pronta, pela primeira vez.",
       "Mandei seis palavras para a Nova. Escaneie o QR se estiver no celular.",
-      "Leia as palavras de confirmação de volta. Entrei!",
+      "Digitei as palavras. Entrei!",
       "A impressão digital bate aqui: 4F2A 91C3.",
       "Aqui está o mapa para a estratégia.",
       "Entrem na Sala do uivo, a Nova está compartilhando a tela."
@@ -358,7 +353,7 @@
   "invite": {
     "kicker": "Só com convite",
     "title": "Como funciona o convite",
-    "text": "Não existe servidor para apresentar vocês, então os amigos se apresentam como os radioamadores: sai um cartão, volta um cartão. Seis palavras de ida, seis de volta. Esse é o handshake inteiro.",
+    "text": "Não existe servidor para apresentar vocês, então os amigos se apresentam como os radioamadores: sai um cartão e o amigo sintoniza. Seis palavras de ida e ele entra. Esse é o handshake inteiro.",
     "cards": [
       {
         "tag": "Cartão 1, saindo",
@@ -368,12 +363,12 @@
       {
         "tag": "Cartão 2, a caminho",
         "t": "Seu amigo digita",
-        "d": "As seis palavras encontram o seu den por relays públicos que só veem um handshake criptografado. As palavras expiram em dez minutos."
+        "d": "As seis palavras formam um ponto de encontro e uma chave. Só quem as conhece acha o seu den por relays públicos, que só veem texto cifrado. As palavras expiram em dez minutos."
       },
       {
-        "tag": "Cartão 3, voltando",
-        "t": "Confirme e uive",
-        "d": "Digite as seis palavras de confirmação que o seu amigo vê e ele entra. Amigos conhecidos entram pela chave verificada. Depois, chat, voz e arquivos vão de aparelho para aparelho."
+        "tag": "Cartão 3, chegou",
+        "t": "Digite e uive",
+        "d": "Ninguém precisa confirmar nada. Quem já está no den conecta com o novato sozinho, e as chaves de identidade são verificadas a cada conexão. Depois, chat, voz e arquivos vão de aparelho para aparelho."
       }
     ],
     "to": "Para",
@@ -383,14 +378,14 @@
     "reports": [
       "Seis palavras, 10 minutos",
       "Selado, relays veem texto cifrado",
-      "Confirmado, link direto"
+      "Conectado, link direto"
     ],
     "qrTitle": "Diga, envie ou escaneie",
     "qrBody": "Leia as seis palavras em voz alta numa ligação, mande por qualquer mensageiro em que você já confia ou mostre o QR code para alguém ao seu lado. No celular, <b>Ligar para um amigo</b> cria as palavras e abre o menu de compartilhar num só toque. Seu amigo nunca vê nada técnico.",
     "qrCaption": "Um QR code de verdade, desenhado pelo codificador próprio do howlden. Este abre o app.",
     "qrAlt": "QR code que abre o app howlden",
     "ticks": [
-      "Quem convidou digita as palavras de confirmação, então palavras vazadas não bastam para entrar.",
+      "Quem sabe as seis palavras entra até elas expirarem, em 10 minutos, então compartilhe só com quem você convidou.",
       "Os celulares escaneiam o QR com a câmera quando o navegador permite, ou digitam as palavras.",
       "Depois do primeiro amigo, o den conecta cada novato a todos os outros sozinho."
     ],
@@ -548,7 +543,7 @@
       ],
       [
         "Meus amigos precisam estar online?",
-        "Sim, para conversar todos precisam estar online ao mesmo tempo, porque não existe servidor guardando mensagens. Quando você volta, os membros online compartilham as mensagens que você perdeu, mas se ninguém estiver online o den fica em silêncio."
+        "Sim, para conversar todos precisam estar online ao mesmo tempo, porque não existe servidor guardando mensagens. Quando você volta, os membros online compartilham as mensagens que você perdeu, mas se ninguém estiver online o den fica em silêncio. Amigos e dens ficam salvos: quando os dois abrirem o app de novo, eles se reconectam sozinhos, sem novo convite. Amigos offline aparecem como offline."
       ],
       [
         "Por que não consigo conectar com um amigo?",
@@ -560,7 +555,7 @@
       ],
       [
         "Estranhos podem achar ou entrar no meu den?",
-        "Não. Um den não tem endereço público e não aparece em lista nenhuma. Para entrar, alguém precisa de seis palavras de um membro, e esse membro precisa digitar as palavras de confirmação que o novato lê de volta. Palavras vazadas não bastam sozinhas, e expiram depois de dez minutos."
+        "Não. Um den não tem endereço público e não aparece em lista nenhuma. Para entrar, é preciso saber as seis palavras, que formam o ponto de encontro e a chave nos relays públicos, então um estranho no relay não consegue entrar. Compartilhe só com quem você convidar: quem tiver as palavras entra até elas expirarem, depois de dez minutos."
       ],
       [
         "Alguém pode gravar uma chamada?",
@@ -647,7 +642,7 @@
       ],
       [
         "Como funciona o convite",
-        "Seis palavras de ida, seis de volta"
+        "Seis palavras de ida e o amigo entra"
       ],
       [
         "Por que é privado",

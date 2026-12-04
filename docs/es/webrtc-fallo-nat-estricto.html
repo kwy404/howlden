@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var t=localStorage.getItem('voodoo:theme');if(t&&t.charAt(0)==='"')t=JSON.parse(t);var r=document.documentElement;if(t==='light'||t==='dark'){r.setAttribute('data-theme',t);r.style.colorScheme=t}else{r.removeAttribute('data-theme')}}catch(e){}})();</script>
-<script src="../seasons.js?v=299c60f18d"></script>
+<script src="../seasons.js?v=50326ccf65"></script>
 <title>Cuando una conexión falla | howlden</title>
 <meta name="description" content="Por qué dos navegadores a veces no logran conectarse, las revisiones rápidas que arreglan la mayoría de los casos y cómo agregar un relay TURN.">
 <link rel="canonical" href="https://kwy404.github.io/howlden/es/webrtc-fallo-nat-estricto.html">
@@ -38,9 +38,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Rethink+Sans:ital,wght@0,400..800;1,400..800&amp;family=Space+Mono:wght@400;700&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monsooncss@0.2.1/dist/monsoon.min.css">
-<link rel="stylesheet" href="../site.css?v=299c60f18d">
+<link rel="stylesheet" href="../site.css?v=50326ccf65">
 <script src="https://cdn.jsdelivr.net/npm/voodoojs@1.1.1/dist/voodoo.full.min.js" data-manual defer></script>
-<script type="module" src="../site.js?v=299c60f18d"></script>
+<script type="module" src="../site.js?v=50326ccf65"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -199,7 +199,7 @@
 <li><strong>Cambia la red de una de las personas.</strong> Pasar un lado a otra red, como el hotspot de un celular o el Wi-Fi de casa, es la prueba más rápida. Si se conecta, la red original era el obstáculo. Los operadores móviles varían mucho, así que pruébalo en lugar de suponer.</li>
 <li><strong>Apaga la VPN.</strong> Algunas VPN bloquean UDP o enrutan el tráfico de maneras que rompen los sondeos. Prueba primero con ella apagada, luego encendida, y compara.</li>
 <li><strong>Revisa las extensiones y los ajustes del navegador.</strong> Algunas extensiones de privacidad limitan o desactivan WebRTC para ocultar tu dirección local. Prueba una ventana privada sin extensiones, o con otro navegador.</li>
-<li><strong>Haz una invitación nueva.</strong> Las direcciones dentro de una invitación vieja pueden quedar obsoletas cuando una laptop cambia de Wi-Fi o un celular pasa a datos móviles. Un nuevo conjunto de seis palabras reúne direcciones frescas.</li>
+<li><strong>Haz una invitación nueva para quien aún no se ha conectado.</strong> Las direcciones dentro de una invitación vieja pueden quedar obsoletas cuando una laptop cambia de Wi-Fi o un celular pasa a datos móviles. Un nuevo conjunto de seis palabras reúne direcciones frescas. Los amigos y miembros del den que ya se conectaron se reconectan solos en cuanto una conexión funciona, así que la invitación nueva solo hace falta para quien nunca se ha conectado.</li>
 <li><strong>Mira los detalles.</strong> En Chrome, abre <code>chrome://webrtc-internals</code>, y en Firefox, <code>about:webrtc</code>. Si ves candidatos de tipo "srflx" en ambos lados pero ningún par llega a funcionar, lo más probable es un NAT estricto. Si no ves ningún candidato srflx, algo está bloqueando STUN, muchas veces un firewall.</li>
 </ol>
 <p>En un den, recuerda que cada par de miembros tiene su propia conexión. Es común que una persona en una red estricta llegue a algunos miembros pero no a otros. Ese patrón es una fuerte pista de que el problema es la red, no la app.</p>
@@ -225,7 +225,7 @@
 <p>Ten en cuenta que un relay agrega un poco de retraso, porque los paquetes dan un rodeo, así que un camino directo sigue siendo la mejor experiencia cuando puedes conseguirlo.</p>
 </section>
 <section id="try-again"><h2>Inténtalo de nuevo</h2>
-<p>Muchas fallas de conexión se reducen a una red estricta, y cambiar de red arregla buena parte de ellas. <a href="../app/">Abre tu den</a>, prueba una invitación nueva desde otra red y, si funciona, sabrás exactamente qué plantearle a TI o a la recepción del hotel. Para entender las piezas con más profundidad, lee <a href="chat-p2p-explicado.html">cómo funciona howlden</a>. Luego <a href="../app/">vuelve al den</a>.</p>
+<p>Muchas fallas de conexión se reducen a una red estricta, y cambiar de red arregla buena parte de ellas. <a href="../app/">Abre tu den</a>, prueba de nuevo desde otra red y, si funciona, sabrás exactamente qué plantearle a TI o a la recepción del hotel. Para entender las piezas con más profundidad, lee <a href="chat-p2p-explicado.html">cómo funciona howlden</a>. Luego <a href="../app/">vuelve al den</a>.</p>
 </section>
       <section id="faq" class="lk-guide-faq"><h2>Preguntas frecuentes</h2><div class="lk-faq"><details class="lk-faq-item" open><summary><h3>¿Qué significa conexión fallida?</h3><svg class="ic lk-chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="lk-faq-a"><p>Significa que los navegadores probaron todos los caminos de red posibles entre ellos y ninguno funcionó. La causa habitual es un NAT estricto o un firewall en ambos lados.</p></div></details><details class="lk-faq-item"><summary><h3>¿Qué es un NAT estricto?</h3><svg class="ic lk-chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="lk-faq-a"><p>Un router o firewall que entrega un puerto público distinto para cada destino, o que bloquea el tráfico entrante inesperado y el UDP. Las conexiones directas a través de él no son confiables, sobre todo cuando la otra persona también está detrás de uno.</p></div></details><details class="lk-faq-item"><summary><h3>¿Siempre necesito un servidor TURN?</h3><svg class="ic lk-chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="lk-faq-a"><p>No. La mayoría de las redes domésticas se conectan directamente solo con STUN. Solo necesitas TURN cuando el camino directo falla, normalmente cuando ambas personas están en redes estrictas.</p></div></details><details class="lk-faq-item"><summary><h3>¿Un servidor TURN puede leer mis mensajes o escuchar mis llamadas?</h3><svg class="ic lk-chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="lk-faq-a"><p>No. El tráfico de WebRTC está cifrado de extremo a extremo con DTLS y SRTP, así que el relay solo reenvía paquetes cifrados. Puede ver las direcciones IP, los tiempos y cuántos datos se movieron.</p></div></details></div></section>
       <aside class="lk-cta-card"><span class="pic lk-cta-pic lk-sstv"><img class="only-light" src="../assets/art/light/campfire-voice.svg" width="640" height="420" alt="" loading="lazy" decoding="async"><img class="only-dark" src="../assets/art/dark/campfire-voice.svg" width="640" height="420" alt="" loading="lazy" decoding="async"></span><div><h2>¿Listo para probarlo?</h2><p>Abre un den, comparte seis palabras y habla. Sin cuenta, sin descargas, sin servidor nuestro.</p><a href="../app/" class="lk-btn lk-btn-lg"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-radio"/></svg>Abrir un den</a></div></aside>

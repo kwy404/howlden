@@ -98,7 +98,6 @@ function preview(S, b) {
 // the BIP39 list the app uses, so the demo shows what a visitor will see.
 
 const INVITE_WORDS = ['maple', 'canyon', 'frost', 'river', 'orbit', 'tiger'];
-const CONFIRM_WORDS = ['velvet', 'planet', 'cabin', 'echo', 'pilot', 'moon'];
 
 function demo(S, b) {
   const t = S.demo;
@@ -127,10 +126,6 @@ function demo(S, b) {
           <div class="dm-chips">${chips(INVITE_WORDS)}</div>
           <p class="dm-muted dm-wait"><span class="dm-spin"></span><span v-text="demoWait(DM.step)">${t.waiting}</span></p>
         </div>
-        <div class="dm-pane dm-w2">
-          <p class="dm-t">${t.typeBack}</p>
-          <div class="dm-boxes">${boxes(CONFIRM_WORDS, 'ctyped')}</div>
-        </div>
         <div class="dm-pane dm-w3">
           <p class="dm-den">${icon('speaker')}<b>${t.lounge}</b><span class="dm-ok">${icon('lock')}${t.encrypted}</span></p>
           <div class="dm-tiles">${tile('luna')}${tile('nova')}</div>
@@ -141,7 +136,6 @@ function demo(S, b) {
     <div class="dm-link" aria-hidden="true">
       <span class="dm-wire"><i></i><i></i><i></i></span>
       <span class="dm-say dm-say-out">${icon('speaker')}maple canyon frost...</span>
-      <span class="dm-say dm-say-back">${icon('speaker')}velvet planet cabin...</span>
       <span class="dm-pill" v-text="demoLink(DM.step)"></span>
     </div>
     <div class="dm-phone" aria-hidden="true">
@@ -157,10 +151,6 @@ function demo(S, b) {
           <span class="dm-spin dm-spin-lg"></span>
           <p class="dm-t">${t.finding}</p>
           <p class="dm-muted">${icon('lock')}${t.sealed}</p>
-        </div>
-        <div class="dm-pane dm-p2">
-          <p class="dm-t">${t.readToLuna}</p>
-          <div class="dm-chips dm-chips-ph">${chips(CONFIRM_WORDS)}</div>
         </div>
         <div class="dm-pane dm-p3">
           <p class="dm-den">${icon('speaker')}<b>${t.lounge}</b></p>
@@ -257,7 +247,7 @@ function qslCards(S) {
   const people = [
     ['NOVA', 'LUNA', INVITE_WORDS.join(' ')],
     ['LUNA', 'NOVA', '•••• •••• ••••'],
-    ['NOVA', 'LUNA', CONFIRM_WORDS.join(' ')],
+    ['NOVA', 'LUNA', INVITE_WORDS.join(' ')],
   ];
   return t.cards.map((c, i) => `<li class="lk-qsl lk-qsl-${i + 1}">
   <div class="lk-qsl-top"><span class="lk-qsl-call">HWL${i + 1}DEN</span><span class="lk-stamp" aria-hidden="true"><svg><use href="#mark"/></svg></span></div>

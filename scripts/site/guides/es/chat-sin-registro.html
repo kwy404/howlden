@@ -21,7 +21,7 @@
     },
     {
       "q": "¿Mis amigos necesitan una cuenta para entrar?",
-      "a": "No. Les muestras seis palabras, ellos las escriben en la app y te leen seis palabras de confirmación. Nadie se registra en nada."
+      "a": "No. Les muestras seis palabras y ellos las escriben en la app. Nadie se registra en nada."
     },
     {
       "q": "¿Cuántas personas caben en un den?",
@@ -45,13 +45,13 @@
 <p>Una consecuencia práctica: los nombres no se reservan. Dos personas en dens distintos pueden llamarse Luna. Dentro de un den sabes quién es quién porque se invitaron personalmente, no porque un servidor haya verificado un nombre de usuario.</p>
 </section>
 <section id="invite-round-trip"><h2>Cómo entran tus amigos</h2>
-<p>Si no hay cuenta ni servidor, ¿cómo encuentra alguien tu den? No lo encuentra. Un den es solo con invitación, y nadie puede toparse con él desde una búsqueda o una lista pública. Entrar toma seis palabras de ida y seis de vuelta:</p>
+<p>Si no hay cuenta ni servidor, ¿cómo encuentra alguien tu den? No lo encuentra. Un den es solo con invitación, y nadie puede toparse con él desde una búsqueda o una lista pública. Entrar es un solo paso y toma seis palabras:</p>
 <ol>
 <li><strong>Haces clic en Invitar.</strong> howlden muestra seis palabras y un pequeño código QR con las mismas palabras. Léelas en una llamada o envíalas por lo que ya uses: un mensaje de texto, un mensajero o un correo.</li>
-<li><strong>Tu amigo escribe las seis palabras.</strong> En la pantalla Unirse de la app escribe las palabras o escanea el código QR. Ambos navegadores usan las palabras para encontrarse a través de relays públicos, y el saludo corto viaja sellado, así que los relays solo ven texto cifrado. Las palabras funcionan una sola vez y vencen a los diez minutos.</li>
-<li><strong>Tú escribes las palabras de confirmación.</strong> Tu amigo ve ahora seis palabras de confirmación hechas a partir de ambas conexiones. Te las lee, tú las escribes y listo, ya está adentro. A un amigo que ya conoces se le deja entrar con su llave verificada, sin este último paso.</li>
+<li><strong>Tu amigo escribe las seis palabras.</strong> En la pantalla Unirse de la app escribe o pega las palabras, o escanea el código QR, y ya está dentro. Las palabras forman un punto de encuentro y una llave AES-GCM en relays públicos, así que solo quien las conoce puede entrar y los relays solo ven texto cifrado. Las palabras de un den sirven para todos a quienes se las des, hasta que vencen a los diez minutos. Las de un amigo son para una sola persona.</li>
+<li><strong>Todos se conectan con él.</strong> Quienes ya están en el den se conectan solos con tu amigo. Nadie lee nada de vuelta y nadie pulsa aceptar. Las llaves de identidad se verifican en cada conexión, y si la llave de un amigo conocido cambió, howlden muestra un aviso.</li>
 </ol>
-<p>En un celular, <strong>Llamar a un amigo</strong> en la pantalla de inicio genera las seis palabras y abre el menú de compartir con un solo toque. Cuando una persona nueva se conecta, howlden se la presenta automáticamente a todos los demás del den, por las conexiones cifradas que ya existen.</p>
+<p>En un celular, <strong>Llamar a un amigo</strong> en la pantalla de inicio genera las seis palabras y abre el menú de compartir con un solo toque. Cuando una persona nueva se conecta, howlden se la presenta automáticamente a todos los demás del den, por las conexiones cifradas que ya existen. Los amigos y los miembros del den quedan guardados: tras recargar, cambiar de red o pasar días sin hablar, se reconectan solos cuando ambos abren la app, sin otra invitación. Los amigos sin conexión aparecen como desconectados.</p>
 <p>Si te da curiosidad lo que pasa por debajo, <a href="chat-p2p-explicado.html">cómo funciona howlden</a> lo recorre con palabras simples.</p>
 </section>
 <section id="what-you-can-do"><h2>Qué puedes hacer cuando todos ya están adentro</h2>
@@ -79,5 +79,5 @@
 <aside class="note"><p>Como la invitación viaja por un mensajero en el que ya confías, las personas de tu den son exactamente las que elegiste para enviársela. ¿Quieres comprobar que nadie se metió en el medio? Compara la huella corta de la conexión que muestra howlden, en voz alta o lado a lado.</p></aside>
 </section>
 <section id="try-it"><h2>Pruébalo en un minuto</h2>
-<p>No hay nada que instalar. <a href="../app/">Abre un den</a>, elige un nombre y un avatar, haz clic en Invitar y léele las seis palabras a un amigo. Cuando él te lea de vuelta las palabras de confirmación, ya estarán hablando. Si prefieres hablar a escribir, la guía sobre <a href="chat-de-voz-en-el-navegador.html">llamadas de voz y video</a> explica los micrófonos y los permisos.</p>
+<p>No hay nada que instalar. <a href="../app/">Abre un den</a>, elige un nombre y un avatar, haz clic en Invitar y léele las seis palabras a un amigo. Cuando él las escriba, ya estarán hablando. Si prefieres hablar a escribir, la guía sobre <a href="chat-de-voz-en-el-navegador.html">llamadas de voz y video</a> explica los micrófonos y los permisos.</p>
 </section>

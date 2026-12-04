@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var t=localStorage.getItem('voodoo:theme');if(t&&t.charAt(0)==='"')t=JSON.parse(t);var r=document.documentElement;if(t==='light'||t==='dark'){r.setAttribute('data-theme',t);r.style.colorScheme=t}else{r.removeAttribute('data-theme')}}catch(e){}})();</script>
-<script src="../seasons.js?v=299c60f18d"></script>
+<script src="../seasons.js?v=50326ccf65"></script>
 <title>接続できないとき | howlden</title>
 <meta name="description" content="2つのブラウザがつながらないことがある理由、多くの場合に効く簡単な確認、ほかに手がないときの TURN リレーの追加方法を説明します。">
 <link rel="canonical" href="https://kwy404.github.io/howlden/ja/webrtc-strict-nat.html">
@@ -39,9 +39,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Rethink+Sans:ital,wght@0,400..800;1,400..800&amp;family=Space+Mono:wght@400;700&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=M+PLUS+2:wght@400..800&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monsooncss@0.2.1/dist/monsoon.min.css">
-<link rel="stylesheet" href="../site.css?v=299c60f18d">
+<link rel="stylesheet" href="../site.css?v=50326ccf65">
 <script src="https://cdn.jsdelivr.net/npm/voodoojs@1.1.1/dist/voodoo.full.min.js" data-manual defer></script>
-<script type="module" src="../site.js?v=299c60f18d"></script>
+<script type="module" src="../site.js?v=50326ccf65"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -200,7 +200,7 @@
 <li><strong>片方のネットワークを切り替える。</strong>片方を、スマホのテザリングや自宅の Wi-Fi など、別のネットワークに移すのが、いちばん早いテストです。つながれば、元のネットワークが原因でした。携帯キャリアは大きく違うので、決めつけずに試してください。</li>
 <li><strong>VPN をオフにする。</strong>VPN によっては、UDP を止めたり、探りのパケットが壊れるような経路で通信を運んだりします。まずオフで試し、次にオンで試して、比べてください。</li>
 <li><strong>ブラウザの拡張機能と設定を確認する。</strong>プライバシー系の拡張機能には、ローカルアドレスを隠すために WebRTC を制限したり無効にしたりするものがあります。拡張機能をオフにしたプライベートウィンドウか、別のブラウザで試してください。</li>
-<li><strong>新しい招待を作る。</strong>古い招待の中のアドレスは、ノートパソコンが Wi-Fi を切り替えたり、スマホがモバイルデータに移ったりすると、古くなります。新しい6つの単語なら、新しいアドレスを集め直します。</li>
+<li><strong>まだつながったことのない人には、新しい招待を作る。</strong>古い招待の中のアドレスは、ノートパソコンが Wi-Fi を切り替えたり、スマホがモバイルデータに移ったりすると、古くなります。新しい6つの単語なら、新しいアドレスを集め直します。すでにつながったことのある友だちや den のメンバーは、接続できればあとは自動で再接続するので、新しい招待が必要なのは、一度もつながったことのない人だけです。</li>
 <li><strong>詳細を見る。</strong>Chrome では <code>chrome://webrtc-internals</code>、Firefox では <code>about:webrtc</code> を開いてください。双方に「srflx」の候補が見えるのに、どの組み合わせも成功しないなら、厳しい NAT が原因の可能性が高いです。srflx の候補がまったく見えないなら、何かが STUN を止めています。多くはファイアウォールです。</li>
 </ol>
 <p>den では、メンバーの組み合わせごとに、それぞれ別の接続があることを思い出してください。厳しいネットワークにいる人が、あるメンバーには届くのに、別のメンバーには届かないというのは、よくあることです。そのパターンは、原因がアプリではなくネットワークにあることを強く示しています。</p>
@@ -226,7 +226,7 @@
 <p>リレーは、パケットが回り道をするので、少し遅延が増えます。直接の経路が得られるなら、そのほうが快適なことは、覚えておいてください。</p>
 </section>
 <section id="try-again"><h2>もう一度試してみよう</h2>
-<p>接続の失敗の多くは、ひとつの厳しいネットワークに行き着き、ネットワークを切り替えるだけで、かなりの割合が解決します。<a href="../app/">den を開き</a>、別のネットワークから新しい招待を試してください。それでつながれば、IT 部門やホテルのフロントに何を相談すればいいか、はっきりわかります。しくみをもう少し深く理解するには、<a href="peer-to-peer-chat-explained.html">howlden のしくみ</a>をお読みください。そのあと、<a href="../app/">den に戻りましょう</a>。</p>
+<p>接続の失敗の多くは、ひとつの厳しいネットワークに行き着き、ネットワークを切り替えるだけで、かなりの割合が解決します。<a href="../app/">den を開き</a>、別のネットワークからもう一度試してください。それでつながれば、IT 部門やホテルのフロントに何を相談すればいいか、はっきりわかります。しくみをもう少し深く理解するには、<a href="peer-to-peer-chat-explained.html">howlden のしくみ</a>をお読みください。そのあと、<a href="../app/">den に戻りましょう</a>。</p>
 </section>
       <section id="faq" class="lk-guide-faq"><h2>よくある質問</h2><div class="lk-faq"><details class="lk-faq-item" open><summary><h3>「接続に失敗しました」とはどういう意味ですか？</h3><svg class="ic lk-chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="lk-faq-a"><p>2つのブラウザの間に考えられるすべてのネットワーク経路を試して、どれもうまくいかなかったという意味です。よくある原因は、双方にある厳しい NAT かファイアウォールです。</p></div></details><details class="lk-faq-item"><summary><h3>厳しい NAT とは何ですか？</h3><svg class="ic lk-chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="lk-faq-a"><p>通信先ごとに違う公開ポートを割り当てたり、予期しない外からの通信や UDP を止めたりするルーターやファイアウォールのことです。その内側を通る直接接続は不安定で、相手も同じような環境にいるときは特にそうです。</p></div></details><details class="lk-faq-item"><summary><h3>いつも TURN サーバーが必要ですか？</h3><svg class="ic lk-chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="lk-faq-a"><p>いいえ。ほとんどの家庭のネットワークは、STUN だけで直接つながります。TURN が必要なのは、直接の経路が失敗したときだけで、たいていは双方が厳しいネットワークにいる場合です。</p></div></details><details class="lk-faq-item"><summary><h3>TURN サーバーに、メッセージを読まれたり通話を聞かれたりしますか？</h3><svg class="ic lk-chev" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><div class="lk-faq-a"><p>いいえ。WebRTC の通信は DTLS と SRTP でエンドツーエンド暗号化されているので、リレーが転送するのは暗号化されたパケットだけです。リレーに見えるのは、IP アドレス、タイミング、どのくらいのデータが流れたかです。</p></div></details></div></section>
       <aside class="lk-cta-card"><span class="pic lk-cta-pic lk-sstv"><img class="only-light" src="../assets/art/light/campfire-voice.svg" width="640" height="420" alt="" loading="lazy" decoding="async"><img class="only-dark" src="../assets/art/dark/campfire-voice.svg" width="640" height="420" alt="" loading="lazy" decoding="async"></span><div><h2>試してみませんか？</h2><p>den を開いて、6つの単語を伝えれば会話できます。アカウントもダウンロードも、私たちのサーバーも要りません。</p><a href="../app/" class="lk-btn lk-btn-lg"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-radio"/></svg>den を開く</a></div></aside>

@@ -29,7 +29,7 @@ O howlden é um chat em grupo pequeno que roda inteiro no navegador: dens com ca
 
 1. Abra **[kwy404.github.io/howlden/app](https://kwy404.github.io/howlden/app/)** e escolha um nome e um avatar.
 2. Crie um den e clique em **Convidar**. Leia as seis palavras para um amigo ou mande pelo mensageiro que vocês já usam.
-3. Seu amigo digita as palavras e lê seis palavras de confirmação de volta. Digite, e vocês estão conectados.
+3. Seu amigo digita, cola ou escaneia as palavras e entra. Não existe segundo passo.
 
 Não precisa instalar nada. Funciona no Chrome, Edge, Firefox e Safari atuais, no computador e no celular, e dá para instalar como app pelo navegador.
 
@@ -56,7 +56,8 @@ Não precisa instalar nada. Funciona no Chrome, Edge, Firefox e Safari atuais, n
 
 - Nenhum servidor nosso vê suas mensagens, voz, vídeo ou arquivos. O site e o app são arquivos estáticos.
 - O WebRTC criptografa toda conexão com DTLS, e áudio e vídeo com SRTP.
-- O handshake das seis palavras passa lacrado por relays MQTT públicos, que só veem texto cifrado.
+- O handshake das seis palavras passa lacrado por relays MQTT públicos, que só veem texto cifrado. Quem sabe as palavras entra até elas expirarem, em 10 minutos, então compartilhe só com quem você convidar.
+- Amigos e membros do den ficam salvos e se reconectam sozinhos quando os dois abrem o app, sem novo convite.
 - Perfil, configurações, dens e mensagens ficam no seu navegador. Limpar os dados do site apaga tudo, a menos que você tenha um backup.
 - Privado não é anônimo: os membros de um den se conectam diretamente e podem ver o endereço de rede uns dos outros.
 - Todo mundo precisa estar online ao mesmo tempo. Quem está online compartilha o que você perdeu.

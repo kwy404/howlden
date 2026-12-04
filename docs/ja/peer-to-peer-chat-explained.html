@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var t=localStorage.getItem('voodoo:theme');if(t&&t.charAt(0)==='"')t=JSON.parse(t);var r=document.documentElement;if(t==='light'||t==='dark'){r.setAttribute('data-theme',t);r.style.colorScheme=t}else{r.removeAttribute('data-theme')}}catch(e){}})();</script>
-<script src="../seasons.js?v=299c60f18d"></script>
+<script src="../seasons.js?v=50326ccf65"></script>
 <title>howlden のしくみ | howlden</title>
 <meta name="description" content="2つのブラウザがお互いを見つける方法、6つの単語が握手を運ぶしくみ、STUN と TURN の役割、ピアツーピアの den の限界を説明します。">
 <link rel="canonical" href="https://kwy404.github.io/howlden/ja/peer-to-peer-chat-explained.html">
@@ -39,9 +39,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Rethink+Sans:ital,wght@0,400..800;1,400..800&amp;family=Space+Mono:wght@400;700&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=M+PLUS+2:wght@400..800&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monsooncss@0.2.1/dist/monsoon.min.css">
-<link rel="stylesheet" href="../site.css?v=299c60f18d">
+<link rel="stylesheet" href="../site.css?v=50326ccf65">
 <script src="https://cdn.jsdelivr.net/npm/voodoojs@1.1.1/dist/voodoo.full.min.js" data-manual defer></script>
-<script type="module" src="../site.js?v=299c60f18d"></script>
+<script type="module" src="../site.js?v=50326ccf65"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -191,10 +191,10 @@
 <p>つながるには、2つのブラウザがお互いの申し出を受け取る必要があります。多くのピアツーピアのアプリは、申し出を静かに受け渡す「シグナリングサーバー」でこれを解決します。howlden には自前のサーバーがないので、代わりに6つの単語を使います。</p>
 <ol>
 <li>den のメンバーが「招待」を押します。howlden がランダムな6つの単語を選び、小さな QR コードと一緒に表示します。</li>
-<li>友だちが6つの単語を入力します。2つのブラウザは単語から、待ち合わせ場所と AES-GCM の鍵を作り、公開の MQTT リレーで出会います。申し出はその鍵で封印されて届くので、リレーに見えるのは暗号文だけです。単語は一度しか使えず、10分で無効になります。</li>
-<li>友だちの画面に、両方の接続の証明書から作られた確認用の6つの単語が表示され、友だちがそれを読み返します。招待したメンバーがそれを入力すると、2つのブラウザが直接つながります。鍵がすでにわかっている友だちは、署名だけで入れます。</li>
+<li>友だちが6つの単語を入力します。2つのブラウザは単語から、待ち合わせ場所と AES-GCM の鍵を作り、公開の MQTT リレーで出会います。申し出はその鍵で封印されて届くので、リレーに見えるのは暗号文だけで、リレー上の第三者は入れません。den の単語は、渡した全員が10分で無効になるまで使えます。友だち用の単語は、1人のためのものです。</li>
+<li>den にいる全員が、新しい人に自動でつながり、本人の鍵は接続のたびに確認されます。知っている友だちの鍵が変わっていたら、howlden はブロックせずに通知を表示します。</li>
 </ol>
-<p>技術的な生のテキストを目にすることはありません。誰かが招待なしに den へ迷い込むこともありません。6つの単語がなく、招待した人が確認用の単語を入力しなければ、入る方法はないのです。</p>
+<p>技術的な生のテキストを目にすることはありません。誰かが招待なしに den へ迷い込むこともありません。6つの単語がなければ、入る方法はないのです。単語は招待する人にだけ伝えてください。単語を知っている人は、無効になるまで入れます。</p>
 </section>
 <section id="locking-the-line"><h2>課題その3：回線をプライベートに保つ</h2>
 <p>経路が見つかると、WebRTC は何かが流れるより先に暗号化を整えます。データチャンネル (テキストとファイル) には <strong>DTLS</strong> を使い、音声とビデオには、その DTLS の握手で決めた鍵による <strong>SRTP</strong> を使います。これは最近のブラウザすべてに組み込まれていて、オフにはできません。その結果、接続は2つのブラウザの間でエンドツーエンド暗号化されます。</p>
@@ -202,7 +202,7 @@
 <aside class="note"><p>もう一段の鍵がほしいですか？ den には任意の<strong>合言葉</strong>を設定できます。howlden は合言葉から PBKDF2 で鍵を作り、メッセージとファイルに AES-GCM の層を足すので、合言葉を知っている人だけが読めます。</p></aside>
 </section>
 <section id="from-two-to-a-pack"><h2>2人から、群れ全体へ</h2>
-<p>2人のチャットは、接続がひとつです。5人の den は<strong>メッシュ</strong>になります。メンバー全員が、ほかの全員と直接の暗号化された接続を保ちます。新しい友だちが招待で参加すると、howlden はすでにある接続を使って、その人をほかの全員へ自動で紹介します。ですから、6つの単語のやり取りは、新しい人ひとりにつき1回だけです。</p>
+<p>2人のチャットは、接続がひとつです。5人の den は<strong>メッシュ</strong>になります。メンバー全員が、ほかの全員と直接の暗号化された接続を保ちます。新しい友だちが招待で参加すると、howlden はすでにある接続を使って、その人をほかの全員へ自動で紹介します。ですから、6つの単語を伝えるのは、新しい人ひとりにつき1回だけです。友だちと den のメンバーは保存され、2人ともアプリを開けば、新しい招待なしで自動的に再接続します。</p>
 <figure class="fig"><span class="pic lk-sstv"><img class="only-light" src="../assets/art/light/pack-mesh.svg" width="640" height="420" alt="Five wolf faces shining like stars in the night sky, each one linked to all the others, like the mesh of a full howlden den." loading="lazy" decoding="async"><img class="only-dark" src="../assets/art/dark/pack-mesh.svg" width="640" height="420" alt="" loading="lazy" decoding="async"></span><figcaption>Five wolf faces shining like stars in the night sky, each one linked to all the others, like the mesh of a full howlden den.</figcaption></figure>
 <p>メッシュには、グループが大きくなるほど増える負担があります。5人の den でカメラを共有すると、あなたのデバイスは、友だちひとりひとりへ、ビデオを合計4回別々に送ります。音声は軽いので、音声チャットは快適なままですが、ビデオはアップロード帯域をすぐに使い果たします。howlden の den が<strong>最大5人</strong>なのは、そのためです。もっと大きなグループはサーバー型のツールの仕事です。サーバーなら、ひとつのストリームを受け取って、何百人もの聞き手へコピーして配れます。</p>
 </section>
@@ -219,7 +219,7 @@
 <tr><td>友だちがオフラインのとき</td><td>メッセージはサーバーで待つ</td><td>オンラインのメンバーが、見逃した分を共有する</td></tr>
 <tr><td>グループの規模</td><td>とても大きくできる</td><td>最大5人</td></tr>
 <tr><td>アカウントは必要？</td><td>たいてい必要</td><td>不要。ブラウザの中の表示名だけ</td></tr>
-<tr><td>参加のしかた</td><td>検索や公開の招待リンク</td><td>6つの単語を送り、6つが返ってくる。ほかの誰も den を見つけられない</td></tr>
+<tr><td>参加のしかた</td><td>検索や公開の招待リンク</td><td>6つの単語を1回入力するだけ。単語を知らない人は den を見つけられない</td></tr>
 </tbody>
 </table>
 <p>もうふたつ、はっきり言っておきたいことがあります。暗号化が守るのは接続であって、あなたのデバイスではありません。スマホやノートパソコンが乗っ取られていたら、どんなプロトコルでもそれは直せません。そして、オンラインには何も保存されないので、名前、設定、den の一覧は、あなたのブラウザのローカルストレージの中にあります。サイトのデータを消すとそれらも消えます。暗号化したバックアップファイルを保存してあれば別です。</p>

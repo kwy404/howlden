@@ -140,7 +140,6 @@
     "readWords": "Read these six words to your friend",
     "waiting": "Waiting for your friend. The words expire in 10 minutes.",
     "found": "Nova found your den. Checking...",
-    "typeBack": "Type the six words Nova reads to you",
     "lounge": "Lounge",
     "encrypted": "Encrypted",
     "novaMsg": "I am in! Hi from the bus.",
@@ -148,7 +147,6 @@
     "typeGiven": "Type the six words you were given.",
     "finding": "Finding the den",
     "sealed": "Sealed handshake",
-    "readToLuna": "Read these words to Luna",
     "welcome": "Welcome to the den!",
     "stepsLabel": "Demo steps",
     "steps": [
@@ -156,22 +154,19 @@
       "Share",
       "Type",
       "Find",
-      "Confirm",
       "Talk"
     ],
     "captions": [
       "Luna clicks Invite. howlden shows her six words.",
       "She reads them to Nova on a call, or sends them in any messenger.",
       "Nova types the six words on her phone.",
-      "The two browsers find each other. The short handshake is sealed, so the public relays only see ciphertext.",
-      "Nova reads six confirmation words back and Luna types them, so nobody else can slip in.",
+      "The two browsers find each other. The six words make the meeting place and the key, so the public relays only see ciphertext.",
       "Connected. Voice and chat now go straight between them, end to end encrypted."
     ],
     "intro": "Luna wants to call Nova. Watch them connect with six words.",
     "links": [
       "Read aloud or sent in a messenger",
       "Sealed handshake through public relays",
-      "Six words back",
       "Direct and end to end encrypted"
     ],
     "note": "An animation on this page. In the app, the words are new every time.",
@@ -201,8 +196,8 @@
         "d": "Tap Call a friend, or Invite in a den, and read the six words out or send them in any messenger."
       },
       {
-        "t": "Confirm and you are in",
-        "d": "Your friend types the words, then reads six words back to you. That is the whole handshake."
+        "t": "Type them and you are in",
+        "d": "Your friend types, pastes or scans the words and is in. There is no second step."
       },
       {
         "t": "Chat in channels",
@@ -301,7 +296,7 @@
       "Who is up for a match tonight?",
       "Me! Homework is done, for once.",
       "Sent Nova six words. Scan the QR if you are on your phone.",
-      "Read the confirmation words back. I am in!",
+      "Typed the words. I am in!",
       "Fingerprint matches on my side: 4F2A 91C3.",
       "Here is the map for the strategy.",
       "Jump in Howl lounge, Nova is sharing her screen."
@@ -358,7 +353,7 @@
   "invite": {
     "kicker": "Invite only",
     "title": "How inviting works",
-    "text": "There is no server to introduce you, so friends introduce themselves the way radio operators do: a card goes out, a card comes back. Six words out, six words back. That is the whole handshake.",
+    "text": "There is no server to introduce you, so friends introduce themselves the way radio operators do: a card goes out and the friend tunes in. Six words out, and they are in. That is the whole handshake.",
     "cards": [
       {
         "tag": "Card 1, going out",
@@ -368,12 +363,12 @@
       {
         "tag": "Card 2, on the way",
         "t": "Your friend types them",
-        "d": "The six words find your den through public relays that only ever see an encrypted handshake. The words expire in ten minutes."
+        "d": "The six words make a meeting place and a key. Only people who know them can find your den through public relays, which only ever see ciphertext. The words expire in ten minutes."
       },
       {
-        "tag": "Card 3, coming back",
-        "t": "Confirm and howl",
-        "d": "Type the six confirmation words your friend sees and they are in. Known friends are let in on their verified key. Then chat, voice and files go device to device."
+        "tag": "Card 3, arrived",
+        "t": "Type and howl",
+        "d": "Nobody confirms anything. Everyone already in the den connects to the newcomer by themselves, and identity keys are checked on every connection. Then chat, voice and files go device to device."
       }
     ],
     "to": "To",
@@ -383,14 +378,14 @@
     "reports": [
       "Six words, 10 minutes",
       "Sealed, relays see ciphertext",
-      "Confirmed, direct link"
+      "Connected, direct link"
     ],
     "qrTitle": "Say them, send them or scan them",
     "qrBody": "Read the six words aloud on a call, send them in any messenger you already trust, or show the QR code to someone in the room. On a phone, <b>Call a friend</b> makes the words and opens the share menu in one tap. Your friend never sees anything technical.",
     "qrCaption": "A real QR code drawn by howlden's own encoder. This one opens the app.",
     "qrAlt": "QR code that opens the howlden app",
     "ticks": [
-      "The member who invited types the confirmation words, so leaked words are not enough to get in.",
+      "Whoever knows the six words can join until they expire in 10 minutes, so share them only with the people you invite.",
       "Phones scan the QR with the camera where the browser supports it, or type the words.",
       "After the first friend, the den connects each newcomer to everyone else by itself."
     ],
@@ -548,7 +543,7 @@
       ],
       [
         "Do my friends need to be online?",
-        "Yes, to talk everyone has to be online at the same time, because there is no server holding messages. When you come back, members who are online share the messages you missed, but if nobody is online the den is quiet."
+        "Yes, to talk everyone has to be online at the same time, because there is no server holding messages. When you come back, members who are online share the messages you missed, but if nobody is online the den is quiet. Friends and dens are permanent: when you both open the app again they reconnect by themselves, with no new invite. Offline friends show as offline."
       ],
       [
         "Why can't I connect to a friend?",
@@ -560,7 +555,7 @@
       ],
       [
         "Can strangers find or join my den?",
-        "No. A den has no public address and is not listed anywhere. To get in, someone needs six words from a member, and that member has to type the confirmation words the newcomer reads back. Words that leak are not enough on their own, and they expire after ten minutes."
+        "No. A den has no public address and is not listed anywhere. To get in, someone needs the six words, which make the meeting place and the key on public relays, so a stranger on a relay cannot join. Share them only with the people you invite: anyone who has them can get in until they expire after ten minutes."
       ],
       [
         "Can someone record a call?",
@@ -647,7 +642,7 @@
       ],
       [
         "How inviting works",
-        "Six words out, six words back"
+        "Six words out, and your friend is in"
       ],
       [
         "Why it is private",

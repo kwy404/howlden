@@ -48,10 +48,10 @@
 <p>Os dois navegadores precisam da oferta um do outro antes de se conectar. A maioria dos apps ponto a ponto resolve isso com um "servidor de sinalização" que repassa as ofertas discretamente. O howlden não tem servidor próprio, então usa seis palavras no lugar:</p>
 <ol>
 <li>Um membro da den clica em Convidar. O howlden escolhe seis palavras aleatórias e mostra para você, junto com um QR code pequeno.</li>
-<li>Seu amigo digita as seis palavras. Os dois navegadores derivam delas um ponto de encontro e uma chave AES-GCM, e se encontram em relays MQTT públicos. As ofertas viajam lacradas com essa chave, então os relays só veem texto cifrado. As palavras valem uma vez e expiram em dez minutos.</li>
-<li>Seu amigo vê seis palavras de confirmação, criadas a partir dos certificados das duas conexões, e lê de volta. O membro que convidou digita essas palavras, e os dois navegadores se conectam direto. Um amigo cuja chave já é conhecida entra só pela assinatura.</li>
+<li>Seu amigo digita as seis palavras. Os dois navegadores derivam delas um ponto de encontro e uma chave AES-GCM, e se encontram em relays MQTT públicos. As ofertas viajam lacradas com essa chave, então os relays só veem texto cifrado e um estranho no relay não consegue entrar. As palavras de uma den valem para todos que as receberem, até expirarem em dez minutos. As de um amigo valem para uma pessoa.</li>
+<li>Quem já está na den conecta com o novato sozinho, e as chaves de identidade são verificadas a cada conexão. Se a chave de um amigo conhecido mudou, o app mostra um aviso em vez de bloquear.</li>
 </ol>
-<p>Você nunca vê texto técnico cru, e ninguém consegue entrar numa den sem ser convidado: sem as seis palavras, e sem quem convidou digitar as palavras de confirmação, não existe caminho para entrar.</p>
+<p>Você nunca vê texto técnico cru, e ninguém consegue entrar numa den sem ser convidado: sem as seis palavras não existe caminho para entrar. Compartilhe só com quem você convidar, porque quem tiver as palavras entra até elas expirarem.</p>
 </section>
 <section id="locking-the-line"><h2>Problema três: manter a linha privada</h2>
 <p>Assim que um caminho é encontrado, o WebRTC monta a criptografia antes de qualquer outra coisa passar. Os canais de dados (texto e arquivos) usam <strong>DTLS</strong>, e áudio e vídeo usam <strong>SRTP</strong> com chaves combinadas por esse mesmo handshake DTLS. Isso vem embutido em todo navegador moderno e não dá para desligar. O resultado é que a conexão é criptografada de ponta a ponta entre os dois navegadores.</p>
@@ -59,7 +59,7 @@
 <aside class="note"><p>Quer uma segunda tranca? Uma den pode ter uma <strong>frase secreta</strong> opcional. O howlden deriva uma chave dela com PBKDF2 e adiciona uma camada AES-GCM às mensagens e aos arquivos, de modo que só quem sabe a frase consegue ler.</p></aside>
 </section>
 <section id="from-two-to-a-pack"><h2>De duas pessoas para a matilha toda</h2>
-<p>Um chat entre duas pessoas é uma conexão. Uma den com cinco pessoas é uma <strong>malha</strong>: cada membro mantém uma conexão direta e criptografada com todos os outros. Quando um novo amigo entra por um convite, o howlden usa as conexões que já existem para apresentá-lo a todo mundo automaticamente, então a troca das seis palavras acontece só uma vez por novato.</p>
+<p>Um chat entre duas pessoas é uma conexão. Uma den com cinco pessoas é uma <strong>malha</strong>: cada membro mantém uma conexão direta e criptografada com todos os outros. Quando um novo amigo entra por um convite, o howlden usa as conexões que já existem para apresentá-lo a todo mundo automaticamente, então você passa as seis palavras só uma vez por novato. Amigos e membros da den ficam salvos e se reconectam sozinhos sempre que os dois abrem o app, sem novo convite.</p>
 <figure data-scene="pack-mesh"></figure>
 <p>Uma malha tem um custo que cresce com o grupo. Se você compartilha a câmera numa den de cinco, o seu aparelho envia o seu vídeo quatro vezes separadas, uma para cada amigo. O áudio é leve, então uma conversa de voz fica tranquila, mas o vídeo consome a banda de upload rapidinho. É por isso que uma den do howlden comporta <strong>até 5 pessoas</strong>. Grupos maiores são trabalho para uma ferramenta com servidor, que consegue receber um único fluxo e copiar para centenas de ouvintes.</p>
 </section>
@@ -76,7 +76,7 @@
 <tr><td>Amigo offline?</td><td>A mensagem espera no servidor</td><td>Os membros que estão online compartilham o que ficou para trás</td></tr>
 <tr><td>Tamanho do grupo</td><td>Pode ser enorme</td><td>Até 5 pessoas</td></tr>
 <tr><td>Precisa de conta?</td><td>Normalmente sim</td><td>Não, só um nome de exibição no seu navegador</td></tr>
-<tr><td>Como entrar</td><td>Busca ou um link de convite público</td><td>Seis palavras na ida e seis na volta, ninguém mais encontra a den</td></tr>
+<tr><td>Como entrar</td><td>Busca ou um link de convite público</td><td>Seis palavras digitadas uma vez, ninguém sem elas encontra a den</td></tr>
 </tbody>
 </table>
 <p>Mais duas coisas que vale dizer sem rodeios. A criptografia protege a conexão, não o seu aparelho: se um celular ou notebook estiver comprometido, nenhum protocolo resolve isso. E, como nada fica guardado online, seu nome, suas configurações e a lista de dens ficam no armazenamento local do navegador, então limpar os dados do site apaga tudo isso também, a não ser que você tenha salvo um arquivo de backup criptografado.</p>
