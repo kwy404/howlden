@@ -3,7 +3,7 @@
 // Parts with an st-* class move when the sticker plays (on arrival and on
 // hover); prefers-reduced-motion keeps them still.
 
-import { STICKERS } from '../core/history.js?v=299c60f18d';
+import { STICKERS } from '../core/history.js?v=50326ccf65';
 
 const NS = 'http://www.w3.org/2000/svg';
 const FUR = '#9a91d6';

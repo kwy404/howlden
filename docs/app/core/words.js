@@ -4,9 +4,8 @@
 // ignored, the first four letters are enough (BIP39 words are unique by their first four
 // letters), and a single typo is corrected when only one word is that close.
 
-import { WORDLIST } from './wordlist.js?v=299c60f18d';
-import { randomBytes, utf8 } from './bytes.js?v=299c60f18d';
-import { Sha256 } from './sha256.js?v=299c60f18d';
+import { WORDLIST } from './wordlist.js?v=50326ccf65';
+import { randomBytes } from './bytes.js?v=50326ccf65';
 
 export const WORD_COUNT = 6;
 export const BITS_PER_WORD = 11;
@@ -113,18 +112,6 @@ export function resolvePhrase(parts, count = WORD_COUNT) {
 
 /** The canonical phrase: six lower case words separated by single spaces. */
 export const phraseOf = (words) => words.map(normalizeWord).join(' ');
-
-/**
- * Six confirmation words for one connection, the same on both devices: a hash of both DTLS
- * certificate fingerprints (sorted) and the session nonce. A device that joined with a code it
- * saw over someone's shoulder has its own certificate, so it gets different words.
- */
-export function confirmWords(fingerprintA, fingerprintB, nonce) {
-  if (!fingerprintA || !fingerprintB || !nonce) throw new Error('Missing fingerprint or nonce');
-  const parts = [String(fingerprintA), String(fingerprintB)].sort();
-  const digest = new Sha256().update(utf8(`howlden confirm v1|${parts[0]}|${parts[1]}|${nonce}`)).digest();
-  return wordsFromBytes(digest);
-}
 
 /** The link a phone camera opens to join with the words, nothing to type: app/#w=word-word-... */
 export function wordsLink(appUrl, words) {

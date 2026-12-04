@@ -16,9 +16,9 @@
 // Escape close one level, Tab closes everything. Menus flip and shift so they
 // never leave the viewport.
 
-import { vSlider } from './controls.js?v=299c60f18d';
-import { h } from './dom.js?v=299c60f18d';
-import { icon } from './icons.js?v=299c60f18d';
+import { vSlider } from './controls.js?v=50326ccf65';
+import { h } from './dom.js?v=50326ccf65';
+import { icon } from './icons.js?v=50326ccf65';
 
 const EDGE = 8;
 const stack = [];

@@ -4,6 +4,26 @@ All notable changes to howlden are documented here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-04
+
+### Changed
+
+- Joining is one step. Type, paste or scan the six words (or open the QR link) and you are in. Nobody reads confirmation words back, nobody types them, and there is no Accept or Confirm button: the words themselves are the key, so share them only with the people you invite. Everyone already in the den connects to the newcomer by themselves.
+- One set of den words now lets in everyone you give them to until they expire in 10 minutes, each person with an invite of their own. A friend invite is still for one person.
+- Friends and dens stay. Every friend and den member is kept on both sides until someone removes them, and you connect again by yourselves when you both have howlden open: after a reload, a new network, both of you restarting, or days apart. No new invite is needed. Offline friends show as offline with a note that they connect by themselves.
+- Calling a friend you met in a den needs no invite: the call rings as soon as they are online.
+- A friend whose identity key changed is shown a notice instead of being kept out.
+- Den menu: Disconnect stays disconnected until you choose Connect.
+
+### Fixed
+
+- Messages sent while someone was away now reach them when they come back. Before, the history was only exchanged with the person who invited you, once.
+- A member who reloaded or lost the network had to be invited again to see the den.
+- Two connections to the same person opening at once (for example an invite and a reconnect) could close each other, leaving nobody connected, or play the lost connection sound for a moment.
+- A member invited again lost their place in the den, which could change who relays for the others.
+- A friend you removed came back as a friend the next time you met in a den.
+- Den changes made right before a reload (new members, read marks) could be lost.
+
 ## [0.3.1] - 2026-12-04
 
 ### Changed
@@ -107,6 +127,7 @@ All notable changes to howlden are documented here. The format follows [Keep a C
 - A guest who is refused no longer ends up in either friends list.
 - The landing preview, the mesh illustration and a guide still said 8 people: everything now says 5.
 
+[0.4.0]: https://github.com/kwy404/howlden/releases/tag/v0.4.0
 [0.3.1]: https://github.com/kwy404/howlden/releases/tag/v0.3.1
 [0.3.0]: https://github.com/kwy404/howlden/releases/tag/v0.3.0
 [0.2.0]: https://github.com/kwy404/howlden/releases/tag/v0.2.0

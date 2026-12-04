@@ -6,8 +6,8 @@
 // nonce and a timestamp, so relays only ever see a random topic and ciphertext, and replayed,
 // stale or altered messages are rejected.
 
-import { fromUtf8, randomBytes, randomId, toBase64Url, utf8 } from './bytes.js?v=299c60f18d';
-import { phraseOf } from './words.js?v=299c60f18d';
+import { fromUtf8, randomBytes, randomId, toBase64Url, utf8 } from './bytes.js?v=50326ccf65';
+import { phraseOf } from './words.js?v=50326ccf65';
 
 export const RENDEZVOUS_ITERATIONS = 100000;
 export const MAX_AGE_MS = 11 * 60 * 1000;
@@ -68,6 +68,8 @@ export class ReplayGuard {
     if (msg.ts < t - this.maxAge || msg.ts > t + this.skew) return false;
     if (this.seen.has(msg.n)) return false;
     this.seen.add(msg.n);
+    // Long lived rooms see many messages: forget the oldest nonces, they are too old by then anyway.
+    if (this.seen.size > 4000) this.seen.delete(this.seen.values().next().value);
     return true;
   }
 }

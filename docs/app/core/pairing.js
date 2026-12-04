@@ -1,19 +1,21 @@
 // Copied from src/ by scripts/sync-core.mjs. Edit the file in src/ instead.
-// The six word handshake. Both sides derive a topic and a key from the words,
+// The six word invite. Both sides derive a topic and a key from the words,
 // meet on public MQTT brokers (several at once) and swap the invite and the
-// reply, sealed with that key.
-//   creator: shows the words, waits for a "join", sends the invite to the first
-//            device that knocks, then takes its reply
+// reply, sealed with that key. That is the whole handshake: knowing the words
+// is what lets a guest in, nobody confirms anything afterwards.
+//   creator: shows the words, waits for a "join", sends an invite to each
+//            device that knocks (only the first one when it is single use),
+//            then takes its reply
 //   joiner:  knocks with "join" until the invite arrives, then sends its reply
-// The code expires after 10 minutes, works once, and both sides leave the
-// brokers as soon as the reply is through. The brokers are not ours and only
-// ever see a random topic and ciphertext.
+// The code expires after 10 minutes and both sides leave the brokers once
+// they are done. The brokers are not ours and only ever see a random topic
+// and ciphertext.
 
-import { Emitter } from './mesh.js?v=299c60f18d';
-import { randomId } from './bytes.js?v=299c60f18d';
-import { generateWords } from './words.js?v=299c60f18d';
-import { RelayHub } from './relay.js?v=299c60f18d';
-import { ReplayGuard, RENDEZVOUS_ITERATIONS, deriveRendezvous, openMessage, sealMessage } from './rendezvous.js?v=299c60f18d';
+import { Emitter } from './mesh.js?v=50326ccf65';
+import { randomId } from './bytes.js?v=50326ccf65';
+import { generateWords } from './words.js?v=50326ccf65';
+import { RelayHub } from './relay.js?v=50326ccf65';
+import { ReplayGuard, RENDEZVOUS_ITERATIONS, deriveRendezvous, openMessage, sealMessage } from './rendezvous.js?v=50326ccf65';
 
 export const CODE_LIFETIME_MS = 10 * 60 * 1000;
 export const KNOCK_EVERY_MS = 1500;
@@ -81,13 +83,18 @@ class Side extends Emitter {
   }
 }
 
-/** The side that shows the words. offerReady resolves with the invite fields to send. */
+/**
+ * The side that shows the words. offerFor(guestId) resolves with the invite
+ * fields for one guest (a promise is taken as the same offer for everyone).
+ * With multi, every device that knows the words gets its own invite until the
+ * code expires; otherwise only the first one does.
+ */
 export class CodeCreator extends Side {
-  constructor(offerReady, options) {
+  constructor(offerFor, options) {
     super(options);
-    this.offerReady = offerReady;
-    this.guest = null;
-    this.answered = false;
+    this.offerFor = typeof offerFor === 'function' ? offerFor : () => offerFor;
+    this.multi = !!options?.multi;
+    this.guests = new Map();
     this.lifetime = options?.lifetime ?? CODE_LIFETIME_MS;
   }
 
@@ -103,13 +110,25 @@ export class CodeCreator extends Side {
 
   async handle(msg) {
     if (msg.k === 'join') {
-      // Single use: the first device that knocks gets the invite, later knocks are ignored.
-      this.guest ??= msg.f;
-      if (msg.f !== this.guest || this.answered) return;
-      const offer = await this.offerReady;
-      await this.publish({ k: 'offer', to: this.guest, ...offer });
-    } else if (msg.k === 'answer' && msg.f === this.guest && msg.to === this.id && !this.answered) {
-      this.answered = true;
+      let g = this.guests.get(msg.f);
+      if (!g) {
+        if (!this.multi && this.guests.size) return;
+        g = { offer: Promise.resolve(this.offerFor(msg.f)), answered: false };
+        this.guests.set(msg.f, g);
+        g.offer.catch((err) => this.emit('error', err));
+      }
+      if (g.answered) return;
+      let offer;
+      try {
+        offer = await g.offer;
+      } catch {
+        return;
+      }
+      await this.publish({ k: 'offer', to: msg.f, ...offer });
+    } else if (msg.k === 'answer' && msg.to === this.id) {
+      const g = this.guests.get(msg.f);
+      if (!g || g.answered) return;
+      g.answered = true;
       this.emit('answer', msg);
     }
   }

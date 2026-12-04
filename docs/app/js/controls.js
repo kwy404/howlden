@@ -12,7 +12,7 @@
 // Voodoo.js loads before the app (index.html). If it did not load, for
 // example offline on a first visit, the helpers fall back to the plain inputs
 // so nothing stops working.
-import { h } from './dom.js?v=299c60f18d';
+import { h } from './dom.js?v=50326ccf65';
 
 const V = () => (typeof window !== 'undefined' && window.V && typeof window.V.walk === 'function' ? window.V : null);
 

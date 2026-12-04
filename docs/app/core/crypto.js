@@ -5,7 +5,7 @@
 // AES-GCM key, salted with the den id, so every member who knows the
 // passphrase derives the same key and nobody else can read the payloads.
 
-import { fromBase64Url, toBase64Url } from './invite.js?v=299c60f18d';
+import { fromBase64Url, toBase64Url } from './invite.js?v=50326ccf65';
 
 export const KDF_ITERATIONS = 600000;
 const enc = new TextEncoder();

@@ -1,2 +1,2 @@
 // The app version, shown in settings. Kept in step with package.json by a unit test.
-export const VERSION = '0.3.1';
+export const VERSION = '0.4.0';
