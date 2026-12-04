@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fakeBroker } from './fake-broker.js';
 import { CodeCreator, CodeJoiner } from '../src/pairing.js';
-import { confirmWords, generateWords } from '../src/words.js';
+import { generateWords } from '../src/words.js';
 
 const opts = (WebSocket) => ({ brokers: ['wss://a', 'wss://b'], WebSocket, iterations: 1000, knockEvery: 20, timeout: 200 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -72,11 +72,39 @@ describe('six word pairing over relays', () => {
     joiner.stop();
   });
 
-  it('derives the same confirmation words on both ends, different for another certificate', () => {
-    const a = 'sha-256 AA:BB';
-    const b = 'sha-256 CC:DD';
-    expect(confirmWords(a, b, 'nonce')).toEqual(confirmWords(b, a, 'nonce'));
-    expect(confirmWords(a, 'sha-256 EE:FF', 'nonce')).not.toEqual(confirmWords(a, b, 'nonce'));
-    expect(confirmWords(a, b, 'other')).not.toEqual(confirmWords(a, b, 'nonce'));
+  it('with multi, gives every device that knows the words its own invite, each answered once', async () => {
+    const WS = fakeBroker();
+    let made = 0;
+    const creator = new CodeCreator(async (guest) => ({ invite: { k: 'i', x: `inv${++made}`, for: guest } }), { ...opts(WS), multi: true });
+    const words = await creator.start();
+    const answers = [];
+    creator.on('answer', (m) => answers.push(m.reply.x));
+    const guests = [new CodeJoiner(opts(WS)), new CodeJoiner(opts(WS))];
+    const offers = [[], []];
+    guests.forEach((g, i) => g.on('offer', (m) => offers[i].push(m.invite.x)));
+    for (const g of guests) await g.start(words);
+    await until(() => offers[0].length && offers[1].length);
+    expect(offers[0][0]).not.toBe(offers[1][0]);
+    guests.forEach((g, i) => g.sendAnswer({ reply: { k: 'r', x: offers[i][0] } }));
+    await until(() => answers.length === 2);
+    await wait(150);
+    expect(answers.sort()).toEqual([offers[0][0], offers[1][0]].sort());
+    expect(made).toBe(2);
+    for (const s of [creator, ...guests]) s.stop();
+  });
+
+  it('carries no confirmation step: the offer has no pairing nonce and nothing is expected after the answer', async () => {
+    const WS = fakeBroker();
+    const creator = new CodeCreator(Promise.resolve({ invite: { k: 'i', x: 'inv1' } }), opts(WS));
+    const words = await creator.start();
+    const joiner = new CodeJoiner(opts(WS));
+    const offers = [];
+    joiner.on('offer', (m) => offers.push(m));
+    await joiner.start(words);
+    await until(() => offers.length === 1);
+    expect(offers[0].nonce).toBeUndefined();
+    expect(Object.keys(offers[0]).sort()).toEqual(['f', 'invite', 'k', 'n', 'to', 'ts']);
+    creator.stop();
+    joiner.stop();
   });
 });

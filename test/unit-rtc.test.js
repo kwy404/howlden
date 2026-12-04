@@ -107,47 +107,26 @@ describe('idempotent answers', () => {
   });
 });
 
-describe('held links (six word confirmation)', () => {
-  async function heldPair() {
+describe('one step join (no confirmation)', () => {
+  it('lets the guest in as soon as the link opens: no held state, no confirmation message', async () => {
     const hub = new FakeHub();
     const host = new Mesh({ self: { id: 'aa', name: 'A' }, den: { id: 'd' }, transport: hub.transport('aa'), host: true });
     const guest = new Mesh({ self: { id: 'bb', name: 'B' }, den: { id: 'd' }, transport: hub.transport('bb') });
-    const held = [];
     const inbox = [];
-    host.on('held', (h) => held.push(h.peerId));
-    host.on('message', (m) => inbox.push(m));
+    const events = [];
+    host.on('message', (m) => inbox.push(m.body.type));
+    for (const name of ['held', 'refused']) host.on(name, () => events.push(name));
     const { inviteId, sdp } = await host.createInvite();
     const reply = await guest.acceptInvite({ inviteId, den: { id: 'd' }, host: host.self, sdp });
-    await host.acceptReply(reply, { hold: true });
-    await settle();
-    return { host, guest, held, inbox };
-  }
-
-  it('keeps the guest out until released, letting only identity and pairing messages through', async () => {
-    const { host, guest, held, inbox } = await heldPair();
-    expect(held).toEqual(['bb']);
-    expect(host.links.size).toBe(0);
-    expect(host.members.has('bb')).toBe(false);
-    guest.sendTo('aa', { type: 'id-hello', nonce: 'x' });
-    guest.sendTo('aa', { type: 'rec', rec: {} });
-    await settle();
-    expect(inbox.map((m) => [m.body.type, m.held])).toEqual([['id-hello', true]]);
-    expect(host.release('bb')).toBe(true);
+    await host.acceptReply(reply);
     await settle();
     expect([...host.links.keys()]).toEqual(['bb']);
-    expect(guest.relay).toBe('aa');
-    expect(inbox.map((m) => m.body.type)).toEqual(['id-hello', 'rec']);
-  });
-
-  it('refuses a held guest with a reason', async () => {
-    const { host, guest } = await heldPair();
-    const refused = [];
-    guest.on('refused', (r) => refused.push(r.reason));
-    host.refuse('bb', 'words');
-    await new Promise((r) => setTimeout(r, 300));
+    expect(host.members.get('bb').online).toBe(true);
+    expect(guest.welcomed).toBe(true);
+    guest.sendTo('aa', { type: 'rec', rec: {} });
     await settle();
-    expect(refused).toEqual(['words']);
-    expect(host.held.size).toBe(0);
-    expect(host.members.has('bb')).toBe(false);
+    expect(inbox).toEqual(['rec']);
+    expect(events).toEqual([]);
+    expect('held' in host || 'release' in host || 'refuse' in host).toBe(false);
   });
 });
