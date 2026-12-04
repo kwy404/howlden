@@ -557,13 +557,11 @@ p { margin: 0; }
 @keyframes say-d { 0% { opacity: 0; transform: translateY(0); } 20%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(100cqh - 34px)); } }
 @keyframes say-u { 0% { opacity: 0; transform: translateY(0); } 20%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(34px - 100cqh)); } }
 
-/* ---------- Pictures as slow scan TV ---------- */
+/* ---------- Pictures as slow scan TV ----------
+   The scenes are drawn in the lookout palette; only faint scan lines sit on top. */
 
 .pic { position: relative; display: block; border-radius: 8px; overflow: hidden; background: var(--dev); border: 2px solid var(--ink); }
 .pic img { display: block; width: 100%; height: auto; aspect-ratio: 640 / 420; }
-.lk-sstv img { filter: sepia(0.42) hue-rotate(-12deg) saturate(0.95) contrast(1.03); }
-:root[data-theme='dark'] .lk-sstv img { filter: sepia(0.3) hue-rotate(70deg) saturate(0.75) brightness(0.92); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .lk-sstv img { filter: sepia(0.3) hue-rotate(70deg) saturate(0.75) brightness(0.92); } }
 .lk-sstv::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px); }
 
 /* ---------- The 30 second tour ---------- */

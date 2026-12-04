@@ -2,7 +2,7 @@
 // 640 by 420 SVG in a light (dusk) and a dark (night) palette. Shapes come
 // from the wolves in art.mjs plus a few props drawn here: the sky, hills,
 // pines, the campfire, the den, the owl, screens and cards.
-import { PAL, builder, lunaFace, lunaHowl, sticker } from './art.mjs';
+import { builder, lunaFace, lunaHowl, sticker } from './art.mjs';
 
 export const W = 640;
 export const H = 420;
@@ -14,6 +14,40 @@ export const FURS = {
   snow: { fur: '#e4dff5', furD: '#b9b0de', furL: '#ffffff' },
   night: { fur: '#5d5596', furD: '#463e7c', furL: '#d9d3f6' },
   rust: { fur: '#d08a5c', furD: '#a96541', furL: '#fbeee2' },
+};
+
+// The scenes share the lookout palette of the site (see docs/site.css): paper
+// and pine at dusk, deep forest green at night, ember for fire and accents.
+// The wolves keep their own furs, shifted to sit in that forest.
+export const LOOK = {
+  light: {
+    bg: '#f5ecd3', sky1: '#a9d6d9', sky2: '#f4dfac', ink: '#14201b', line: '#14201b', soft: '#56645b',
+    fur: '#8d96a8', furD: '#667085', furL: '#f7f0dd', ear: '#f2a38a', blush: '#f4ae98',
+    set: '#1b2c25', setA: '#c4492c', glow: '#f8dc8e',
+    fire: '#e08a2c', fire2: '#f8d77a', ember: '#c4492c', log: '#5a3a24', logD: '#3a2618',
+    moon: '#fff4d6', moonD: '#ecd9a4', star: '#fffaf0',
+    hill1: '#b9c9a2', hill2: '#6f9a76', hill3: '#1f5c45', tree: '#3e7656', treeD: '#123f2e',
+    denC: '#8a6a44', scr: '#fbf6e8', ring: '#17874d', paper: '#fffaf0', paperD: '#ede0bd', owl: '#b98a5e', owlD: '#8d6444', owlL: '#f3dfc4',
+    rim: '#fffaf0', edge: 'rgba(20,32,27,.18)', shade: 'rgba(20,32,27,.16)',
+    timber: '#3a2618', cab: '#a33a24', roof: '#14201b', window: '#f8dc8e',
+  },
+  dark: {
+    bg: '#0b1410', sky1: '#04090a', sky2: '#15302a', ink: '#f3e6c2', line: '#0d1a15', soft: '#a9b29d',
+    fur: '#9aa3b5', furD: '#717a8f', furL: '#f3ead2', ear: '#ff9f88', blush: '#ff9f88',
+    set: '#12211b', setA: '#ff8a5b', glow: '#f6d690',
+    fire: '#ff9a3c', fire2: '#ffd27a', ember: '#ff6a3d', log: '#5a3d2b', logD: '#3d2a1e',
+    moon: '#f6e7bd', moonD: '#dcc78f', star: '#f6e7bd',
+    hill1: '#1a3a30', hill2: '#11281f', hill3: '#07120e', tree: '#183429', treeD: '#0e251c',
+    denC: '#2c3d31', scr: '#172a23', ring: '#4dffa0', paper: '#f3e6c2', paperD: '#d4cbb0', owl: '#c99a6c', owlD: '#9a6f4c', owlL: '#f6e5cc',
+    rim: '#f3e6c2', edge: 'rgba(0,0,0,.35)', shade: 'rgba(0,0,0,.3)',
+    timber: '#4b5f54', cab: '#5a2a1d', roof: '#1b2a23', window: '#ffcf6e',
+  },
+};
+
+const SFURS = {
+  ...FURS,
+  snow: { fur: '#ebe5d4', furD: '#c4bba3', furL: '#ffffff' },
+  night: { fur: '#55625a', furD: '#3e4a43', furL: '#dcdccb' },
 };
 
 const n = (v) => Math.round(v * 100) / 100;
@@ -47,8 +81,30 @@ function sky(P, id, { moon = [520, 86, 40], stars = 46, seed = 7 } = {}) {
   return `<defs><linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.sky1}"/><stop offset="1" stop-color="${P.sky2}"/></linearGradient><radialGradient id="${id}-mg"><stop offset="0" stop-color="${P.moon}" stop-opacity=".55"/><stop offset="1" stop-color="${P.moon}" stop-opacity="0"/></radialGradient><radialGradient id="${id}-fg"><stop offset="0" stop-color="${P.fire2}" stop-opacity=".75"/><stop offset=".45" stop-color="${P.fire}" stop-opacity=".28"/><stop offset="1" stop-color="${P.fire}" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#${id}-sky)"/>${st}${m}`;
 }
 
-function hills(P, { far = true } = {}) {
-  return `${far ? `<path d="M0 300 C80 250 150 262 220 282 C300 240 400 236 470 270 C540 244 600 250 640 262 V420 H0Z" fill="${P.hill1}"/>` : ''}<path d="M0 340 C110 300 200 316 300 330 C400 300 520 304 640 326 V420 H0Z" fill="${P.hill2}"/><path d="M0 380 C140 360 260 372 360 380 C470 366 560 368 640 378 V420 H0Z" fill="${P.hill3}"/>`;
+/** Forest ridges in three bands, with rows of small pines and the fire lookout on the far ridge. */
+function hills(P, { far = true, tower = true } = {}) {
+  const row = (from, to, step, yOf, h, fill, seed) => {
+    const r = rng(seed);
+    let d = '';
+    for (let x = from; x <= to; x += step * (0.7 + r() * 0.6)) {
+      const y = yOf(x);
+      const t = h * (0.75 + r() * 0.5);
+      const w = t * 0.36;
+      d += `M${n(x)} ${n(y - t)}L${n(x + w)} ${n(y - t * 0.45)}H${n(x + w * 0.55)}L${n(x + w * 1.15)} ${n(y)}H${n(x - w * 1.15)}L${n(x - w * 0.55)} ${n(y - t * 0.45)}H${n(x - w)}Z`;
+    }
+    return `<path d="${d}" fill="${fill}"/>`;
+  };
+  const farY = (x) => 286 - 26 * Math.sin((x / 640) * Math.PI * 1.3 + 0.4);
+  const midY = (x) => 330 - 14 * Math.sin((x / 640) * Math.PI * 2 + 1);
+  const look = tower ? lookout(P, 84, farY(84) + 4, 0.5) : '';
+  return `${far ? `<path d="M0 300 C80 250 150 262 220 282 C300 240 400 236 470 270 C540 244 600 250 640 262 V420 H0Z" fill="${P.hill1}"/>${row(0, 640, 22, farY, 20, P.hill2, 4)}${look}` : ''}<path d="M0 340 C110 300 200 316 300 330 C400 300 520 304 640 326 V420 H0Z" fill="${P.hill2}"/>${row(-10, 650, 30, midY, 30, P.tree, 8)}<path d="M0 380 C140 360 260 372 360 380 C470 366 560 368 640 378 V420 H0Z" fill="${P.hill3}"/>`;
+}
+
+/** The fire lookout tower, feet on (x, y): the site's landmark, small on a far ridge. */
+function lookout(P, x, y, s = 1) {
+  const legs = `<path d="M-22 0 L-12 -70 M22 0 L12 -70 M-19 -20 L17 -44 M19 -20 L-17 -44 M-15 -46 L14 -66 M15 -46 L-14 -66" stroke="${P.timber}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  const cab = `<rect x="-20" y="-74" width="40" height="6" fill="${P.timber}"/><rect x="-15" y="-96" width="30" height="22" fill="${P.cab}"/><rect x="-11" y="-92" width="22" height="10" fill="${P.window}"/><path d="M-21 -96 L0 -110 L21 -96Z" fill="${P.roof}"/><path d="M0 -110 V-124" stroke="${P.roof}" stroke-width="2.5"/>`;
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${s})">${legs}${cab}</g>`;
 }
 
 function pine(x, y, s, c, c2) {
@@ -62,7 +118,7 @@ function campfire(P, id, x, y, s = 1) {
 /** A side view wolf, feet on (x, y). opts: s, flip, head, mouth, headset, fur, eyes. */
 function wolf(P, x, y, opts = {}) {
   const { s = 0.3, flip = false, fur = 'luna', ring = false } = opts;
-  const colors = { ...FURS[fur] };
+  const colors = { ...SFURS[fur] };
   const b = lunaHowl(P, builder(), { head: opts.head ?? -6, mouth: opts.mouth || 'closed', headset: opts.headset ?? false, colors, eyes: opts.eyes });
   const sx = flip ? -s : s;
   const ringSvg = ring ? `<ellipse cx="290" cy="214" rx="132" ry="132" fill="none" stroke="${P.ring}" stroke-width="12" opacity=".95"/><ellipse cx="290" cy="214" rx="152" ry="152" fill="none" stroke="${P.ring}" stroke-width="6" opacity=".35"/>` : '';
@@ -71,7 +127,7 @@ function wolf(P, x, y, opts = {}) {
 
 /** A front facing wolf head centered on (x, y). */
 function face(P, x, y, s = 0.4, opts = {}) {
-  const colors = { ...P, ...FURS[opts.fur || 'luna'] };
+  const colors = { ...P, ...SFURS[opts.fur || 'luna'] };
   const b = lunaFace(colors, builder(), { headset: opts.headset ?? false, eyes: opts.eyes || 'open' });
   let extra = '';
   if (opts.glasses) extra += `<g fill="none" stroke="${P.line}" stroke-width="5"><circle cx="-30" cy="-14" r="19"/><circle cx="30" cy="-14" r="19"/><path d="M-11 -16 Q0 -22 11 -16"/></g>`;
@@ -83,7 +139,7 @@ function face(P, x, y, s = 0.4, opts = {}) {
 
 /** A front facing sitting wolf, head centered on (x, y). opts: fur, headset, glasses, pad, ring. */
 function frontWolf(P, x, y, s = 0.4, opts = {}) {
-  const c = { ...P, ...FURS[opts.fur || 'luna'] };
+  const c = { ...P, ...SFURS[opts.fur || 'luna'] };
   const body = `<path d="M-64 50 C-92 110 -100 200 -88 250 H88 C100 200 92 110 64 50Z" fill="${c.fur}"/><path d="M-88 250 C-96 210 -96 170 -84 130 C-70 170 -60 220 -50 250Z M88 250 C96 210 96 170 84 130 C70 170 60 220 50 250Z" fill="${c.furD}"/><path d="M-38 60 C-44 120 -32 176 0 200 C32 176 44 120 38 60Z" fill="${c.furL}"/><ellipse cx="-44" cy="250" rx="30" ry="14" fill="${c.furL}"/><ellipse cx="44" cy="250" rx="30" ry="14" fill="${c.furL}"/>`;
   const pad = opts.pad ? `<g transform="translate(0 150) scale(2.2)"><path d="M-22 -10 h44 a14 14 0 0 1 14 14 l3 14 a8 8 0 0 1 -15 5 l-6 -7 h-36 l-6 7 a8 8 0 0 1 -15 -5 l3 -14 a14 14 0 0 1 14 -14Z" fill="${P.set}"/><circle cx="14" cy="0" r="3.4" fill="${P.fire}"/><circle cx="21" cy="6" r="3.4" fill="${P.ring}"/><path d="M-18 3 h10 M-13 -2 v10" stroke="${P.glow}" stroke-width="3" stroke-linecap="round"/></g><ellipse cx="-62" cy="168" rx="20" ry="16" fill="${c.furL}"/><ellipse cx="62" cy="168" rx="20" ry="16" fill="${c.furL}"/>` : '';
   return `<g transform="translate(${x} ${y}) scale(${s})">${body}${pad}</g>${face(P, x, y, s, opts)}`;
@@ -292,7 +348,7 @@ ${wolf(P, 310, 392, { s: 0.34, fur: 'luna', head: -20 })}
 export const SCENE_NAMES = Object.keys(SCENES);
 
 export function scene(name, theme = 'light') {
-  return SCENES[name].draw(PAL[theme], `${name.replace(/[^a-z]/g, '')}${theme[0]}`);
+  return SCENES[name].draw(LOOK[theme], `${name.replace(/[^a-z]/g, '')}${theme[0]}`);
 }
 
 /** Every scene side by side, for review. */
