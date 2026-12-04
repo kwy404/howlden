@@ -1,7 +1,7 @@
 // howlden service worker: keeps the app shell available offline and opens
 // the right channel when a mention notification is clicked.
 
-const CACHE = 'howlden-app-v6';
+const CACHE = 'howlden-app-v7';
 const SHELL = [
   './',
   'index.html',
@@ -12,6 +12,7 @@ const SHELL = [
   'icons/icon-512.png',
   'js/main.js',
   'js/dom.js',
+  'js/controls.js',
   'js/icons.js',
   'js/i18n.js',
   'js/store.js',
@@ -61,7 +62,8 @@ const SHELL = [
   'core/qr.js',
   'core/rtc.js',
   'core/version.js',
-  'https://cdn.jsdelivr.net/npm/monsooncss@0.2.0/dist/monsoon.min.css',
+  'https://cdn.jsdelivr.net/npm/monsooncss@0.2.1/dist/monsoon.min.css',
+  'https://cdn.jsdelivr.net/npm/voodoojs@1.1.1/dist/voodoo.full.min.js',
   '../seasons.js',
   '../assets/mascot-head.svg',
   '../assets/art/characters/luna.svg',

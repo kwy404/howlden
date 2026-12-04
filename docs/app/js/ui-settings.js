@@ -12,6 +12,7 @@ import { BackupError } from '../core/identity.js';
 import { SOUND_NAMES } from './sounds.js';
 import { VERSION } from '../core/version.js';
 import { activeStatus } from '../core/mesh.js';
+import { filePicker, vRadioGroup, vSelect, vSlider, vSwatches, vSwitch, vTime } from './controls.js';
 
 const SECTIONS = [
   ['user', [['profile', 'edit'], ['account', 'lock'], ['privacy', 'shield']]],
@@ -38,12 +39,15 @@ export async function testTurn(server, ms = 9000) {
 }
 
 function field(label, control, hint, id) {
-  return h('label', { class: 'hl-field', for: id || null }, h('span', { class: 'field-label' }, label), control, hint ? h('span', { class: 'field-hint' }, hint) : null);
+  // Only native text inputs sit inside a <label>; a label around a custom
+  // control would forward every click inside it (a listbox option, a slider)
+  // back to the control. Those get their name from aria-label instead.
+  const native = control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement;
+  return h(native ? 'label' : 'div', { class: 'hl-field', for: native ? id || null : null }, h('span', { class: 'field-label', 'aria-hidden': native ? null : 'true' }, label), control, hint ? h('span', { class: 'field-hint' }, hint) : null);
 }
 
 function toggleRow(label, checked, onchange, hint) {
-  const input = h('input', { class: 'toggle', type: 'checkbox', checked, onchange: (e) => onchange(e.target.checked) });
-  return h('label', { class: 'toggle-row' }, h('span', null, h('span', { class: 'toggle-label' }, label), hint ? h('span', { class: 'field-hint' }, hint) : null), input);
+  return h('div', { class: 'toggle-row' }, vSwitch({ label, description: hint || '', checked: !!checked, cls: 'hd-switch-end', onchange }));
 }
 
 export function openSettings(app, section = 'profile') {
@@ -97,17 +101,21 @@ export function openSettings(app, section = 'profile') {
       const name = h('input', { class: 'input field-input', id: 'set-name', maxlength: 32, value: p.name });
       const status = h('input', { class: 'input field-input', id: 'set-status', maxlength: 128, value: activeStatus(p), placeholder: t('profile.statusPlaceholder') });
       // How long the status stays: minutes, 'today' (until midnight) or 0 (until cleared).
-      const until = h(
-        'select',
-        { class: 'select', id: 'set-status-until', 'aria-label': t('profile.statusUntil') },
-        [
+      // A plain object with a value, like the select it replaced, so the code below reads it the same way.
+      const until = { value: '0' };
+      const untilEl = vSelect({
+        id: 'set-status-until',
+        ariaLabel: t('profile.statusUntil'),
+        value: '0',
+        options: [
           [0, t('profile.until.never')],
           [30, t('profile.until.30m')],
           [60, t('profile.until.1h')],
           [240, t('profile.until.4h')],
           ['today', t('profile.until.today')],
-        ].map(([v, label]) => h('option', { value: String(v) }, label)),
-      );
+        ].map(([v, label]) => ({ value: String(v), label })),
+        onchange: (v) => (until.value = v),
+      });
       const statusEnd = () => {
         if (until.value === 'today') {
           const d = new Date();
@@ -117,8 +125,9 @@ export function openSettings(app, section = 'profile') {
         const minutes = Number(until.value);
         return minutes ? Date.now() + minutes * 60000 : 0;
       };
-      const accent = h('input', { class: 'color-swatch', id: 'set-accent', type: 'color', value: p.accent || '#ff8a3d' });
-      const useAccent = h('input', { class: 'toggle', type: 'checkbox', checked: !!p.accent, 'aria-label': t('login.accentUse') });
+      const accent = vSwatches({ value: p.accent || '#ff8a3d', ariaLabel: t('login.accent') });
+      const useAccent = vSwitch({ label: t('login.accentUse'), checked: !!p.accent, onchange: (on) => (accent.hidden = !on) });
+      accent.hidden = !p.accent;
       const picker = avatarPicker(t, p.avatar);
       return h(
         'form',
@@ -136,8 +145,8 @@ export function openSettings(app, section = 'profile') {
         h('div', { class: 'profile-preview', style: { '--banner': p.accent || null } }, h('div', { class: 'profile-banner' }), picker.el, h('div', null, h('strong', { class: 'profile-handle' }, `${p.name}#${p.tag}`), h('p', { class: 'muted' }, t('profile.tagHint')))),
         field(t('settings.name'), name, null, 'set-name'),
         field(t('profile.status'), status, p.statusUntil && activeStatus(p) ? t('profile.statusEnds', { when: new Date(p.statusUntil).toLocaleString(app.lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) }) : t('profile.statusHint'), 'set-status'),
-        field(t('profile.statusUntil'), until, null, 'set-status-until'),
-        h('div', { class: 'hl-field field-row' }, h('label', { class: 'switch-row' }, useAccent, h('span', null, t('login.accentUse'))), accent),
+        field(t('profile.statusUntil'), untilEl, null, 'set-status-until'),
+        h('div', { class: 'hl-field' }, useAccent, accent),
         h('div', { class: 'hl-field' }, h('span', { class: 'field-label' }, t('profile.key')), h('code', { class: 'fp' }, `${app.identity.alg}, ${app.identity.id}`), h('span', { class: 'field-hint' }, t('profile.keyHint'))),
         h('div', null, h('button', { class: 'btn btn-brand', type: 'submit' }, t('common.save'))),
       );
@@ -237,11 +246,16 @@ export function openSettings(app, section = 'profile') {
       const box = h('div', { class: 'hl-stack' });
       const s = app.settings;
       const select = (label, kind, key, onchange) => {
-        const el = h('select', { class: 'select', id: `set-${key}`, onchange: (e) => onchange(e.target.value) }, h('option', { value: '' }, t('settings.default')));
-        app.media.devices().then((d) => {
-          for (const dev of d[kind]) if (dev.deviceId && dev.deviceId !== 'default') el.append(h('option', { value: dev.deviceId, selected: s[key] === dev.deviceId }, dev.label || `${kind} ${el.length}`));
-        });
-        return field(label, el, null, `set-${key}`);
+        const slot = h('div', { class: 'hd-select-slot' });
+        const draw = (devices) => {
+          const options = [{ value: '', label: t('settings.default') }];
+          for (const dev of devices) if (dev.deviceId && dev.deviceId !== 'default') options.push({ value: dev.deviceId, label: dev.label || `${kind} ${options.length}` });
+          const current = options.some((o) => o.value === s[key]) ? s[key] : '';
+          replace(slot, vSelect({ id: `set-${key}`, ariaLabel: label, options, value: current, onchange }));
+        };
+        draw([]);
+        app.media.devices().then((d) => draw(d[kind] || []));
+        return field(label, slot, null, `set-${key}`);
       };
       // Live meter: input level, where the gate opens, and whether it is open
       const fill = h('span', { class: 'meter-fill' });
@@ -301,18 +315,18 @@ export function openSettings(app, section = 'profile') {
         };
         window.addEventListener('keydown', grab, true);
       });
-      const mode = (value, label) => h('label', { class: 'radio-row' }, h('input', { class: 'radio', type: 'radio', name: 'mode', value, checked: s.inputMode === value, onchange: () => (app.media.setInputMode(value), app.render(), renderMode()) }), label);
+      const modes = vRadioGroup({ name: 'mode', legend: t('settings.inputMode'), value: s.inputMode || 'voice', options: [{ value: 'voice', label: t('settings.voiceActivity') }, { value: 'ptt', label: t('settings.ptt') }], onchange: (value) => (app.media.setInputMode(value), app.render(), renderMode()) });
       const pttRow = h('div');
       const renderMode = () => replace(pttRow, s.inputMode === 'ptt' ? h('div', { class: 'hl-field' }, h('span', { class: 'field-label' }, t('settings.pttKey')), pttKey, h('p', { class: 'field-hint' }, t('settings.pttTouch'))) : null);
       renderMode();
-      const noise = (value) =>
-        h(
-          'label',
-          { class: 'radio-row' },
-          h('input', { class: 'radio', type: 'radio', name: 'noise', value, checked: (s.noiseMode || 'strong') === value, onchange: () => ((s.noiseMode = value), app.saveSettings(), app.media.restartMic(), renderSens()) }),
-          h('span', null, h('strong', null, t(`voice.noise.${value}`)), h('br'), h('small', { class: 'muted' }, t(`voice.noise.${value}Hint`))),
-        );
-      const sens = h('input', { class: 'range', type: 'range', id: 'set-sens', min: 0, max: 100, value: s.gateSensitivity ?? 50, oninput: (e) => app.media.setSensitivity(Number(e.target.value)) });
+      const noise = vRadioGroup({
+        name: 'noise',
+        ariaLabel: t('voice.noiseTitle'),
+        value: s.noiseMode || 'strong',
+        options: ['off', 'standard', 'strong'].map((value) => ({ value, label: t(`voice.noise.${value}`), description: t(`voice.noise.${value}Hint`) })),
+        onchange: (value) => ((s.noiseMode = value), app.saveSettings(), app.media.restartMic(), renderSens()),
+      });
+      const sens = vSlider({ id: 'set-sens', ariaLabel: t('voice.sensitivity'), min: 0, max: 100, value: s.gateSensitivity ?? 50, oninput: (v) => app.media.setSensitivity(v) });
       const sensRow = h('div');
       const renderSens = () => replace(sensRow, (s.noiseMode || 'strong') === 'strong' ? field(t('voice.sensitivity'), sens, t('voice.sensitivityHint'), 'set-sens') : null);
       renderSens();
@@ -320,9 +334,9 @@ export function openSettings(app, section = 'profile') {
         box,
         h('div', { class: 'grid-2' }, select(t('settings.input'), 'audioinput', 'inputId', (v) => ((s.inputId = v), app.saveSettings(), app.media.restartMic())), select(t('settings.output'), 'audiooutput', 'outputId', (v) => app.media.setOutput(v))),
         select(t('settings.cameraDevice'), 'videoinput', 'cameraId', (v) => ((s.cameraId = v), app.saveSettings())),
-        h('fieldset', { class: 'set-sec' }, h('legend', { class: 'sr-only' }, t('voice.noiseTitle')), h('h2', null, t('voice.noiseTitle')), h('p', { class: 'field-hint' }, t('voice.noiseHint')), noise('off'), noise('standard'), noise('strong'), sensRow),
+        h('fieldset', { class: 'set-sec' }, h('legend', { class: 'sr-only' }, t('voice.noiseTitle')), h('h2', null, t('voice.noiseTitle')), h('p', { class: 'field-hint' }, t('voice.noiseHint')), noise, sensRow),
         h('div', { class: 'hl-field' }, h('span', { class: 'field-label' }, t('settings.micTest')), h('p', { class: 'field-hint' }, t('voice.testMicHint')), h('div', { class: 'meter-row' }, testBtn, meter, gateState)),
-        h('fieldset', { class: 'hl-field' }, h('legend', { class: 'field-label' }, t('settings.inputMode')), mode('voice', t('settings.voiceActivity')), mode('ptt', t('settings.ptt'))),
+        h('div', { class: 'hl-field' }, modes),
         pttRow,
       );
       return box;
@@ -457,8 +471,8 @@ export function openSettings(app, section = 'profile') {
       const quietHours = () => {
         const q = { on: false, from: '22:00', to: '08:00', ...s.quiet };
         const save = () => ((s.quiet = { ...q }), app.saveSettings(), app.render());
-        const time = (key, label) => h('label', { class: 'hl-field quiet-time' }, h('span', { class: 'field-label' }, label), h('input', { class: 'input field-input', type: 'time', value: q[key], disabled: !q.on, onchange: (e) => ((q[key] = e.target.value || q[key]), save()) }));
-        const times = h('div', { class: 'grid-2 quiet-times' }, time('from', t('settings.quietFrom')), time('to', t('settings.quietTo')));
+        const time = (key, label) => h('div', { class: 'hl-field quiet-time' }, h('span', { class: 'field-label', 'aria-hidden': 'true' }, label), vTime({ id: `quiet-${key}`, ariaLabel: label, value: q[key], onchange: (v) => ((q[key] = v || q[key]), save()) }));
+        const times = h('div', { class: 'grid-2 quiet-times', hidden: !q.on }, time('from', t('settings.quietFrom')), time('to', t('settings.quietTo')));
         return h(
           'section',
           { class: 'set-sec' },
@@ -467,7 +481,7 @@ export function openSettings(app, section = 'profile') {
             q.on,
             (v) => {
               q.on = v;
-              times.querySelectorAll('input').forEach((x) => (x.disabled = !v));
+              times.hidden = !v;
               save();
             },
             t('settings.quietHint'),
@@ -502,7 +516,7 @@ export function openSettings(app, section = 'profile') {
           { class: 'stack-sm' },
           h('legend', { class: 'field-label' }, t('settings.notifyLevel.title')),
           h('p', { class: 'field-hint' }, t('settings.notifyLevel.hint')),
-          ['all', 'mentions', 'none'].map((key) => h('label', { class: 'radio-row' }, h('input', { class: 'radio', type: 'radio', name: 'notify-level', checked: (s.notifyLevel || 'mentions') === key, onchange: () => ((s.notifyLevel = key), app.saveSettings()) }), t(`settings.notifyLevel.${key}`))),
+          vRadioGroup({ name: 'notify-level', ariaLabel: t('settings.notifyLevel.title'), value: s.notifyLevel || 'mentions', options: ['all', 'mentions', 'none'].map((key) => ({ value: key, label: t(`settings.notifyLevel.${key}`) })), onchange: (key) => ((s.notifyLevel = key), app.saveSettings()) }),
         ),
         toggleRow(t('settings.notifyPreview'), s.notifyPreview !== false, (v) => ((s.notifyPreview = v), app.saveSettings()), t('settings.notifyPreviewHint')),
         toggleRow(t('sound.dnd'), !!s.dnd, (v) => ((s.dnd = v), app.saveSettings(), app.render()), t('sound.dndHint')),
@@ -511,7 +525,7 @@ export function openSettings(app, section = 'profile') {
           'section',
           { class: 'set-sec' },
           h('h2', null, t('sound.title')),
-          field(t('sound.volume'), h('input', { class: 'range', type: 'range', id: 'set-volume', min: 0, max: 100, value: app.sounds.volume, oninput: (e) => ((s.soundVolume = Number(e.target.value)), app.saveSettings()), onchange: () => app.sounds.play('message', { force: true }) }), t('sound.volumeHint'), 'set-volume'),
+          field(t('sound.volume'), vSlider({ id: 'set-volume', ariaLabel: t('sound.volume'), min: 0, max: 100, value: app.sounds.volume, format: (v) => `${v}%`, oninput: (v) => ((s.soundVolume = v), app.saveSettings()), onchange: () => app.sounds.play('message', { force: true }) }), t('sound.volumeHint'), 'set-volume'),
           h(
             'ul',
             { class: 'sound-list' },
@@ -519,7 +533,7 @@ export function openSettings(app, section = 'profile') {
               h(
                 'li',
                 { class: 'sound-row' },
-                h('label', { class: 'switch-row' }, h('input', { class: 'toggle', type: 'checkbox', checked: s.sounds?.[name] !== false, onchange: (e) => ((s.sounds = { ...s.sounds, [name]: e.target.checked }), app.saveSettings()) }), h('span', null, t(`sound.${name}`))),
+                vSwitch({ label: t(`sound.${name}`), checked: s.sounds?.[name] !== false, onchange: (on) => ((s.sounds = { ...s.sounds, [name]: on }), app.saveSettings()) }),
                 h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-label': `${t('sound.preview')}: ${t(`sound.${name}`)}`, onclick: () => app.sounds.play(name, { force: true }) }, icon('volume', { size: 16 }), t('sound.preview')),
               ),
             ),
@@ -533,7 +547,7 @@ export function openSettings(app, section = 'profile') {
         'fieldset',
         { class: 'stack-sm' },
         h('legend', { class: 'sr-only' }, t('settings.language')),
-        Object.entries(LANGS).map(([key, label]) => h('label', { class: 'radio-row' }, h('input', { class: 'radio', type: 'radio', name: 'lang', checked: app.lang === key, onchange: () => (app.setLang(key), close(), openSettings(app, 'language')) }), label)),
+        vRadioGroup({ name: 'lang', ariaLabel: t('settings.language'), value: app.lang, options: Object.entries(LANGS).map(([value, label]) => ({ value, label })), onchange: (key) => (app.setLang(key), close(), openSettings(app, 'language')) }),
       );
     },
 
@@ -542,7 +556,7 @@ export function openSettings(app, section = 'profile') {
       return h(
         'div',
         { class: 'hl-stack' },
-        h('fieldset', { class: 'stack-sm' }, h('legend', { class: 'field-label' }, t('settings.theme')), ['dark', 'light', 'system'].map((key) => h('label', { class: 'radio-row' }, h('input', { class: 'radio', type: 'radio', name: 'theme', checked: s.theme === key, onchange: () => ((s.theme = key), app.saveSettings(), app.applyTheme()) }), icon(key === 'dark' ? 'moon' : key === 'light' ? 'sun' : 'palette', { size: 18 }), t(`settings.${key}`)))),
+        vRadioGroup({ name: 'theme', legend: t('settings.theme'), value: s.theme, options: ['dark', 'light', 'system'].map((key) => ({ value: key, label: t(`settings.${key}`) })), onchange: (key) => ((s.theme = key), app.saveSettings(), app.applyTheme()) }),
         toggleRow(t('settings.bubbles'), s.bubbles !== false, (v) => ((s.bubbles = v), app.saveSettings(), app.applyTheme()), t('settings.bubblesHint')),
         toggleRow(t('settings.compact'), s.compact, (v) => ((s.compact = v), app.saveSettings(), app.applyTheme())),
         h('section', { class: 'set-sec' }, h('h2', null, t('app.keys.title')), h('p', { class: 'muted' }, t('settings.keysHint')), h('div', null, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => app.shortcuts?.() }, icon('keyboard', { size: 16 }), t('app.keys.open')))),
@@ -571,7 +585,10 @@ export function openSettings(app, section = 'profile') {
 /** Restore an account from a backup file. */
 export function restoreModal(app) {
   const t = app.t;
-  const file = h('input', { class: 'file-input', type: 'file', accept: '.json,application/json', id: 'restore-file' });
+  let chosen = null;
+  const fileName = h('span', { class: 'file-pick-name', 'aria-live': 'polite' }, t('account.noFile'));
+  const pick = filePicker({ id: 'restore-file', label: t('account.chooseFile'), icon: icon('file', { size: 16 }), accept: '.json,application/json', cls: 'btn btn-ghost btn-sm', onfiles: ([f]) => ((chosen = f), (fileName.textContent = f.name)) });
+  const file = h('div', { class: 'file-pick' }, pick.button, fileName, pick.input);
   const pw = h('input', { class: 'input field-input', type: 'password', id: 'restore-pw', autocomplete: 'current-password' });
   const err = h('p', { class: 'form-error', role: 'alert' });
   const m = modal({
@@ -587,7 +604,7 @@ export function restoreModal(app) {
           class: 'btn btn-brand',
           type: 'button',
           onclick: async (e) => {
-            const f = file.files[0];
+            const f = chosen;
             if (!f) return (err.textContent = t('account.pickFile'));
             e.currentTarget.disabled = true;
             try {

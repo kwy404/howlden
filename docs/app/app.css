@@ -8394,3 +8394,243 @@ kbd {
     width: calc(100% - 24px);
   }
 }
+
+/* Voodoo.js controls, drawn with the app tokens.
+   html:root outranks the :root tokens Voodoo injects at runtime. */
+html:root {
+  --v-primary: var(--brand);
+  --v-primary-hover: var(--brand-hover);
+  --v-primary-contrast: var(--brand-ink);
+  --v-primary-soft: var(--brand-soft);
+  --v-primary-soft-text: var(--brand-text);
+  --v-accent: var(--orange);
+  --v-success: var(--ok);
+  --v-warning: var(--warn);
+  --v-danger: var(--bad);
+  --v-surface: var(--bg-float);
+  --v-surface-2: var(--bg-input);
+  --v-surface-3: var(--bg-tile);
+  --v-surface-inset: var(--bg-input);
+  --v-text: var(--tx);
+  --v-text-soft: var(--tx-2);
+  --v-text-muted: var(--tx-3);
+  --v-border: var(--line-2);
+  --v-border-strong: var(--tx-3);
+  --v-radius: var(--radius);
+  --v-radius-sm: 8px;
+  --v-shadow: var(--shadow);
+  --v-focus-ring: 0 0 0 3px color-mix(in oklab, var(--brand) 45%, transparent);
+  --v-font-sans: var(--font);
+  --v-ease: var(--ease);
+}
+
+.hd-switch,
+.hd-check,
+.hd-radio {
+  display: flex;
+  color: var(--tx);
+}
+
+.hd-switch,
+.hd-check {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.hd-switch .v-check-desc,
+.hd-radio .v-check-desc {
+  color: var(--tx-3);
+}
+
+.hd-switch .v-switch-thumb {
+  background: #fff;
+}
+
+.hd-switch-end .v-check {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.toggle-row .hd-switch {
+  width: 100%;
+}
+
+.hd-select {
+  display: block;
+  width: 100%;
+}
+
+.hd-select .v-select-trigger {
+  background: var(--bg-float);
+  border-color: transparent;
+  color: var(--tx);
+}
+
+[data-theme="light"] .hd-select .v-select-trigger {
+  background: var(--bg-input);
+}
+
+.login-fine .hd-select,
+.login-links .hd-select {
+  width: auto;
+}
+
+.v-select-pop {
+  background: var(--bg-float);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow);
+}
+
+.v-select-opt[aria-selected="true"] {
+  background: var(--bg-active);
+  color: var(--tx);
+}
+
+.hd-radios {
+  display: grid;
+  gap: 8px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.hd-radios .hd-radio {
+  display: flex;
+  padding: 0;
+  border-radius: 8px;
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: background .15s var(--ease);
+}
+
+.hd-radios .hd-radio .v-check {
+  flex: 1;
+  padding: 12px;
+  cursor: pointer;
+}
+
+.hd-radios .hd-radio:has(input:checked) {
+  background: var(--bg-active);
+}
+
+.hd-radios > .field-label {
+  grid-column: 1 / -1;
+}
+
+.hd-radio-cards {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.hd-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hd-swatches .hd-radio,
+.hd-swatches .hd-radio:has(input:checked) {
+  background: none;
+}
+
+.hd-swatches .hd-radio .v-check {
+  flex: none;
+  padding: 0;
+}
+
+.hd-swatches .hd-radio .v-check-box,
+.hd-swatches .hd-radio .v-radio-dot {
+  width: 30px;
+  height: 30px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--sw);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .18);
+}
+
+.hd-swatches .hd-radio .v-radio-dot::after {
+  display: none;
+}
+
+.hd-swatches .hd-radio:has(input:checked) .v-check-box,
+.hd-swatches .hd-radio:has(input:checked) .v-radio-dot {
+  border-color: var(--tx);
+  box-shadow: inset 0 0 0 3px var(--bg-card);
+}
+
+.hd-swatches .v-check-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hd-slider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 24px;
+  cursor: pointer;
+  touch-action: none;
+  border-radius: 12px;
+  outline: none;
+}
+
+.hd-slider-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--line-2);
+}
+
+.hd-slider-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--brand);
+}
+
+.hd-slider-thumb {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--brand), 0 2px 6px rgb(0 0 0 / .35);
+  transform: translate(-50%, -50%);
+  transition: transform .15s var(--ease);
+}
+
+.hd-slider:hover .hd-slider-thumb,
+.hd-slider[data-dragging="true"] .hd-slider-thumb {
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+.hd-slider:focus-visible .hd-slider-thumb {
+  box-shadow: 0 0 0 3px var(--brand), 0 0 0 7px color-mix(in oklab, var(--brand) 40%, transparent);
+}
+
+.file-pick {
+  margin-bottom: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.file-pick-name {
+  color: var(--tx-3);
+  font-size: .9em;
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  .hd-slider-fill { background: Highlight; }
+  .hd-slider-thumb { background: CanvasText; box-shadow: none; }
+  .hd-swatches .hd-radio:has(input:checked) .v-radio-dot { border-color: Highlight; }
+}

@@ -16,6 +16,7 @@
 // Escape close one level, Tab closes everything. Menus flip and shift so they
 // never leave the viewport.
 
+import { vSlider } from './controls.js';
 import { h } from './dom.js';
 import { icon } from './icons.js';
 
@@ -30,7 +31,7 @@ let hoverTimer = null;
 let guard = null;
 
 const isItem = (el) => el && el.matches('[role^="menuitem"]') && el.getAttribute('aria-disabled') !== 'true';
-const focusables = (menu) => [...menu.querySelectorAll(':scope > [role^="menuitem"], :scope > .menu-range input, :scope > .menu-row > button')].filter((el) => el.getAttribute('aria-disabled') !== 'true' && !el.disabled);
+const focusables = (menu) => [...menu.querySelectorAll(':scope > [role^="menuitem"], :scope > .menu-range [role="slider"], :scope > .menu-range input, :scope > .menu-row > button')].filter((el) => el.getAttribute('aria-disabled') !== 'true' && !el.disabled);
 
 /** Stops for the up and down arrows: a row of buttons counts once (the focused one, or its first). */
 function stops(menu) {
@@ -117,15 +118,17 @@ function onKey(e) {
     next?.focus({ preventScroll: false });
     if (stack.length > level + 1) closeFrom(level + 1, { focusParent: false });
   };
-  const inRange = active?.matches?.('.menu-range input');
+  const inRange = active?.matches?.('.menu-range input, .menu-range [role="slider"]');
   switch (e.key) {
     case 'ArrowDown':
       return move(i + 1);
     case 'ArrowUp':
       return move(i < 0 ? list.length - 1 : i - 1);
     case 'Home':
+      if (inRange) return;
       return move(0);
     case 'End':
+      if (inRange) return;
       return move(list.length - 1);
     case 'ArrowRight':
       if (inRange) return;
@@ -226,18 +229,15 @@ function build(items, level, label) {
     if (it.range) {
       const r = it.range;
       const out = h('output', { class: 'ctx-range-val' }, r.format ? r.format(r.value) : `${r.value}%`);
-      const input = h('input', {
-        type: 'range',
+      const input = vSlider({
         min: r.min ?? 0,
         max: r.max ?? 100,
         step: r.step ?? 1,
         value: r.value,
-        'aria-label': r.label,
-        style: { '--fill': `${((r.value - (r.min ?? 0)) / ((r.max ?? 100) - (r.min ?? 0))) * 100}%` },
-        oninput: (e) => {
-          const v = Number(e.target.value);
+        ariaLabel: r.label,
+        format: r.format || ((v) => `${v}%`),
+        oninput: (v) => {
           out.textContent = r.format ? r.format(v) : `${v}%`;
-          e.target.style.setProperty('--fill', `${((v - (r.min ?? 0)) / ((r.max ?? 100) - (r.min ?? 0))) * 100}%`);
           r.oninput(v);
         },
       });

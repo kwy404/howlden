@@ -1,5 +1,6 @@
 // Invite, join, scan and den management flows.
 
+import { vCheckbox, vRadioGroup } from './controls.js';
 import { h } from './dom.js';
 import { icon } from './icons.js';
 import { confirmDialog, modal, promptDialog } from './ui-modal.js';
@@ -119,7 +120,7 @@ export function createDenModal(app) {
   const t = app.t;
   const name = h('input', { class: 'input field-input', id: 'den-name', maxlength: 60, value: t('den.defaultName', { name: app.profile.name }), required: true });
   const pass = h('input', { class: 'input field-input', id: 'den-pass', type: 'password', autocomplete: 'new-password', maxlength: 200 });
-  const show = h('input', { class: 'checkbox', type: 'checkbox', onchange: (e) => (pass.type = e.target.checked ? 'text' : 'password') });
+  const show = vCheckbox({ label: t('pass.show'), onchange: (on) => (pass.type = on ? 'text' : 'password') });
   const form = h(
     'form',
     {
@@ -134,7 +135,7 @@ export function createDenModal(app) {
     h('div', { class: 'create-ico' }, icon('logo', { size: 44 })),
     h('label', { class: 'hl-field', for: 'den-name' }, h('span', { class: 'field-label' }, t('create.name')), name),
     h('label', { class: 'hl-field', for: 'den-pass' }, h('span', { class: 'field-label' }, t('pass.optional')), pass, h('span', { class: 'field-hint' }, t('pass.optionalHint'))),
-    h('label', { class: 'check-row' }, show, t('pass.show')),
+    show,
     h('div', { class: 'modal-foot flush' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => m.close() }, t('common.cancel')), h('button', { class: 'btn btn-brand', type: 'submit' }, t('create.submit'))),
   );
   const m = modal({ title: t('create.title'), lead: t('create.lead'), closeLabel: t('common.close'), body: [form] });
@@ -145,14 +146,17 @@ export function createDenModal(app) {
 export function createChannelModal(app, session, kind = 'text') {
   const t = app.t;
   const name = h('input', { class: 'input field-input', id: 'ch-name', maxlength: 32, required: true, placeholder: kind === 'text' ? 'new-channel' : 'Voice' });
-  const radio = (value, title, hint, ico) =>
-    h(
-      'label',
-      { class: 'radio-card-row' },
-      h('input', { type: 'radio', name: 'kind', value, checked: kind === value, onchange: () => (kind = value) }),
-      icon(ico, { size: 22 }),
-      h('span', null, h('strong', null, title), h('small', null, hint)),
-    );
+  const kinds = vRadioGroup({
+    name: 'kind',
+    legend: t('create.channelType'),
+    cls: 'hd-radio-cards',
+    value: kind,
+    options: [
+      { value: 'text', label: t('create.text'), description: t('create.textHint') },
+      { value: 'voice', label: t('create.voice'), description: t('create.voiceHint') },
+    ],
+    onchange: (v) => (kind = v),
+  });
   const form = h(
     'form',
     {
@@ -165,7 +169,7 @@ export function createChannelModal(app, session, kind = 'text') {
         if (kind === 'text') app.openChannel(id);
       },
     },
-    h('fieldset', { class: 'stack-sm' }, h('legend', { class: 'field-label' }, t('create.channelName')), radio('text', t('create.text'), t('create.textHint'), 'hash'), radio('voice', t('create.voice'), t('create.voiceHint'), 'speaker')),
+    kinds,
     h('label', { class: 'hl-field', for: 'ch-name' }, h('span', { class: 'field-label' }, t('create.channelName')), name),
     h('div', { class: 'modal-foot flush' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => m.close() }, t('common.cancel')), h('button', { class: 'btn btn-brand', type: 'submit' }, t('create.channelSubmit'))),
   );

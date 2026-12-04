@@ -1,5 +1,6 @@
 // Home: friends list, direct messages, and the first steps for new dens.
 
+import { vSwitch } from './controls.js';
 import { h, replace } from './dom.js';
 import { icon } from './icons.js';
 import { avatarImg, chatTools } from './ui-shell.js';
@@ -165,7 +166,7 @@ function seasonChip(app) {
     { class: `season-chip${on ? ' on' : ''}` },
     on ? stickerEl(id, { size: 28 }) : null,
     h('span', null, app.t('season.mode', { name })),
-    h('input', { class: 'toggle', type: 'checkbox', checked: on, 'aria-label': app.t('season.toggle', { name }), onchange: (e) => (setSeasonOff(id, !e.target.checked), app.render()) }),
+    vSwitch({ checked: on, ariaLabel: app.t('season.toggle', { name }), onchange: (next) => (setSeasonOff(id, !next), app.render()) }),
   );
 }
 

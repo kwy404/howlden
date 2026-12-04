@@ -360,12 +360,13 @@ try {
     await rightClick(ana, `.members .member[data-member="${ids.Bia}"]`);
     let st = await menuState(ana);
     for (const label of ['Profile', 'Message', 'Voice call', 'Mute for me', 'Copy name']) ok(st.items.includes(label), `member menu has ${label}: ${st.items.join(', ')}`);
-    await ana.page.evaluate(() => {
-      const r = document.querySelector('.ctx-menu .menu-range input');
-      r.value = '40';
-      r.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    ok((await evalApp(ana, (id) => window.howlden.media.volumeOf(id), ids.Bia)) === 40, 'the volume slider in the menu sets the volume of that person');
+    // The slider is a Voodoo.js component: Home goes to 0, then each arrow is one step.
+    await ana.page.focus('.ctx-menu .menu-range [role="slider"]');
+    await ana.page.keyboard.press('Home');
+    const vol = Number(await ana.page.getAttribute('.ctx-menu .menu-range [role="slider"]', 'aria-valuenow'));
+    ok(vol === 0 && (await evalApp(ana, (id) => window.howlden.media.volumeOf(id), ids.Bia)) === 0, 'the volume slider in the menu sets the volume of that person');
+    await ana.page.keyboard.press('Escape');
+    await rightClick(ana, `.members .member[data-member="${ids.Bia}"]`);
     await pickItem(ana, 'Mute for me');
     ok(await evalApp(ana, (id) => window.howlden.media.isLocalMuted(id), ids.Bia), 'Mute for me mutes that person on this device');
     await rightClick(ana, `.members .member[data-member="${ids.Bia}"]`);
@@ -517,7 +518,7 @@ try {
     await rightClick(ana, bTile);
     const st = await menuState(ana);
     for (const label of ['Pin to the big view', 'Full screen', 'Mute for me', 'Profile']) ok(st.items.includes(label), `call tile menu has ${label}: ${st.items.join(', ')}`);
-    ok(await ana.page.locator('.ctx-menu .menu-range input').count(), 'the call tile menu has a volume slider');
+    ok(await ana.page.locator('.ctx-menu .menu-range [role="slider"]').count(), 'the call tile menu has a volume slider');
     await pickItem(ana, 'Pin to the big view');
     await ana.page.waitForSelector(`${bTile}.is-focus`);
     await ana.page.click(`${bTile} .tile-menu`);

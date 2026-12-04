@@ -2,6 +2,7 @@
 // (recording and playback), the formatting toolbar, edit history, forwarding
 // and reminders.
 
+import { vSwitch } from './controls.js';
 import { h, replace } from './dom.js';
 import { icon } from './icons.js';
 import { modal, toast } from './ui-modal.js';
@@ -57,7 +58,7 @@ export function pollDialog(app) {
     let result = null;
     const q = h('input', { class: 'input field-input', id: 'poll-q', maxlength: POLL_LIMITS.question, required: true, placeholder: t('poll.questionPlaceholder') });
     const list = h('div', { class: 'poll-edit' });
-    const multi = h('input', { class: 'toggle', type: 'checkbox', id: 'poll-multi' });
+    const multi = vSwitch({ id: 'poll-multi', label: t('poll.allowMulti') });
     const err = h('p', { class: 'form-error', role: 'alert' });
     const addOpt = (value = '') => {
       if (list.childElementCount >= POLL_LIMITS.max) return;
@@ -85,7 +86,7 @@ export function pollDialog(app) {
       body: [
         h('label', { class: 'hl-field', for: 'poll-q' }, h('span', { class: 'field-label' }, t('poll.question')), q),
         h('div', { class: 'hl-field' }, h('span', { class: 'field-label' }, t('poll.options')), list, addBtn),
-        h('label', { class: 'switch-row', for: 'poll-multi' }, multi, h('span', null, t('poll.allowMulti'))),
+        multi,
         err,
       ],
       footer: [

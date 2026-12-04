@@ -1,6 +1,7 @@
 // The frame around the chat: den rail, channel sidebar, header, member list,
 // voice panel and user panel, plus menus and popouts.
 
+import { vSlider, vSwitch } from './controls.js';
 import { h, replace } from './dom.js';
 import { icon } from './icons.js';
 import { avatarTraits, nameColor } from '../core/avatar.js';
@@ -594,11 +595,11 @@ function infoHead(app, s) {
   const level = s.notifyLevel;
   const on = level !== 'none';
   const notify = h(
-    'label',
+    'div',
     { class: 'info-row' },
     icon(on ? 'bell' : 'bell-off', { size: 18 }),
     h('span', null, t('info.notifications')),
-    h('input', { class: 'toggle', type: 'checkbox', checked: on, 'aria-label': t('info.notifications'), onchange: (e) => (s.setLocal('notify', e.target.checked ? 'default' : 'none'), s.emit('unread')) }),
+    vSwitch({ checked: on, ariaLabel: t('info.notifications'), onchange: (next) => (s.setLocal('notify', next ? 'default' : 'none'), s.emit('unread')) }),
   );
   if (s.isDirect) {
     const f = app.friends.get(s.den.peer) || s.member(s.den.peer) || { id: s.den.peer, name: s.den.name };
@@ -664,10 +665,10 @@ export function memberCard(app, s, m, anchor) {
   const vol = self
     ? null
     : h(
-        'label',
+        'div',
         { class: 'card-field' },
-        h('span', { class: 'card-label' }, `${t('members.volume')}`),
-        h('input', { class: 'range', type: 'range', min: 0, max: 100, value: app.media.volumeOf(m.id), oninput: (e) => app.media.setVolume(m.id, Number(e.target.value)) }),
+        h('span', { class: 'card-label', 'aria-hidden': 'true' }, `${t('members.volume')}`),
+        vSlider({ min: 0, max: 100, value: app.media.volumeOf(m.id), ariaLabel: `${t('members.volume')}: ${m.name || ''}`.trim(), format: (v) => `${v}%`, oninput: (v) => app.media.setVolume(m.id, v) }),
       );
   popover(
     anchor,

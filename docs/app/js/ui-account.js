@@ -9,6 +9,7 @@ import { randomId } from '../core/crypto.js';
 import { findCode } from '../core/invite.js';
 import { resolvePhrase, splitPhrase, wordsFromLink } from '../core/words.js';
 import { LANGS } from './i18n.js';
+import { vSelect, vSlider, vSwatches, vSwitch } from './controls.js';
 
 /** Image source for an avatar value: a generated seed or an uploaded data URL. */
 export function avatarSrc(value) {
@@ -43,9 +44,10 @@ export function humanCheck(t, onPass) {
               status.textContent = t('login.checkOk');
               onPass?.();
             } else {
-              e.currentTarget.classList.add('wrong');
+              const btn = e.currentTarget;
+              btn.classList.add('wrong');
               status.textContent = t('login.checkWrong');
-              setTimeout(() => e.currentTarget.classList.remove('wrong'), 600);
+              setTimeout(() => btn.classList.remove('wrong'), 600);
             }
           },
         },
@@ -66,8 +68,8 @@ export function cropAvatar(t, file) {
     const url = URL.createObjectURL(file);
     const img = new Image();
     const canvas = h('canvas', { class: 'crop-canvas', width: 280, height: 280, 'aria-label': t('crop.title') });
-    const zoom = h('input', { class: 'range', type: 'range', min: 1, max: 4, step: 0.01, value: 1, 'aria-label': t('crop.zoom') });
     const view = { x: 0, y: 0, scale: 1, base: 1 };
+    const zoom = vSlider({ min: 1, max: 4, step: 0.01, value: 1, ariaLabel: t('crop.zoom'), format: (v) => `${Math.round(v * 100)}%`, oninput: (v) => { view.scale = v; clamp(); draw(); } });
     const draw = () => {
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#111';
@@ -91,11 +93,6 @@ export function cropAvatar(t, file) {
       m.close();
     };
     img.src = url;
-    zoom.addEventListener('input', () => {
-      view.scale = Number(zoom.value);
-      clamp();
-      draw();
-    });
     let drag = null;
     canvas.addEventListener('pointerdown', (e) => {
       drag = { x: e.clientX - view.x, y: e.clientY - view.y };
@@ -132,7 +129,7 @@ export function cropAvatar(t, file) {
       title: t('crop.title'),
       closeLabel: t('common.close'),
       className: 'crop-modal',
-      body: [h('div', { class: 'crop-wrap' }, canvas, h('div', { class: 'crop-ring', 'aria-hidden': 'true' })), h('label', { class: 'hl-field' }, h('span', { class: 'field-label' }, t('crop.zoom')), zoom), h('p', { class: 'field-hint' }, t('crop.hint'))],
+      body: [h('div', { class: 'crop-wrap' }, canvas, h('div', { class: 'crop-ring', 'aria-hidden': 'true' })), h('div', { class: 'hl-field' }, h('span', { class: 'field-label', 'aria-hidden': 'true' }, t('crop.zoom')), zoom), h('p', { class: 'field-hint' }, t('crop.hint'))],
       footer: [h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => m.close() }, t('common.cancel')), h('button', { class: 'btn btn-brand', type: 'button', onclick: save }, t('crop.apply'))],
       onClose: () => {
         URL.revokeObjectURL(url);
@@ -185,12 +182,13 @@ export function loginCard(app, { words } = {}) {
   const root = document.getElementById('gate');
   const name = h('input', { class: 'input field-input', id: 'login-name', name: 'username', autocomplete: 'nickname', maxlength: 32, required: true, placeholder: t('onboard.namePlaceholder') });
   const picker = avatarPicker(t);
-  const accent = h('input', { class: 'color-swatch', type: 'color', value: '#ff8a3d', 'aria-label': t('login.accent') });
-  const useAccent = h('input', { class: 'toggle', type: 'checkbox', 'aria-label': t('login.accentUse') });
+  const accent = vSwatches({ value: '#ff8a3d', ariaLabel: t('login.accent') });
+  const useAccent = vSwitch({ label: t('login.accentUse'), onchange: (on) => accent.toggleAttribute('hidden', !on) });
+  accent.hidden = true;
   const check = humanCheck(t, () => (submit.disabled = false));
   const submit = h('button', { class: 'btn btn-brand btn-lg btn-block', type: 'submit', disabled: true }, t('login.create'));
   const error = h('p', { class: 'form-error', role: 'alert' });
-  const lang = h('select', { class: 'select select-sm', 'aria-label': t('settings.language'), onchange: (e) => app.setLang(e.target.value, true) }, Object.entries(LANGS).map(([k, v]) => h('option', { value: k, selected: app.lang === k }, v)));
+  const lang = vSelect({ options: Object.entries(LANGS).map(([value, label]) => ({ value, label })), value: app.lang, ariaLabel: t('settings.language'), size: 'sm', onchange: (v) => app.setLang(v, true) });
 
   const form = h(
     'form',
@@ -223,7 +221,7 @@ export function loginCard(app, { words } = {}) {
     h('p', { class: 'login-lead' }, t('login.lead')),
     h('label', { class: 'hl-field', for: 'login-name' }, h('span', { class: 'field-label' }, t('login.username'), h('span', { class: 'req', 'aria-hidden': 'true' }, ' *')), name),
     h('div', { class: 'hl-field' }, h('span', { class: 'field-label' }, t('settings.avatar')), picker.el),
-    h('div', { class: 'hl-field field-row' }, h('label', { class: 'switch-row' }, useAccent, h('span', null, t('login.accentUse'))), accent),
+    h('div', { class: 'hl-field' }, useAccent, accent),
     check.el,
     error,
     submit,
