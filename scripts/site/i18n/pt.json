@@ -1,0 +1,694 @@
+{
+  "meta": {
+    "homeTitle": "howlden: chat em grupo, voz e vídeo no navegador",
+    "homeDesc": "Converse com até 5 amigos no navegador. Compartilhe seis palavras para conectar. Sem conta e sem servidor nosso no meio.",
+    "guidesTitle": "Guias: chat em grupo privado no navegador | howlden",
+    "guidesDesc": "Primeiros passos, chamadas de voz e vídeo, como a conexão funciona e o que fazer quando ela falha. Palavras simples, sem jargão.",
+    "notFoundTitle": "Página não encontrada | howlden",
+    "notFoundDesc": "Esta página não foi encontrada. Volte para o den ou abra o app.",
+    "ogAlt": "howlden: uma torre de vigia numa serra de pinheiros envia anéis de rádio pela noite"
+  },
+  "ui": {
+    "skip": "Pular para o conteúdo",
+    "open": "Abrir um den",
+    "search": "Buscar",
+    "searchSite": "Buscar no site",
+    "menu": "Menu",
+    "theme": "Alternar entre claro e escuro",
+    "language": "Idioma",
+    "homeLabel": "Início do howlden",
+    "github": "howlden no GitHub",
+    "nav": [
+      "Como funciona",
+      "Privacidade",
+      "Recursos",
+      "Guias",
+      "FAQ"
+    ],
+    "dialLabel": "Sintonizar uma seção",
+    "dial": [
+      "Demo",
+      "Tour",
+      "Prévia",
+      "Convite",
+      "Privacidade",
+      "FAQ"
+    ],
+    "placeholder": "Buscar guias e perguntas",
+    "suggest": "Luna sugere",
+    "empty": "Sem sinal. A Luna sintonizou todas as faixas e não achou nada.",
+    "results": "Resultados",
+    "enter": "abrir",
+    "esc": "fechar",
+    "close": "Fechar",
+    "copy": "Copiar",
+    "seasonal": "Tema sazonal",
+    "seasonMode": "Modo %s",
+    "seasons": {
+      "newyear": "Ano Novo",
+      "carnival": "Carnaval",
+      "easter": "Páscoa",
+      "valentine": "Dia dos Namorados",
+      "junina": "Festa Junina",
+      "halloween": "Halloween",
+      "christmas": "Natal"
+    }
+  },
+  "foot": {
+    "tagline": "Um den para a sua matilha: canais de texto e voz, vídeo e compartilhamento de tela, ponto a ponto no navegador. Sem conta, sem servidor nosso, só com convite.",
+    "site": "O den",
+    "guides": "Guias",
+    "more": "Mais do kwy404",
+    "changelog": "Novidades",
+    "source": "Código‑fonte",
+    "made": "Feito por",
+    "built": "Feito com %s, %s e %s.",
+    "license": "Licença MIT. Grátis para sempre, sem anúncios e sem rastreamento.",
+    "allGuides": "Todos os guias",
+    "links": [
+      "Tour de 30 segundos",
+      "Prévia ao vivo",
+      "Como funciona o convite",
+      "Por que é privado",
+      "Recursos",
+      "Casos de uso",
+      "Com servidor ou direto",
+      "FAQ"
+    ],
+    "moreDesc": [
+      "CSS utilitário sem etapa de build",
+      "Atributos reativos para HTML puro",
+      "Ícones desenhados numa só grade",
+      "Envie arquivos ponto a ponto, sem servidor",
+      "Ache bugs em bibliotecas JavaScript",
+      "Migração de Vue 2 para Vue 3",
+      "Utilitários de texto que entendem grafemas",
+      "Leia números localizados",
+      "Entradas de casos extremos para testes",
+      "Consentimento de cookies para LGPD e GDPR",
+      "Torne qualquer site instalável",
+      "Checagens de acessibilidade com correções exatas",
+      "Transforme sua letra de mão numa fonte",
+      "ORM TypeScript para vários bancos de dados"
+    ],
+    "signoff": "73 da torre de vigia. Encerrando a transmissão."
+  },
+  "hero": {
+    "eyebrow": "No ar direto do navegador",
+    "h1a": "Chame a sua matilha.",
+    "h1b": "Sem servidor à vista.",
+    "lede": "Voz, vídeo e chat para até 5 amigos, direto no navegador. Sem cadastro e sem instalar nada. Compartilhe seis palavras e vocês já estão conversando.",
+    "cta1": "Abrir o howlden",
+    "cta2": "Ver o tour de 30 segundos",
+    "note": "Grátis e de código aberto. Computador e celular. Criptografia de ponta a ponta.",
+    "freq": [
+      "Palavras",
+      "Amigos",
+      "Servidores nossos"
+    ],
+    "sceneLabel": "Uma torre de vigia contra incêndio numa serra de pinheiros envia anéis de rádio pelo céu, com a loba Luna na janela",
+    "logLabel": "O que torna o howlden diferente"
+  },
+  "truths": [
+    {
+      "t": "Sem cadastro",
+      "d": "Sem email, sem senha, sem telefone."
+    },
+    {
+      "t": "Sem servidor nosso",
+      "d": "Voz, vídeo, chat e arquivos vão de navegador para navegador."
+    },
+    {
+      "t": "Criptografia de ponta a ponta",
+      "d": "Toda conexão é selada pelo WebRTC."
+    },
+    {
+      "t": "Só com convite",
+      "d": "Ninguém entra sem você."
+    }
+  ],
+  "demo": {
+    "kicker": "Ao vivo em dois aparelhos",
+    "title": "Veja dois amigos se sintonizarem",
+    "text": "A Luna convida a Nova com seis palavras. Aperte um passo ou deixe rodar.",
+    "label": "Demo animada: dois amigos se conectam com seis palavras",
+    "luna": "Luna, no notebook",
+    "nova": "Nova, no celular",
+    "den": "Moonlight Pack",
+    "alone": "Você é a única pessoa aqui. Convide alguém para começar a conversar.",
+    "invite": "Convidar pessoas",
+    "readWords": "Leia estas seis palavras para o seu amigo",
+    "waiting": "Esperando seu amigo. As palavras expiram em 10 minutos.",
+    "found": "A Nova achou o seu den. Verificando...",
+    "typeBack": "Digite as seis palavras que a Nova ler para você",
+    "lounge": "Sala de papo",
+    "encrypted": "Criptografado",
+    "novaMsg": "Entrei! Oi do ônibus.",
+    "join": "Entrar num den",
+    "typeGiven": "Digite as seis palavras que você recebeu.",
+    "finding": "Procurando o den",
+    "sealed": "Handshake selado",
+    "readToLuna": "Leia estas palavras para a Luna",
+    "welcome": "Bem‑vinda ao den!",
+    "stepsLabel": "Passos da demo",
+    "steps": [
+      "Convite",
+      "Envio",
+      "Digitar",
+      "Achar",
+      "Confirmar",
+      "Papo"
+    ],
+    "captions": [
+      "A Luna clica em Convidar. O howlden mostra as seis palavras.",
+      "Ela lê as palavras para a Nova numa ligação ou manda por qualquer mensageiro.",
+      "A Nova digita as seis palavras no celular.",
+      "Os dois navegadores se encontram. O handshake curto é selado, então os relays públicos só veem texto cifrado.",
+      "A Nova lê seis palavras de confirmação e a Luna digita, assim ninguém mais consegue entrar de penetra.",
+      "Conectados. Voz e chat agora vão direto entre as duas, com criptografia de ponta a ponta."
+    ],
+    "intro": "A Luna quer ligar para a Nova. Veja as duas se conectarem com seis palavras.",
+    "links": [
+      "Lidas em voz alta ou enviadas por mensageiro",
+      "Handshake selado por relays públicos",
+      "Seis palavras de volta",
+      "Direto e com criptografia de ponta a ponta"
+    ],
+    "note": "Uma animação desta página. No app, as palavras são novas a cada vez.",
+    "play": "Iniciar a demo",
+    "pause": "Pausar a demo",
+    "meterL": "Luna",
+    "meterR": "Nova",
+    "eye": "Sinal",
+    "eyeStates": [
+      "Parado",
+      "Chamando",
+      "Travado"
+    ]
+  },
+  "tour": {
+    "kicker": "30 segundos",
+    "title": "O tour completo, em seis imagens",
+    "text": "Cada imagem chega como um quadro de TV de varredura lenta. Aperte play ou escolha um canal.",
+    "label": "Um tour de 30 segundos do howlden",
+    "scenes": [
+      {
+        "t": "Abra o app",
+        "d": "Escolha um nome e um avatar. Sem email, sem senha, sem número de telefone."
+      },
+      {
+        "t": "Compartilhe seis palavras",
+        "d": "Toque em Ligar para um amigo, ou em Convidar num den, e leia as seis palavras em voz alta ou mande por qualquer mensageiro."
+      },
+      {
+        "t": "Confirme e pronto, você entrou",
+        "d": "Seu amigo digita as palavras e depois lê seis palavras de volta para você. Esse é o handshake inteiro."
+      },
+      {
+        "t": "Converse em canais",
+        "d": "Canais de texto com respostas, reações e arquivos que vão direto de navegador para navegador."
+      },
+      {
+        "t": "Fale, vídeo, tela",
+        "d": "Entre num canal de voz com um clique. Ligue a câmera ou compartilhe um jogo enquanto fala."
+      },
+      {
+        "t": "Nada no meio",
+        "d": "Até 5 amigos por den, criptografia de ponta a ponta e nenhum servidor nosso vê uma palavra."
+      }
+    ],
+    "chipEmail": "Email",
+    "chipPassword": "Senha",
+    "chipJoined": "Nova entrou no Moonlight Pack",
+    "chipDirect": "Navegador a navegador",
+    "play": "Iniciar o tour",
+    "pause": "Pausar",
+    "again": "Ver de novo",
+    "next": "Próxima imagem"
+  },
+  "look": {
+    "kicker": "Prévia ao vivo",
+    "title": "Dê uma volta num den",
+    "text": "Este é o layout de verdade. Clique nos canais, reaja, silencie o microfone ou digite uma mensagem. Tudo fica só nesta página."
+  },
+  "pv": {
+    "label": "Prévia interativa do app howlden",
+    "e2e": "Criptografia de ponta a ponta",
+    "dens": "Dens",
+    "den": "Moonlight Pack",
+    "study": "Toca de estudos",
+    "family": "Den da família",
+    "newDen": "Abrir um novo den",
+    "toastStudy": "A Toca de estudos é um den separado, com membros e convites próprios.",
+    "toastFamily": "Den da família: cada den é uma malha privada de até 5 pessoas.",
+    "toastNew": "No app de verdade isso abre um novo den com um clique. Sem precisar de conta.",
+    "toastSettings": "Ajustes: seu nome, avatar, dispositivos, servidores TURN e a senha do den. Tudo guardado no seu navegador.",
+    "toastAttach": "Os arquivos vão direto do seu navegador para os seus amigos. Nada é enviado para lugar nenhum.",
+    "toastFp": "Impressão digital 4F2A 91C3 7D0E. Leia em voz alta numa ligação: se todos veem o mesmo código, ninguém está no meio.",
+    "channels": "Canais",
+    "members": "Membros deste den",
+    "catText": "Canais de texto",
+    "catVoice": "Canais de voz",
+    "chCampfire": "fogueira",
+    "chMemes": "memes",
+    "chHomework": "lição",
+    "chLounge": "Sala do uivo",
+    "inLounge": "na Sala do uivo",
+    "muted": "mudo",
+    "deafened": "ensurdecido",
+    "mute": "Mudo",
+    "deafen": "Ensurdecer",
+    "settings": "Ajustes",
+    "channel": "Canal",
+    "fpTitle": "Impressão digital da conexão. Compare com seus amigos.",
+    "topics": [
+      "Planos de hoje à noite",
+      "Só os bons",
+      "Prova na sexta",
+      "Voz"
+    ],
+    "sharing": "Nova está compartilhando a tela",
+    "shareAlt": "Nova compartilha um jogo na tela",
+    "camera": "Câmera",
+    "screen": "Compartilhar tela",
+    "leave": "Sair da voz",
+    "attach": "Anexar um arquivo",
+    "message": "Mensagem",
+    "messageTo": "Mensagem #",
+    "send": "Enviar",
+    "online": "Online, 4 de 5",
+    "host": "anfitriã do den",
+    "onlineRole": "online",
+    "memNote": "Todos estão conectados a todos, diretamente.",
+    "sentB2B": "enviado de navegador para navegador",
+    "typing": "está digitando",
+    "live": "Ao vivo",
+    "mutedLabel": "mudo",
+    "inVoice": "Na Sala do uivo",
+    "todayAt": "Hoje às %s",
+    "justNow": "Agora mesmo",
+    "welcome": "Bem‑vindos ao den, pessoal. Achem um lugar perto da fogueira.",
+    "memes": [
+      "Quando a turma toda diz \"só mais uma partida\" às 2 da manhã",
+      "Sem servidor, sem cadastro, sem desculpa. Só diversão."
+    ],
+    "homework": [
+      "Alguém explica a questão 4? A das frações.",
+      "Entra na Sala do uivo, eu compartilho a tela e te mostro o passo a passo.",
+      "Anotações da aula, se ajudarem."
+    ],
+    "script": [
+      "Quem topa uma partida hoje à noite?",
+      "Eu! A lição está pronta, pela primeira vez.",
+      "Mandei seis palavras para a Nova. Escaneie o QR se estiver no celular.",
+      "Leia as palavras de confirmação de volta. Entrei!",
+      "A impressão digital bate aqui: 4F2A 91C3.",
+      "Aqui está o mapa para a estratégia.",
+      "Entrem na Sala do uivo, a Nova está compartilhando a tela."
+    ],
+    "reply": "Entendi! (Esta prévia roda só no seu navegador, como os dens de verdade.)",
+    "fileMap": "raid-map.png",
+    "fileNotes": "chapter-4-notes.pdf"
+  },
+  "panels": {
+    "chat": {
+      "kicker": "Canais de texto",
+      "title": "Converse, reaja, uive",
+      "text": "Canais de texto com negrito, itálico, spoilers, código e citações. Responda a um amigo, marque a matilha inteira, reaja com um uivo ou uma fogueira, mande uma figurinha da Luna, abra um tópico ou uma enquete, grave uma mensagem de voz, solte um arquivo que vai direto do seu navegador para o deles. Parece o app de chat que você já conhece, só que sem empresa no meio.",
+      "more": "Primeiros passos"
+    },
+    "share": {
+      "kicker": "Voz, vídeo, compartilhamento de tela",
+      "title": "Fale, veja e compartilhe, sem servidor olhando",
+      "text": "Clique num canal de voz para sentar, clique de novo para sair. Ligue as câmeras, compartilhe um jogo ou uma aba e veja o anel acender em volta de quem fala. Mudo e ensurdecer ficam a um clique, e cada transmissão viaja direto entre vocês, selada com DTLS e SRTP.",
+      "ticks": [
+        "<b>Apertar para falar</b>, com um botão grande de Segurar para falar nos celulares.",
+        "<b>Modo música</b> desliga os filtros de ruído e eco e sobe a qualidade para instrumentos e canto.",
+        "<b>Gravação local</b>, salva só no seu aparelho, com um aviso que todos na chamada podem ver."
+      ],
+      "more": "Chamadas de voz e vídeo"
+    },
+    "account": {
+      "kicker": "Sua conta",
+      "title": "Sua conta vive no seu aparelho",
+      "text": "Sem email, sem senha, sem número de telefone. Escolha um nome de usuário e um avatar e o seu navegador cria um par de chaves de assinatura que nunca sai do aparelho. Sua tag, como luna#7c1f, vem dessa chave, então os amigos sabem que é você mesmo. Não existe servidor para redefinir, vender ou vazar isso.",
+      "ticks": [
+        "Proteja seu perfil com um PIN em computadores compartilhados.",
+        "Vai trocar de aparelho? Salve um arquivo de backup criptografado e importe lá.",
+        "Limpar os dados do navegador também apaga o seu perfil, a menos que você tenha guardado um backup."
+      ]
+    },
+    "mock": {
+      "topic": "Planos de hoje à noite",
+      "nova": "Ganhamos!! Revanche amanhã?",
+      "fangA": "Só se o Pip parar de",
+      "fangB": "acampar na ponte",
+      "luna": "<b>Mesmo den, mesma hora.</b> Eu mando o convite.",
+      "compose": "Mensagem #fogueira",
+      "time1": "21:41",
+      "time2": "21:42",
+      "time3": "21:43",
+      "username": "Nome de usuário",
+      "key": "Chave de identidade (Ed25519), criada neste aparelho",
+      "email": "Email",
+      "password": "Senha",
+      "phone": "Telefone"
+    }
+  },
+  "invite": {
+    "kicker": "Só com convite",
+    "title": "Como funciona o convite",
+    "text": "Não existe servidor para apresentar vocês, então os amigos se apresentam como os radioamadores: sai um cartão, volta um cartão. Seis palavras de ida, seis de volta. Esse é o handshake inteiro.",
+    "cards": [
+      {
+        "tag": "Cartão 1, saindo",
+        "t": "Mostre seis palavras",
+        "d": "Clique em <b>Convidar</b> no seu den e o howlden mostra seis palavras, mais um pequeno QR code. Leia em voz alta numa ligação ou mande por qualquer mensageiro."
+      },
+      {
+        "tag": "Cartão 2, a caminho",
+        "t": "Seu amigo digita",
+        "d": "As seis palavras encontram o seu den por relays públicos que só veem um handshake criptografado. As palavras expiram em dez minutos."
+      },
+      {
+        "tag": "Cartão 3, voltando",
+        "t": "Confirme e uive",
+        "d": "Digite as seis palavras de confirmação que o seu amigo vê e ele entra. Amigos conhecidos entram pela chave verificada. Depois, chat, voz e arquivos vão de aparelho para aparelho."
+      }
+    ],
+    "to": "Para",
+    "from": "De",
+    "words": "Palavras",
+    "report": "Relatório",
+    "reports": [
+      "Seis palavras, 10 minutos",
+      "Selado, relays veem texto cifrado",
+      "Confirmado, link direto"
+    ],
+    "qrTitle": "Diga, envie ou escaneie",
+    "qrBody": "Leia as seis palavras em voz alta numa ligação, mande por qualquer mensageiro em que você já confia ou mostre o QR code para alguém ao seu lado. No celular, <b>Ligar para um amigo</b> cria as palavras e abre o menu de compartilhar num só toque. Seu amigo nunca vê nada técnico.",
+    "qrCaption": "Um QR code de verdade, desenhado pelo codificador próprio do howlden. Este abre o app.",
+    "qrAlt": "QR code que abre o app howlden",
+    "ticks": [
+      "Quem convidou digita as palavras de confirmação, então palavras vazadas não bastam para entrar.",
+      "Os celulares escaneiam o QR com a câmera quando o navegador permite, ou digitam as palavras.",
+      "Depois do primeiro amigo, o den conecta cada novato a todos os outros sozinho."
+    ],
+    "more": "Como o howlden funciona"
+  },
+  "private": {
+    "kicker": "Por que é privado",
+    "title": "Nada no meio",
+    "text": "A maioria dos apps de chat manda cada mensagem pelos servidores de uma empresa. Um den do howlden é um pequeno círculo de navegadores conversando entre si. Veja exatamente o que isso significa, sem letra miúda.",
+    "items": [
+      {
+        "t": "Sem servidor nosso",
+        "d": "Não existe backend, banco de dados nem sistema de contas do howlden. Nenhum servidor nosso vê suas mensagens, voz, vídeo ou arquivos. Este site são arquivos estáticos."
+      },
+      {
+        "t": "Criptografado pelo WebRTC",
+        "d": "Toda conexão é criptografada de ponta a ponta com DTLS, e áudio e vídeo com SRTP. Isso já vem no navegador e não dá para desligar."
+      },
+      {
+        "t": "Relays não conseguem ler",
+        "d": "O handshake de seis palavras viaja criptografado por relays públicos (EMQX, HiveMQ, Mosquitto) que não conseguem lê‑lo, e um relay TURN, quando uma rede restrita precisa de um, só repassa pacotes criptografados."
+      },
+      {
+        "t": "Nada guardado online",
+        "d": "Sem email, sem número de telefone, sem perfil na nuvem. Seu perfil, seus ajustes e seus dens ficam no seu próprio navegador."
+      },
+      {
+        "t": "Senha opcional",
+        "d": "Dê uma senha ao den para uma segunda camada: o PBKDF2 gera uma chave AES‑GCM, e só quem conhece a senha lê mensagens e arquivos."
+      },
+      {
+        "t": "Compare uma impressão digital",
+        "d": "O howlden mostra uma impressão digital curta da conexão. Leia em voz alta numa ligação: se os dois lados veem o mesmo código, ninguém está no meio."
+      }
+    ],
+    "honest": "Nota honesta: privado não é a mesma coisa que anônimo. Os membros de um den se conectam diretamente, então podem ver o endereço de rede uns dos outros, e a sua segurança ainda depende do seu aparelho e do seu navegador.",
+    "pathLabel": "Por onde viajam as suas mensagens",
+    "you": "Você",
+    "friend": "Amigo",
+    "noServer": "Sem servidor nosso",
+    "cap1": "howlden: de navegador para navegador, criptografado",
+    "cap2": "Simplesmente não existe caixa no meio para guardar ou ler nada."
+  },
+  "uses": {
+    "kicker": "Casos de uso",
+    "title": "Um den para cada matilha",
+    "text": "Pequenos grupos de pessoas que se conhecem são onde o howlden brilha.",
+    "items": [
+      {
+        "t": "Amigos jogando",
+        "d": "Entre na voz antes da partida, compartilhe a tela para montar a estratégia e deixe os memes num canal de texto. Nada para instalar para o amigo do notebook novo."
+      },
+      {
+        "t": "Grupos de estudo",
+        "d": "Um canal por matéria, uma sala de voz para a noite antes da prova, anotações passadas direto entre colegas. Sem conta para ninguém."
+      },
+      {
+        "t": "Chamadas em família",
+        "d": "O vovô digita seis palavras e já entrou. Vídeo com a família toda, sem loja de apps e sem senha para esquecer."
+      },
+      {
+        "t": "Equipes pequenas",
+        "d": "Uma sala rápida para uma equipe pequena sem nada no meio: sem workspace para criar conta, sem dados guardados por um provedor."
+      }
+    ]
+  },
+  "compare": {
+    "kicker": "Duas abordagens",
+    "title": "Com servidor ou direto?",
+    "text": "As duas abordagens são boas em coisas diferentes. Apps com servidor são ótimos para grandes comunidades, histórico de mensagens e para alcançar amigos que estão offline. Um den direto, ponto a ponto, é para grupos pequenos que não querem nada no meio.",
+    "topic": "Tema",
+    "server": "Apps de chat com servidor",
+    "us": "howlden (direto)",
+    "serverShort": "Com servidor",
+    "usShort": "howlden",
+    "label": "Comparação entre chat com servidor e chat direto",
+    "rows": [
+      [
+        "Por onde vão as mensagens",
+        "Pelos servidores do provedor, que guardam e repassam",
+        "Direto entre os navegadores dos membros"
+      ],
+      [
+        "Conta",
+        "Em geral um email ou telefone e uma senha",
+        "Um perfil local no seu aparelho: nome de usuário, avatar e chave de identidade"
+      ],
+      [
+        "Tamanho do grupo",
+        "Grandes comunidades, milhares de pessoas",
+        "Até 5 pessoas por den, ou só você e um amigo"
+      ],
+      [
+        "Amigos ausentes",
+        "As mensagens esperam no servidor até eles voltarem",
+        "Todos conversam enquanto estão online. O histórico sincroniza com os membros online"
+      ],
+      [
+        "Como as pessoas entram",
+        "Servidores públicos, busca e links de convite",
+        "Só com convite. Nada para descobrir"
+      ],
+      [
+        "Criptografia",
+        "Depende do app: até o servidor, ou de ponta a ponta",
+        "De ponta a ponta pelo WebRTC, mais uma senha opcional"
+      ],
+      [
+        "Instalação",
+        "Um app, ou o navegador",
+        "O navegador. Instalar é opcional"
+      ],
+      [
+        "Moderação e bots",
+        "Muitas vezes rica: cargos, bots, ferramentas de moderação",
+        "Simples, para grupos pequenos de gente que se conhece"
+      ],
+      [
+        "Quem mantém",
+        "O provedor mantém e paga os servidores",
+        "Ninguém. Os navegadores dos membros fazem o trabalho"
+      ]
+    ],
+    "note": "Quer a versão longa? Leia <a href=\"%s\">como o howlden funciona</a>."
+  },
+  "mesh": {
+    "kicker": "Até 5",
+    "title": "Por que um den comporta 5 lobos",
+    "p1": "Num den, todos estão ligados a todos, como cinco torres em cinco colinas. Com 4 membros são 6 ligações, com 5 membros são 10. Cada membro envia a própria voz e vídeo para cada um dos outros, então a banda de upload cresce com o tamanho da matilha. Áudio é leve; vídeo com 5 câmeras ligadas exige muito de uma conexão doméstica.",
+    "p2": "Cinco é o ponto em que uma malha ainda funciona bem em conexões comuns. Para grupos maiores, uma ferramenta com servidor é a resposta honesta, e tudo bem.",
+    "ticks": [
+      "Texto, reações e arquivos são pequenos e continuam rápidos num den cheio.",
+      "Se dois membros não conseguem se ligar diretamente, outro membro repassa as mensagens deles.",
+      "Quando os dois lados estão atrás de um NAT restrito, um relay TURN pode levar o tráfego criptografado. <a href=\"%s\">Quando uma conexão falha</a>."
+    ],
+    "alt": "Cinco torres de vigia em cinco colinas, cada torre ligada a todas as outras por um feixe de rádio",
+    "links": "ligações"
+  },
+  "faq": {
+    "kicker": "FAQ",
+    "title": "Perguntas no canal aberto",
+    "text": "Incluindo os limites. Um den não é a ferramenta certa para tudo, e preferimos que você saiba antes de convidar a sua matilha.",
+    "items": [
+      [
+        "O howlden é mesmo sem servidor?",
+        "Sim. O site e o app são arquivos estáticos no GitHub Pages e, depois que a página carrega, suas mensagens, voz, vídeo e arquivos vão direto entre navegadores. Para se encontrarem, os navegadores trocam um handshake curto, selado com uma chave feita das seis palavras, por relays públicos que só veem texto cifrado, e cada navegador faz uma pergunta a um servidor STUN público: \"qual é o meu endereço público?\". Quando não existe rota direta, um relay TURN opcional repassa pacotes criptografados que ele não consegue ler. Nenhum servidor nosso vê as suas conversas."
+      ],
+      [
+        "Preciso de conta ou de cadastro?",
+        "Sem email, sem senha e sem número de telefone. Você cria um perfil local: um nome de usuário, um avatar e uma chave criptográfica de identidade (Ed25519 onde o navegador suporta), tudo feito no seu navegador e guardado no seu aparelho. Os dens em que você entra veem o seu nome, o seu avatar e a sua chave pública, mais nada."
+      ],
+      [
+        "Quantas pessoas cabem num den?",
+        "Até 5, ou só vocês dois. Um den é uma malha completa: cada membro envia seu áudio, vídeo e mensagens diretamente para todos os outros. Isso mantém tudo privado, mas a banda de upload cresce a cada pessoa, então para grandes comunidades uma ferramenta com servidor serve melhor."
+      ],
+      [
+        "Meus amigos precisam estar online?",
+        "Sim, para conversar todos precisam estar online ao mesmo tempo, porque não existe servidor guardando mensagens. Quando você volta, os membros online compartilham as mensagens que você perdeu, mas se ninguém estiver online o den fica em silêncio."
+      ],
+      [
+        "Por que não consigo conectar com um amigo?",
+        "Na maioria das vezes vocês dois estão atrás de um NAT restrito (algumas redes de escritório, escola, hotel e operadoras de celular). Aí uma conexão direta não é possível e você precisa de um relay TURN. O howlden avisa em palavras simples quando isso acontece, e você pode adicionar o seu próprio servidor TURN nos Ajustes."
+      ],
+      [
+        "O howlden tem criptografia de ponta a ponta?",
+        "Sim. O WebRTC criptografa cada conexão de ponta a ponta com DTLS (e SRTP para áudio e vídeo). Você pode adicionar uma senha ao den para uma segunda camada e comparar a impressão digital da conexão para ter certeza de que ninguém está no meio. Sua segurança ainda depende do seu aparelho: criptografia não protege um aparelho que já está comprometido."
+      ],
+      [
+        "Estranhos podem achar ou entrar no meu den?",
+        "Não. Um den não tem endereço público e não aparece em lista nenhuma. Para entrar, alguém precisa de seis palavras de um membro, e esse membro precisa digitar as palavras de confirmação que o novato lê de volta. Palavras vazadas não bastam sozinhas, e expiram depois de dez minutos."
+      ],
+      [
+        "Alguém pode gravar uma chamada?",
+        "O app tem uma opção de gravação local: ela salva o que aquele aparelho ouve, só naquele aparelho, depois que a pessoa confirma, e todos na chamada veem um aviso de Gravando e ouvem um som curto. O aviso vem do app howlden, então ele não impede quem grava com outro programa. Converse só com quem você confia."
+      ],
+      [
+        "O que acontece se eu limpar os dados do navegador?",
+        "Seu perfil local, sua chave de identidade e seus dens ficam no seu navegador, então limpar os dados do site apaga tudo isso. Não existe cópia no servidor para restaurar, e esse é justamente o ponto, então salve antes um arquivo de backup criptografado nos Ajustes: você pode importar em qualquer aparelho, e só a senha do backup abre."
+      ],
+      [
+        "Funciona no celular?",
+        "Sim, nos navegadores móveis modernos de Android e iOS, com texto, voz e vídeo. O compartilhamento de tela num navegador de celular é limitado pelo celular, não pelo howlden."
+      ],
+      [
+        "O howlden é grátis e de código aberto?",
+        "Sim. É grátis, com licença MIT, sem anúncios e sem rastreamento. O código está no GitHub, então qualquer pessoa pode ler como funciona."
+      ]
+    ]
+  },
+  "guides": {
+    "kicker": "Guias",
+    "title": "Guias da torre de vigia",
+    "text": "Quatro guias curtos, em palavras simples.",
+    "all": "Todos os guias",
+    "inEnglish": "Em inglês",
+    "inPortuguese": "Em português",
+    "items": {
+      "chat-without-signing-up": {
+        "short": "Primeiros passos",
+        "description": "Como abrir um den só com um nome e um avatar, como os amigos entram com seis palavras e o que você abre mão sem uma conta."
+      },
+      "voice-chat-in-browser-no-download": {
+        "short": "Chamadas de voz e vídeo",
+        "description": "Como iniciar uma chamada no navegador, resolver permissões do microfone, compartilhar câmera ou tela e manter o som limpo."
+      },
+      "peer-to-peer-chat-explained": {
+        "short": "Como o howlden funciona",
+        "description": "Como dois navegadores se encontram, como seis palavras levam o handshake, o que STUN e TURN fazem e onde um den ponto a ponto tem limites."
+      },
+      "webrtc-connection-failed-strict-nat": {
+        "short": "Quando a conexão falha",
+        "description": "Por que dois navegadores às vezes não se alcançam, as checagens rápidas que resolvem a maioria dos casos e como adicionar um relay TURN quando nada mais funciona."
+      }
+    }
+  },
+  "closing": {
+    "title": "Sua matilha está esperando. Comece a uivar.",
+    "text": "Abra um den, compartilhe seis palavras e vocês estão no ar em menos de um minuto. Sem conta para criar, nada para baixar, sem servidor nosso.",
+    "cta": "Abrir o howlden no navegador"
+  },
+  "guidesPage": {
+    "home": "Início",
+    "crumb": "Guias",
+    "h1": "Guias da torre de vigia",
+    "lede": "Quatro guias curtos: primeiros passos, chamadas, como a conexão funciona e o que fazer quando ela falha.",
+    "englishTitle": "Guias em inglês",
+    "portugueseTitle": "Guias em português",
+    "portugueseText": "Os mesmos dens, explicados em português do Brasil.",
+    "note": "Os guias completos estão escritos em inglês, e dois deles também em português. Os resumos acima estão no seu idioma."
+  },
+  "article": {
+    "home": "Início",
+    "guides": "Guias",
+    "guide": "Guia",
+    "updated": "Atualizado",
+    "read": "min de leitura",
+    "toc": "Nesta página",
+    "faq": "Perguntas frequentes",
+    "related": "Continue lendo",
+    "cta": "Pronto para testar?",
+    "ctaText": "Abra um den, compartilhe seis palavras e converse. Sem conta, sem download, sem servidor nosso.",
+    "open": "Abrir um den",
+    "date": "14 de outubro de 2026",
+    "copy": "Copiar"
+  },
+  "notFound": {
+    "kicker": "404, sem sinal",
+    "title": "Perdido na mata",
+    "lede": "A Luna sintonizou todas as faixas, mas esta página não está no ar. Ela pode ter mudado de lugar, ou o link tem um erro de digitação.",
+    "home": "Voltar ao den",
+    "browse": "Ver os guias",
+    "note": "Procurando o app? <a href=\"%s\">Abra um den</a>. Quer buscar? Aperte <kbd class=\"kbd kbd-xs\">Ctrl K</kbd>.",
+    "short": "Página não encontrada.",
+    "art": "Um dial de rádio sem sinal e um filhote de lobo segurando uma lanterna"
+  },
+  "search": {
+    "page": "Página",
+    "guide": "Guia",
+    "section": "Seção",
+    "question": "Pergunta",
+    "homeFaq": "FAQ do início",
+    "pages": [
+      [
+        "Abrir um den",
+        "Inicie o app, sem precisar de conta"
+      ],
+      [
+        "Veja dois amigos se conectarem",
+        "Uma demo animada do pareamento por seis palavras"
+      ],
+      [
+        "Tour de 30 segundos",
+        "Seis imagens, de abrir o app até conversar"
+      ],
+      [
+        "Prévia ao vivo",
+        "Teste o layout do app na página inicial"
+      ],
+      [
+        "Como funciona o convite",
+        "Seis palavras de ida, seis de volta"
+      ],
+      [
+        "Por que é privado",
+        "Sem servidor nosso, DTLS, relays, senha, impressão digital"
+      ],
+      [
+        "Recursos",
+        "Texto, voz, vídeo, tela, arquivos, reações"
+      ],
+      [
+        "Com servidor ou direto",
+        "Duas abordagens comparadas"
+      ],
+      [
+        "Todos os guias",
+        "Todos os guias do site"
+      ]
+    ]
+  }
+}

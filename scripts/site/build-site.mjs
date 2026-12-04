@@ -2,6 +2,7 @@
 // art in assets/ from the sources in scripts/site/.
 //   scripts/site/guides/*.html      English guides: a meta comment, then sections
 //   scripts/site/guides/pt/*.html   Portuguese guides, paired with hreflang
+//   scripts/site/i18n/*.json        strings of the site in en, pt, es and ja
 //   scripts/site/*.mjs              layout, landing page, guide pages and art
 // Code samples are highlighted with Shiki (light-plus and dark-plus) at build
 // time. Results are cached in scripts/site/highlight-cache.json, so a check
@@ -16,8 +17,9 @@ import { PAL, builder, lunaFace, mascot, mascotHead, favicon, sticker, svg } fro
 import { banner } from './banners.mjs';
 import { ICON_NAMES, iconFile, iconSheet } from './icons.mjs';
 import { SCENE_NAMES, FURS, scene } from './scenes.mjs';
-import { FAQ, homeBody, homeJsonLd } from './home.mjs';
-import { SITE, UPDATED, esc, page } from './layout.mjs';
+import { homeBody, homeJsonLd, jsStrings } from './home.mjs';
+import { SITE, UPDATED, esc, icon, lang, page } from './layout.mjs';
+import { LANGS, STR, checkStrings } from './i18n.mjs';
 import { guideBody, guideJsonLd, indexBody, indexJsonLd, notFoundBody, words } from './pages.mjs';
 import { encodeQR, qrSvg } from '../../src/qr.js';
 import { CHARACTERS, OBJECTS, markSvg } from './extras.mjs';
@@ -99,7 +101,8 @@ async function highlight(code, lang) {
 const FILE_ICONS = { js: ['#c9a400', 'JS'], html: ['#e44d26', '<>'], bash: ['#3f8f4f', '$_'], text: ['#6b7280', '>_'] };
 const unescape = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 let codeId = 0;
-async function renderCode(body) {
+async function renderCode(body, code = 'en') {
+  const copy = STR[code].article.copy;
   const re = /<pre data-kind="(\w+)"([^>]*)>\n([\s\S]*?)\n<\/pre>/g;
   let out = '';
   let last = 0;
@@ -111,7 +114,7 @@ async function renderCode(body) {
     const [color, label] = FILE_ICONS[lang] || FILE_ICONS.text;
     const id = `code-${++codeId}`;
     out += body.slice(last, m.index);
-    out += `<figure class="frame"><div class="frame-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="frame-tab"><svg class="file-ic" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect width="16" height="16" rx="3" fill="${color}"/><text x="8" y="11" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="6.4" font-weight="700" fill="#fff">${esc(label)}</text></svg><span>${esc(title)}</span></span><button type="button" class="frame-copy" v-copy-from="#${id}" aria-label="Copy ${esc(title)}"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div><pre class="shiki" tabindex="0"><code id="${id}">${inner}</code></pre></figure>`;
+    out += `<figure class="frame"><div class="frame-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="frame-tab"><svg class="file-ic" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect width="16" height="16" rx="3" fill="${color}"/><text x="8" y="11" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="6.4" font-weight="700" fill="#fff">${esc(label)}</text></svg><span>${esc(title)}</span></span><button type="button" class="frame-copy" v-copy-from="#${id}" aria-label="${copy}: ${esc(title)}">${icon('copy')}<span>${copy}</span></button></div><pre class="shiki" tabindex="0"><code id="${id}">${inner}</code></pre></figure>`;
     last = m.index + m[0].length;
   }
   return out + body.slice(last);
@@ -119,20 +122,43 @@ async function renderCode(body) {
 
 // ---------- Pages ----------
 
-const out = {};
-const guideList = en.map((g) => ({ slug: g.meta.slug, short: g.meta.short, icon: g.meta.icon, description: g.meta.description, h1: g.meta.h1 }));
-const qr = qrSvg(encodeQR(`${SITE}app/`, { ecl: 'M' }), { margin: 2, dark: '#1e173f', light: '#ffffff', title: 'QR code that opens the howlden app' });
+const i18n = checkStrings();
+problems.push(...i18n.problems);
 
-out['index.html'] = page(
-  {
-    kind: 'home', path: '', base: '', nav: '', og: 'og.png',
-    title: 'howlden: group chat, voice and video in the browser',
-    description: 'Talk with up to 5 friends in the browser. Share six words to connect. No account, and no server of ours in the middle.',
-    jsonld: homeJsonLd(guideList),
-  },
-  homeBody({ guides: guideList, qr }),
-  guideList,
-);
+const out = {};
+const guideList = en.map((g) => ({ slug: g.meta.slug, short: g.meta.short, icon: g.meta.icon, description: g.meta.description, h1: g.meta.h1, local: g.pt ? { pt: g.pt } : null }));
+const qrFor = (code) => qrSvg(encodeQR(`${SITE}app/`, { ecl: 'M' }), { margin: 2, dark: '#14201b', light: '#ffffff', title: STR[code].invite.qrAlt });
+const homeUrl = (code) => `${SITE}${lang(code).dir}`;
+const indexUrl = (code) => `${SITE}${lang(code).dir}guides.html`;
+const allAlternates = (urlOf) => [...LANGS.map((l) => [l.html, urlOf(l.code)]), ['x-default', urlOf('en')]];
+
+for (const L of LANGS) {
+  const S = STR[L.code];
+  const base = L.dir ? '../' : '';
+  out[`${L.dir}index.html`] = page(
+    {
+      kind: 'home', lang: L.code, path: L.dir, base, nav: '', og: 'og.png',
+      title: S.meta.homeTitle, description: S.meta.homeDesc,
+      alternates: allAlternates(homeUrl),
+      switch: Object.fromEntries(LANGS.map((x) => [x.code, `${base}${x.dir}` || './'])),
+      jsonld: homeJsonLd(L.code, guideList),
+      js: jsStrings(L.code),
+    },
+    homeBody({ lang: L.code, base, guides: guideList, qr: qrFor(L.code) }),
+    guideList,
+  );
+  out[`${L.dir}guides.html`] = page(
+    {
+      kind: 'index', lang: L.code, path: `${L.dir}guides.html`, base, nav: 'guides', og: 'og/guides.png',
+      title: S.meta.guidesTitle, description: S.meta.guidesDesc,
+      alternates: allAlternates(indexUrl),
+      switch: Object.fromEntries(LANGS.map((x) => [x.code, `${base}${x.dir}guides.html`])),
+      jsonld: indexJsonLd(L.code, en, pt),
+    },
+    indexBody(L.code, base, en, pt),
+    guideList,
+  );
+}
 
 for (const g of [...en, ...pt]) {
   codeId = 0;
@@ -142,76 +168,67 @@ for (const g of [...en, ...pt]) {
   const enSlug = isPt ? g.meta.en : g.meta.slug;
   const ptSlug = isPt ? g.meta.slug : g.pt;
   if (ptSlug) alternates.push(['en', `${SITE}${enSlug}.html`], ['pt-BR', `${SITE}${ptSlug}.html`], ['x-default', `${SITE}${enSlug}.html`]);
-  const rendered = { ...g, body: await renderCode(g.body) };
+  const sw = { en: `${base}${enSlug}.html`, pt: ptSlug ? `${base}${ptSlug}.html` : `${base}pt/guides.html`, es: `${base}es/guides.html`, ja: `${base}ja/guides.html` };
+  const rendered = { ...g, body: await renderCode(g.body, isPt ? 'pt' : 'en') };
   out[`${g.meta.slug}.html`] = page(
     {
       kind: 'guide', path: `${g.meta.slug}.html`, base, lang: isPt ? 'pt' : 'en', nav: 'guides', ogType: 'article',
-      og: `og/${g.meta.slug.replace('/', '-')}.png`, ogAlt: `${g.meta.h1}: a howlden guide`,
-      title: g.meta.title, description: g.meta.description, alternates, jsonld: guideJsonLd(g),
+      og: `og/${g.meta.slug.replace('/', '-')}.png`, ogAlt: `${g.meta.h1}: howlden`,
+      title: g.meta.title, description: g.meta.description, alternates, switch: sw, jsonld: guideJsonLd(g),
     },
     guideBody(rendered, [...en, ...pt], base),
     guideList,
   );
 }
 
-out['guides.html'] = page(
-  {
-    kind: 'index', path: 'guides.html', base: '', nav: 'guides', og: 'og/guides.png',
-    title: 'Guides | howlden',
-    description: 'Getting started, voice and video calls, how the connection works, and what to do when it fails.',
-    jsonld: indexJsonLd([...en, ...pt]),
-  },
-  indexBody(en, pt),
-  guideList,
-);
-
 // The 404 page is served at any missing path, so its links are rooted.
 const rootLinks = (html) => html.replace(/\b(href|src)="(?![a-z]+:|#|\/)([^"]*)"/g, (_, a, v) => `${a}="/howlden/${v.replace(/^\.\//, '')}"`);
 out['404.html'] = rootLinks(
   page(
-    { kind: 'notfound', path: '404.html', base: '', noindex: true, og: 'og.png', title: 'Page not found | howlden', description: 'This page could not be found. Head back to the den, or open the app.' },
+    { kind: 'notfound', lang: 'en', path: '404.html', base: '', noindex: true, og: 'og.png', title: STR.en.meta.notFoundTitle, description: STR.en.meta.notFoundDesc },
     notFoundBody(),
     guideList,
   ),
 );
 
-// ---------- Search index ----------
+// ---------- Search index, one per language ----------
 
-const search = [
-  { kind: 'Page', title: 'Open a den', sub: 'Start the app, no account needed', url: 'app/' },
-  { kind: 'Page', title: 'Watch two friends connect', sub: 'An animated demo of six word pairing', url: './#demo' },
-  { kind: 'Page', title: '30 second tour', sub: 'Six scenes, from opening the app to talking', url: './#tour' },
-  { kind: 'Page', title: 'Live preview', sub: 'Try the app layout on the home page', url: './#preview' },
-  { kind: 'Page', title: 'How inviting works', sub: 'Six words out, six words back', url: './#invite' },
-  { kind: 'Page', title: 'Why it is private', sub: 'No server of ours, DTLS, relays, passphrase, fingerprint', url: './#private' },
-  { kind: 'Page', title: 'Features', sub: 'Text, voice, video, screen share, files, reactions', url: './#chat' },
-  { kind: 'Page', title: 'Server based or direct', sub: 'Two approaches compared', url: './#compare' },
-  { kind: 'Page', title: 'All guides', sub: 'Every guide in English and Portuguese', url: 'guides.html' },
-];
-for (const g of [...en, ...pt]) {
-  const lang = g.meta.lang === 'pt-BR' ? 'Guia' : 'Guide';
-  search.push({ kind: lang, title: g.meta.h1, sub: g.meta.description, url: `${g.meta.slug}.html` });
-  for (const m of g.body.matchAll(/<section id="([^"]+)"><h2>([\s\S]*?)<\/h2>/g)) search.push({ kind: 'Section', title: m[2].replace(/<[^>]+>/g, ''), sub: g.meta.short, url: `${g.meta.slug}.html#${m[1]}` });
-  for (const f of g.meta.faq) search.push({ kind: 'Question', title: f.q.replace(/<[^>]+>/g, ''), sub: g.meta.short, url: `${g.meta.slug}.html#faq` });
+const searchFiles = {};
+const HASHES = ['app/', '#demo', '#tour', '#look', '#invite', '#private', '#chat', '#compare', 'guides.html'];
+for (const L of LANGS) {
+  const S = STR[L.code];
+  const k = S.search;
+  const list = S.search.pages.map(([title, sub], i) => ({ kind: k.page, title, sub, url: HASHES[i] === 'app/' ? 'app/' : `${L.dir}${HASHES[i]}` || './' }));
+  const own = L.code === 'pt' ? pt : L.code === 'en' ? en : [];
+  for (const g of own) {
+    list.push({ kind: k.guide, title: g.meta.h1, sub: g.meta.description, url: `${g.meta.slug}.html` });
+    for (const m of g.body.matchAll(/<section id="([^"]+)"><h2>([\s\S]*?)<\/h2>/g)) list.push({ kind: k.section, title: m[2].replace(/<[^>]+>/g, ''), sub: g.meta.short, url: `${g.meta.slug}.html#${m[1]}` });
+    for (const f of g.meta.faq) list.push({ kind: k.question, title: f.q.replace(/<[^>]+>/g, ''), sub: g.meta.short, url: `${g.meta.slug}.html#faq` });
+  }
+  if (L.code !== 'en') for (const g of en) list.push({ kind: k.guide, title: S.guides.items[g.meta.slug].short, sub: `${S.guides.items[g.meta.slug].description} (${S.guides.inEnglish})`, url: `${g.meta.slug}.html` });
+  for (const [q] of S.faq.items) list.push({ kind: k.question, title: q, sub: k.homeFaq, url: `${L.dir}#faq` });
+  searchFiles[`docs/search.${L.code}.json`] = `${JSON.stringify(list)}\n`;
 }
-for (const [q] of FAQ) search.push({ kind: 'Question', title: q, sub: 'Home FAQ', url: './#faq' });
 
 // ---------- Sitemap and robots ----------
 
 const pairs = Object.fromEntries(pt.flatMap((g) => [[g.meta.en, g.meta.slug], [g.meta.slug, g.meta.en]]));
-const urls = ['', 'guides.html', ...en.map((g) => `${g.meta.slug}.html`), ...pt.map((g) => `${g.meta.slug}.html`)];
-const alt = (u) => {
-  const slug = u.replace(/\.html$/, '');
+const xalt = (list) => list.map(([l, u]) => `\n    <xhtml:link rel="alternate" hreflang="${l}" href="${u}"/>`).join('');
+const articleAlt = (slug) => {
   if (!pairs[slug]) return '';
   const enS = slug.startsWith('pt/') ? pairs[slug] : slug;
   const ptS = slug.startsWith('pt/') ? slug : pairs[slug];
-  return `\n    <xhtml:link rel="alternate" hreflang="en" href="${SITE}${enS}.html"/>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${SITE}${ptS}.html"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${enS}.html"/>`;
+  return xalt([['en', `${SITE}${enS}.html`], ['pt-BR', `${SITE}${ptS}.html`], ['x-default', `${SITE}${enS}.html`]]);
 };
+const entry = (loc, freq, prio, alts = '') => `  <url>\n    <loc>${loc}</loc><lastmod>${UPDATED}</lastmod><changefreq>${freq}</changefreq><priority>${prio}</priority>${alts}\n  </url>`;
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>${SITE}</loc><lastmod>${UPDATED}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>${SITE}app/</loc><lastmod>${UPDATED}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-${urls.slice(1).map((u) => `  <url>\n    <loc>${SITE}${u}</loc><lastmod>${UPDATED}</lastmod><changefreq>monthly</changefreq><priority>${u === 'guides.html' ? '0.9' : '0.8'}</priority>${alt(u)}\n  </url>`).join('\n')}
+${[
+  ...LANGS.map((l) => entry(homeUrl(l.code), 'weekly', l.code === 'en' ? '1.0' : '0.9', xalt(allAlternates(homeUrl)))),
+  entry(`${SITE}app/`, 'weekly', '0.9'),
+  ...LANGS.map((l) => entry(indexUrl(l.code), 'monthly', '0.8', xalt(allAlternates(indexUrl)))),
+  ...[...en, ...pt].map((g) => entry(`${SITE}${g.meta.slug}.html`, 'monthly', '0.8', articleAlt(g.meta.slug))),
+].join('\n')}
 </urlset>
 `;
 
@@ -229,7 +246,7 @@ function avatar(fur, opts = {}) {
 
 const files = {
   ...Object.fromEntries(Object.entries(out).map(([k, v]) => [`docs/${k}`, v])),
-  'docs/search.json': `${JSON.stringify(search)}\n`,
+  ...searchFiles,
   'docs/sitemap.xml': sitemap,
   'docs/robots.txt': `User-agent: *\nAllow: /\nDisallow: /howlden/404.html\n\nSitemap: ${SITE}sitemap.xml\n`,
   'docs/.nojekyll': '',

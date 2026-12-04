@@ -3,9 +3,11 @@
 // this module publishes reactive stores and helpers on V.config.globals, then
 // calls V.start(). Pages declare behavior in HTML (v-data, v-model, @click,
 // v-for, v-show, v-copy-from, v-theme-toggle, v-hotkey).
+// Every string comes from the #lk-i18n JSON the build writes into the page,
+// so the same script runs the English, Portuguese, Spanish and Japanese pages.
 // The home page has three animated parts, all scripted and local:
-//   the two window demo (DM): Luna and Nova connect with six words;
-//   the 30 second tour (TR): six scenes, driven by CSS progress bars;
+//   the demo console (DM): Luna and Nova connect with six words;
+//   the 30 second tour (TR): six slow scan pictures, driven by CSS progress bars;
 //   the live preview (PV): a pretend den with scripted messages, a speaking
 //   ring, reactions, mute and deafen, and a composer that posts locally.
 // Every part pauses when it is off screen or the tab is hidden, and nothing
@@ -17,8 +19,18 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const S = V.reactive({ ready: 0 });
-// The site root, so search also works from the 404 page and from pt/.
+// The site root, so search also works from the 404 page and from pt/, es/, ja/.
 const BASE = new URL('./', import.meta.url);
+// Strings of the page language, written by the build (scripts/site/i18n).
+let I = {};
+try {
+  I = JSON.parse($('#lk-i18n')?.textContent || '{}');
+} catch {
+  I = {};
+}
+const LANG = I.lang || 'en';
+const PVT = I.pv || {};
+const fill = (s, v) => String(s || '').replace('%s', v);
 
 // ---------- Search (Ctrl K) ----------
 
@@ -26,7 +38,7 @@ let index = [];
 let loading = null;
 function loadSearch() {
   if (!loading) {
-    loading = fetch(new URL('search.json', BASE))
+    loading = fetch(new URL(`search.${LANG}.json`, BASE))
       .then((r) => r.json())
       .then((j) => {
         index = j.map((e) => ({ ...e, url: new URL(e.url, BASE).href, hay: `${e.title} ${e.sub} ${e.kind}`.toLowerCase() }));
@@ -40,13 +52,13 @@ function loadSearch() {
 }
 function hits(q) {
   const query = String(q || '').trim().toLowerCase();
-  if (!query) return index.filter((e) => e.kind === 'Page' || e.kind === 'Guide').slice(0, 9);
+  if (!query) return index.slice(0, 9);
   const words = query.split(/\s+/);
   return index
     .map((e) => {
       if (!words.every((w) => e.hay.includes(w))) return null;
       const t = e.title.toLowerCase();
-      return { e, score: (t.startsWith(query) ? 4 : t.includes(query) ? 2 : 0) + (e.kind === 'Guide' ? 1 : 0) };
+      return { e, score: t.startsWith(query) ? 4 : t.includes(query) ? 2 : 0 };
     })
     .filter(Boolean)
     .sort((a, b) => b.score - a.score)
@@ -100,34 +112,40 @@ const PEOPLE = {
   pip: { name: 'Pip', color: '#e9e1ff' },
   nova: { name: 'Nova', color: '#ffb27a' },
 };
-const TOPICS = { campfire: 'Tonight\'s plans', memes: 'Only the good ones', homework: 'Exam on Friday', lounge: 'Voice' };
+const TOPIC = PVT.topics || [];
+const TOPICS = { campfire: TOPIC[0], memes: TOPIC[1], homework: TOPIC[2], lounge: TOPIC[3] };
+const CH_NAME = { campfire: PVT.chCampfire, memes: PVT.chMemes, homework: PVT.chHomework, lounge: PVT.chLounge };
+const TOASTS = { study: PVT.toastStudy, family: PVT.toastFamily, newDen: PVT.toastNew, settings: PVT.toastSettings, attach: PVT.toastAttach, fp: PVT.toastFp };
 
 let nextId = 1;
-const at = (h, m) => `Today at ${h}:${String(m).padStart(2, '0')} PM`;
+const at = (h, m) => fill(PVT.todayAt, `${h}:${String(m).padStart(2, '0')}`);
 const msg = (who, text, extra = {}) => ({ id: nextId++, who, text, time: extra.time || at(9, 41), react: extra.react || [], file: extra.file || '', fresh: false });
 
+const L = PVT.script || [];
 const SCRIPT = [
-  ['fang', 'Who is up for a match tonight?', { react: [{ k: 'gamepad', n: 2, mine: false }] }],
-  ['pip', 'Me! Homework is done, for once.'],
-  ['luna', 'Sent Nova six words. Scan the QR if you are on your phone.'],
-  ['nova', 'Read the confirmation words back. I am in!', { react: [{ k: 'paw', n: 3, mine: false }] }],
-  ['fang', 'Fingerprint matches on my side: 4F2A 91C3.', { react: [{ k: 'shield', n: 1, mine: false }] }],
-  ['nova', 'Here is the map for the strategy.', { file: 'raid-map.png' }],
-  ['luna', 'Jump in Howl lounge, Nova is sharing her screen.', { react: [{ k: 'campfire', n: 2, mine: false }] }],
-];
+  ['fang', L[0], { react: [{ k: 'gamepad', n: 2, mine: false }] }],
+  ['pip', L[1]],
+  ['luna', L[2]],
+  ['nova', L[3], { react: [{ k: 'paw', n: 3, mine: false }] }],
+  ['fang', L[4], { react: [{ k: 'shield', n: 1, mine: false }] }],
+  ['nova', L[5], { file: PVT.fileMap }],
+  ['luna', L[6], { react: [{ k: 'campfire', n: 2, mine: false }] }],
+].filter(([, text]) => text);
+const MEMES = PVT.memes || [];
+const HOMEWORK = PVT.homework || [];
 
 const PV = V.reactive({
   ch: 'campfire',
   msgs: {
-    campfire: [msg('luna', 'Welcome to the den, everyone. Grab a spot by the fire.', { time: at(9, 30), react: [{ k: 'campfire', n: 3, mine: true }] })],
+    campfire: [msg('luna', PVT.welcome || '', { time: at(9, 30), react: [{ k: 'campfire', n: 3, mine: true }] })],
     memes: [
-      msg('pip', 'When the whole squad says "one more game" at 2 AM', { time: at(8, 12), react: [{ k: 'reaction', n: 4, mine: false }] }),
-      msg('fang', 'No server, no sign up, no excuses. Just vibes.', { time: at(8, 20) }),
+      msg('pip', MEMES[0] || '', { time: at(8, 12), react: [{ k: 'reaction', n: 4, mine: false }] }),
+      msg('fang', MEMES[1] || '', { time: at(8, 20) }),
     ],
     homework: [
-      msg('pip', 'Can someone explain question 4? The one about fractions.', { time: at(7, 5) }),
-      msg('luna', 'Hop in Howl lounge, I can share my screen and walk you through it.', { time: at(7, 6), react: [{ k: 'study', n: 1, mine: false }] }),
-      msg('nova', 'Notes from class, if they help.', { time: at(7, 9), file: 'chapter-4-notes.pdf' }),
+      msg('pip', HOMEWORK[0] || '', { time: at(7, 5) }),
+      msg('luna', HOMEWORK[1] || '', { time: at(7, 6), react: [{ k: 'study', n: 1, mine: false }] }),
+      msg('nova', HOMEWORK[2] || '', { time: at(7, 9), file: PVT.fileNotes }),
     ],
   },
   unread: { campfire: 0, memes: 2, homework: 3, lounge: 0 },
@@ -143,8 +161,8 @@ const PV = V.reactive({
 });
 
 let toastTimer = 0;
-function toast(text) {
-  PV.toast = text;
+function toast(key) {
+  PV.toast = TOASTS[key] || key;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (PV.toast = ''), 4200);
 }
@@ -172,7 +190,7 @@ function send() {
   const text = PV.draft.trim();
   if (!text) return;
   const list = PV.msgs[PV.ch];
-  list.push({ ...msg('luna', text, { time: 'Just now' }), fresh: !reduced });
+  list.push({ ...msg('luna', text, { time: PVT.justNow }), fresh: !reduced });
   PV.draft = '';
   scrollChat();
   if (PV.ch === 'campfire' && list.length < 30) {
@@ -180,7 +198,7 @@ function send() {
       PV.typing = 'Pip';
       setTimeout(() => {
         PV.typing = '';
-        list.push({ ...msg('pip', 'Got it! (This preview runs only in your browser, like the real dens do.)', { time: 'Just now', react: [] }), fresh: !reduced });
+        list.push({ ...msg('pip', PVT.reply, { time: PVT.justNow, react: [] }), fresh: !reduced });
         scrollChat();
       }, 1400);
     }, 600);
@@ -251,13 +269,10 @@ if (preview) {
 
 const DM = V.reactive({ step: 0, typed: 0, ctyped: 0, playing: false, speaking: '' });
 const DEMO_MS = [1800, 2400, 2600, 3200, 2800, 3600, 7000];
-const LINK = ['', '', 'Read aloud or sent in a messenger', '', 'Sealed handshake through public relays', 'Six words back', 'Direct and end to end encrypted'];
-let demoText = [];
-try {
-  demoText = JSON.parse($('#demo-steps')?.textContent || '[]');
-} catch {
-  demoText = [];
-}
+const DT = I.demo || {};
+const DL = DT.links || [];
+const LINK = ['', '', DL[0], '', DL[1], DL[2], DL[3]];
+const demoText = DT.captions || [];
 let dmTimers = [];
 let dmVisible = false;
 let dmWanted = !reduced;
@@ -309,7 +324,7 @@ function demoToggle() {
     demoPlay();
   }
 }
-const demoEl = $('#demo');
+const demoEl = $('.dm');
 if (demoEl) {
   // Reduced motion: no autoplay, start on the connected state.
   if (reduced) demoGo(6);
@@ -419,10 +434,9 @@ function showChip() {
   if (!chip || !SEASONS) return;
   chip.hidden = !avail;
   if (!avail) return;
-  const pt = document.documentElement.lang === 'pt-BR';
-  const name = SEASONS.label(avail, pt ? 'pt-BR' : 'en');
+  const name = (I.seasons && I.seasons[avail]) || SEASONS.label(avail, 'en');
   const on = seasonNow() === avail;
-  $('.sc-label', chip).textContent = pt ? `Modo ${name}` : `${name} mode`;
+  $('.sc-label', chip).textContent = fill(I.seasonMode || '%s', name);
   $('use', chip).setAttribute('href', `#s-${avail}-${CHIP_ICON[avail]}`);
   $('.sc-switch', chip).setAttribute('aria-checked', on ? 'true' : 'false');
   chip.classList.toggle('off', !on);
@@ -583,6 +597,62 @@ function seasonChanged() {
 window.addEventListener('howlden:season', seasonChanged);
 seasonChanged();
 
+// ---------- Language menu: remember the choice ----------
+// The English home page reads this before it paints (see layout.mjs), so a
+// visitor who picked a language is not moved back to the browser language.
+
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-lang]');
+  if (!a) return;
+  try {
+    localStorage.setItem('howlden:lang', a.dataset.lang);
+  } catch {
+    // private mode: the choice lasts for this page only
+  }
+});
+
+// ---------- The tuning dial: a needle follows the section in view ----------
+
+const dialEl = $('.lk-dial');
+if (dialEl && 'IntersectionObserver' in window) {
+  const scale = $('.lk-scale', dialEl);
+  const links = $$('.lk-station', dialEl);
+  const needle = $('.lk-dial-needle', dialEl);
+  const byId = new Map(links.map((a) => [a.dataset.station, a]));
+  const seen = new Map();
+  const tune = (id) => {
+    const a = byId.get(id);
+    links.forEach((x) => x.removeAttribute('aria-current'));
+    if (!a) {
+      dialEl.classList.remove('tuned');
+      return;
+    }
+    a.setAttribute('aria-current', 'location');
+    const sr = scale.getBoundingClientRect();
+    const ar = a.getBoundingClientRect();
+    needle.style.setProperty('--x', `${Math.round(ar.left - sr.left + ar.width / 2 + scale.scrollLeft)}px`);
+    dialEl.classList.add('tuned');
+    // Keep the station in view on narrow screens, without moving the page.
+    if (ar.left < sr.left || ar.right > sr.right) scale.scrollTo({ left: a.offsetLeft - sr.width / 2 + ar.width / 2, behavior: reduced ? 'auto' : 'smooth' });
+  };
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const en of entries) seen.set(en.target.id, en.isIntersecting);
+      const on = [...byId.keys()].filter((id) => seen.get(id));
+      tune(on[0] || '');
+    },
+    { rootMargin: '-35% 0px -55% 0px' },
+  );
+  for (const id of byId.keys()) {
+    const el = document.getElementById(id);
+    if (el) io.observe(el);
+  }
+  window.addEventListener('resize', () => {
+    const cur = links.find((a) => a.hasAttribute('aria-current'));
+    if (cur) tune(cur.dataset.station);
+  });
+}
+
 // ---------- Reveal on scroll ----------
 
 const reveal = $$('.rv');
@@ -613,14 +683,20 @@ Object.assign(V.config.globals, {
   demoGo: (step) => demoGo(step),
   demoToggle,
   demoLink: (step) => LINK[step] || '',
-  demoCaption: (step) => (step ? `${step}. ${demoText[step - 1] || ''}` : 'Luna wants to call Nova. Watch them connect with six words.'),
+  demoCaption: (step) => (step ? `${step}. ${demoText[step - 1] || ''}` : DT.intro || ''),
+  demoWait: (step) => (3 < step ? DT.found : DT.waiting) || '',
+  demoPlayLabel: (playing) => (playing ? DT.pause : DT.play) || '',
+  eyeState: (step) => (DT.eye || [])[step >= 6 ? 2 : step > 0 ? 1 : 0] || '',
   tourGo: (i) => {
     tourGo(i);
     if (!TR.playing) TR.ended = false;
   },
   tourNext,
   tourToggle,
-  tourLabel: (playing, ended) => (reduced ? 'Next scene' : playing ? 'Pause' : ended ? 'Watch again' : 'Play the tour'),
+  tourLabel: (playing, ended) => {
+    const t = I.tour || {};
+    return (reduced ? t.next : playing ? t.pause : ended ? t.again : t.play) || '';
+  },
   hits: (q) => hits(q),
   go(q, sel) {
     const r = hits(q)[sel];
@@ -634,6 +710,9 @@ Object.assign(V.config.globals, {
   deafen,
   toast,
   topic: (ch) => TOPICS[ch] || '',
+  chName: (ch) => CH_NAME[ch] || ch,
+  placeholder: (ch) => `${PVT.messageTo || '#'}${CH_NAME[ch] || ch}`,
+  meStatus: (deaf, muted) => (deaf ? PVT.deafened : muted ? PVT.muted : PVT.inLounge) || '',
   name: (who) => PEOPLE[who]?.name || who,
   color: (who) => PEOPLE[who]?.color || 'inherit',
 });

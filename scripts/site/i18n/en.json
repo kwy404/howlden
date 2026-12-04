@@ -1,0 +1,694 @@
+{
+  "meta": {
+    "homeTitle": "howlden: group chat, voice and video in the browser",
+    "homeDesc": "Talk with up to 5 friends in the browser. Share six words to connect. No account, and no server of ours in the middle.",
+    "guidesTitle": "Guides: private group chat in the browser | howlden",
+    "guidesDesc": "Getting started, voice and video calls, how the connection works, and what to do when it fails. Plain words, no jargon.",
+    "notFoundTitle": "Page not found | howlden",
+    "notFoundDesc": "This page could not be found. Head back to the den, or open the app.",
+    "ogAlt": "howlden: a lookout tower on a pine ridge sends radio rings into the night"
+  },
+  "ui": {
+    "skip": "Skip to content",
+    "open": "Open a den",
+    "search": "Search",
+    "searchSite": "Search the site",
+    "menu": "Menu",
+    "theme": "Switch between light and dark",
+    "language": "Language",
+    "homeLabel": "howlden home",
+    "github": "howlden on GitHub",
+    "nav": [
+      "How it works",
+      "Privacy",
+      "Features",
+      "Guides",
+      "FAQ"
+    ],
+    "dialLabel": "Tune to a section",
+    "dial": [
+      "Demo",
+      "Tour",
+      "Preview",
+      "Invite",
+      "Privacy",
+      "FAQ"
+    ],
+    "placeholder": "Search guides and questions",
+    "suggest": "Luna suggests",
+    "empty": "No signal. Luna tuned every band and found nothing.",
+    "results": "Results",
+    "enter": "open",
+    "esc": "close",
+    "close": "Close",
+    "copy": "Copy",
+    "seasonal": "Seasonal theme",
+    "seasonMode": "%s mode",
+    "seasons": {
+      "newyear": "New Year",
+      "carnival": "Carnival",
+      "easter": "Easter",
+      "valentine": "Valentine's Day",
+      "junina": "Midsummer",
+      "halloween": "Halloween",
+      "christmas": "Christmas"
+    }
+  },
+  "foot": {
+    "tagline": "A den for your pack: text and voice channels, video and screen share, peer to peer in the browser. No account, no server of ours, invite only.",
+    "site": "The den",
+    "guides": "Guides",
+    "more": "More from kwy404",
+    "changelog": "Changelog",
+    "source": "Source code",
+    "made": "Made by",
+    "built": "Built with %s, %s and %s.",
+    "license": "MIT licensed. Free forever, no ads, no tracking.",
+    "allGuides": "All guides",
+    "links": [
+      "30 second tour",
+      "Live preview",
+      "How inviting works",
+      "Why it is private",
+      "Features",
+      "Use cases",
+      "Server based or direct",
+      "FAQ"
+    ],
+    "moreDesc": [
+      "Utility first CSS with no build step",
+      "Reactive attributes for plain HTML",
+      "Icons drawn on one grid",
+      "Send files peer to peer, no server",
+      "Find bugs in JavaScript libraries",
+      "Vue 2 to Vue 3 migration",
+      "Grapheme aware string utilities",
+      "Parse localized numbers",
+      "Edge case inputs for testing",
+      "Cookie consent for LGPD and GDPR",
+      "Make any website installable",
+      "Accessibility checks with exact fixes",
+      "Turn your handwriting into a font",
+      "TypeScript ORM for many databases"
+    ],
+    "signoff": "73 from the lookout. Signing off."
+  },
+  "hero": {
+    "eyebrow": "On air from your browser",
+    "h1a": "Call your pack.",
+    "h1b": "No server in sight.",
+    "lede": "Voice, video and chat for up to 5 friends, right in your browser. No sign up and nothing to install. Share six words and you are talking.",
+    "cta1": "Open howlden",
+    "cta2": "Watch the 30 second tour",
+    "note": "Free and open source. Desktop and phone. End to end encrypted.",
+    "freq": [
+      "Words",
+      "Friends",
+      "Servers of ours"
+    ],
+    "sceneLabel": "A fire lookout tower on a pine ridge sends radio rings across the sky, with Luna the wolf at the window",
+    "logLabel": "What makes howlden different"
+  },
+  "truths": [
+    {
+      "t": "No sign up",
+      "d": "No email, no password, no phone."
+    },
+    {
+      "t": "No server of ours",
+      "d": "Voice, video, chat and files go browser to browser."
+    },
+    {
+      "t": "End to end encrypted",
+      "d": "Every connection is sealed by WebRTC."
+    },
+    {
+      "t": "Invite only",
+      "d": "Nobody gets in without you."
+    }
+  ],
+  "demo": {
+    "kicker": "Live on two devices",
+    "title": "Watch two friends tune in",
+    "text": "Luna invites Nova with six words. Press a step, or let it play.",
+    "label": "Animated demo: two friends connect with six words",
+    "luna": "Luna, on her laptop",
+    "nova": "Nova, on her phone",
+    "den": "Moonlight Pack",
+    "alone": "You are the only one here. Invite someone to start talking.",
+    "invite": "Invite people",
+    "readWords": "Read these six words to your friend",
+    "waiting": "Waiting for your friend. The words expire in 10 minutes.",
+    "found": "Nova found your den. Checking...",
+    "typeBack": "Type the six words Nova reads to you",
+    "lounge": "Lounge",
+    "encrypted": "Encrypted",
+    "novaMsg": "I am in! Hi from the bus.",
+    "join": "Join a den",
+    "typeGiven": "Type the six words you were given.",
+    "finding": "Finding the den",
+    "sealed": "Sealed handshake",
+    "readToLuna": "Read these words to Luna",
+    "welcome": "Welcome to the den!",
+    "stepsLabel": "Demo steps",
+    "steps": [
+      "Invite",
+      "Share",
+      "Type",
+      "Find",
+      "Confirm",
+      "Talk"
+    ],
+    "captions": [
+      "Luna clicks Invite. howlden shows her six words.",
+      "She reads them to Nova on a call, or sends them in any messenger.",
+      "Nova types the six words on her phone.",
+      "The two browsers find each other. The short handshake is sealed, so the public relays only see ciphertext.",
+      "Nova reads six confirmation words back and Luna types them, so nobody else can slip in.",
+      "Connected. Voice and chat now go straight between them, end to end encrypted."
+    ],
+    "intro": "Luna wants to call Nova. Watch them connect with six words.",
+    "links": [
+      "Read aloud or sent in a messenger",
+      "Sealed handshake through public relays",
+      "Six words back",
+      "Direct and end to end encrypted"
+    ],
+    "note": "An animation on this page. In the app, the words are new every time.",
+    "play": "Play the demo",
+    "pause": "Pause the demo",
+    "meterL": "Luna",
+    "meterR": "Nova",
+    "eye": "Signal",
+    "eyeStates": [
+      "Idle",
+      "Calling",
+      "Locked"
+    ]
+  },
+  "tour": {
+    "kicker": "30 seconds",
+    "title": "The whole tour, in six pictures",
+    "text": "Each picture comes in like a slow scan TV frame. Press play, or pick a channel.",
+    "label": "A 30 second tour of howlden",
+    "scenes": [
+      {
+        "t": "Open the app",
+        "d": "Pick a name and an avatar. No email, no password, no phone number."
+      },
+      {
+        "t": "Share six words",
+        "d": "Tap Call a friend, or Invite in a den, and read the six words out or send them in any messenger."
+      },
+      {
+        "t": "Confirm and you are in",
+        "d": "Your friend types the words, then reads six words back to you. That is the whole handshake."
+      },
+      {
+        "t": "Chat in channels",
+        "d": "Text channels with replies, reactions and files that go straight from browser to browser."
+      },
+      {
+        "t": "Talk, video, share a screen",
+        "d": "Join a voice channel with one click. Turn on a camera or share a game while you talk."
+      },
+      {
+        "t": "Nothing in the middle",
+        "d": "Up to 5 friends per den, end to end encrypted, and no server of ours ever sees a word."
+      }
+    ],
+    "chipEmail": "Email",
+    "chipPassword": "Password",
+    "chipJoined": "Nova joined Moonlight Pack",
+    "chipDirect": "Browser to browser",
+    "play": "Play the tour",
+    "pause": "Pause",
+    "again": "Watch again",
+    "next": "Next picture"
+  },
+  "look": {
+    "kicker": "Live preview",
+    "title": "Look around a den",
+    "text": "This is the real layout. Click the channels, react, mute yourself or type a message. It all stays on this page."
+  },
+  "pv": {
+    "label": "Interactive preview of the howlden app",
+    "e2e": "End to end encrypted",
+    "dens": "Dens",
+    "den": "Moonlight Pack",
+    "study": "Study burrow",
+    "family": "Family den",
+    "newDen": "Open a new den",
+    "toastStudy": "Study burrow is a separate den with its own members and invites.",
+    "toastFamily": "Family den: each den is its own private mesh of up to 5 people.",
+    "toastNew": "In the real app this opens a new den in one click. No account needed.",
+    "toastSettings": "Settings: your name, avatar, devices, TURN servers and the den passphrase. All stored in your browser.",
+    "toastAttach": "Files go straight from your browser to your friends. Nothing is uploaded anywhere.",
+    "toastFp": "Fingerprint 4F2A 91C3 7D0E. Read it aloud on a call: if everyone sees the same code, nobody is in the middle.",
+    "channels": "Channels",
+    "members": "Members in this den",
+    "catText": "Text channels",
+    "catVoice": "Voice channels",
+    "chCampfire": "campfire",
+    "chMemes": "memes",
+    "chHomework": "homework",
+    "chLounge": "Howl lounge",
+    "inLounge": "in Howl lounge",
+    "muted": "muted",
+    "deafened": "deafened",
+    "mute": "Mute",
+    "deafen": "Deafen",
+    "settings": "Settings",
+    "channel": "Channel",
+    "fpTitle": "Connection fingerprint. Compare it with your friends.",
+    "topics": [
+      "Tonight's plans",
+      "Only the good ones",
+      "Exam on Friday",
+      "Voice"
+    ],
+    "sharing": "Nova is sharing a screen",
+    "shareAlt": "Nova shares a game on screen",
+    "camera": "Camera",
+    "screen": "Screen share",
+    "leave": "Leave voice",
+    "attach": "Attach a file",
+    "message": "Message",
+    "messageTo": "Message #",
+    "send": "Send",
+    "online": "Online, 4 of 5",
+    "host": "den host",
+    "onlineRole": "online",
+    "memNote": "Everyone is connected to everyone, directly.",
+    "sentB2B": "sent browser to browser",
+    "typing": "is typing",
+    "live": "Live",
+    "mutedLabel": "muted",
+    "inVoice": "In Howl lounge",
+    "todayAt": "Today at %s PM",
+    "justNow": "Just now",
+    "welcome": "Welcome to the den, everyone. Grab a spot by the fire.",
+    "memes": [
+      "When the whole squad says \"one more game\" at 2 AM",
+      "No server, no sign up, no excuses. Just vibes."
+    ],
+    "homework": [
+      "Can someone explain question 4? The one about fractions.",
+      "Hop in Howl lounge, I can share my screen and walk you through it.",
+      "Notes from class, if they help."
+    ],
+    "script": [
+      "Who is up for a match tonight?",
+      "Me! Homework is done, for once.",
+      "Sent Nova six words. Scan the QR if you are on your phone.",
+      "Read the confirmation words back. I am in!",
+      "Fingerprint matches on my side: 4F2A 91C3.",
+      "Here is the map for the strategy.",
+      "Jump in Howl lounge, Nova is sharing her screen."
+    ],
+    "reply": "Got it! (This preview runs only in your browser, like the real dens do.)",
+    "fileMap": "raid-map.png",
+    "fileNotes": "chapter-4-notes.pdf"
+  },
+  "panels": {
+    "chat": {
+      "kicker": "Text channels",
+      "title": "Chat, react, howl",
+      "text": "Text channels with bold, italic, spoilers, code and quotes. Reply to a friend, mention the whole pack, react with a howl or a campfire, send a Luna sticker, start a thread or a poll, record a voice message, drop a file that goes straight from your browser to theirs. It all feels like the chat app you know, minus the company in the middle.",
+      "more": "Getting started"
+    },
+    "share": {
+      "kicker": "Voice, video, screen share",
+      "title": "Talk, see and share, no server watching",
+      "text": "Click a voice channel to sit down, click again to leave. Turn on cameras, share a game or a tab, and watch the ring light up around whoever speaks. Mute and deafen are one click away, and every stream travels directly between you, sealed with DTLS and SRTP.",
+      "ticks": [
+        "<b>Push to talk</b>, with a big Hold to talk button on phones.",
+        "<b>Music mode</b> turns the noise and echo filters off and raises the quality for instruments and singing.",
+        "<b>Local recording</b>, saved only on your device, with a notice everyone in the call can see."
+      ],
+      "more": "Voice and video calls"
+    },
+    "account": {
+      "kicker": "Your account",
+      "title": "Your account lives on your device",
+      "text": "No email, no password, no phone number. Pick a username and an avatar and your browser makes a signing key pair that never leaves your device. Your tag, like luna#7c1f, comes from that key, so friends know it is really you. There is no server to reset it, sell it or leak it from.",
+      "ticks": [
+        "Lock your profile with a PIN on shared computers.",
+        "Moving to a new device? Save an encrypted backup file and import it there.",
+        "Clearing your browser data clears your profile too, unless you kept a backup."
+      ]
+    },
+    "mock": {
+      "topic": "Tonight's plans",
+      "nova": "We won!! Rematch tomorrow?",
+      "fangA": "Only if Pip stops",
+      "fangB": "camping the bridge",
+      "luna": "<b>Same den, same time.</b> I will send the invite.",
+      "compose": "Message #campfire",
+      "time1": "9:41 PM",
+      "time2": "9:42 PM",
+      "time3": "9:43 PM",
+      "username": "Username",
+      "key": "Identity key (Ed25519), made on this device",
+      "email": "Email",
+      "password": "Password",
+      "phone": "Phone"
+    }
+  },
+  "invite": {
+    "kicker": "Invite only",
+    "title": "How inviting works",
+    "text": "There is no server to introduce you, so friends introduce themselves the way radio operators do: a card goes out, a card comes back. Six words out, six words back. That is the whole handshake.",
+    "cards": [
+      {
+        "tag": "Card 1, going out",
+        "t": "Show six words",
+        "d": "Click <b>Invite</b> in your den and howlden shows six words, plus a small QR code. Read them out on a call or send them in any messenger."
+      },
+      {
+        "tag": "Card 2, on the way",
+        "t": "Your friend types them",
+        "d": "The six words find your den through public relays that only ever see an encrypted handshake. The words expire in ten minutes."
+      },
+      {
+        "tag": "Card 3, coming back",
+        "t": "Confirm and howl",
+        "d": "Type the six confirmation words your friend sees and they are in. Known friends are let in on their verified key. Then chat, voice and files go device to device."
+      }
+    ],
+    "to": "To",
+    "from": "From",
+    "words": "Words",
+    "report": "Report",
+    "reports": [
+      "Six words, 10 minutes",
+      "Sealed, relays see ciphertext",
+      "Confirmed, direct link"
+    ],
+    "qrTitle": "Say them, send them or scan them",
+    "qrBody": "Read the six words aloud on a call, send them in any messenger you already trust, or show the QR code to someone in the room. On a phone, <b>Call a friend</b> makes the words and opens the share menu in one tap. Your friend never sees anything technical.",
+    "qrCaption": "A real QR code drawn by howlden's own encoder. This one opens the app.",
+    "qrAlt": "QR code that opens the howlden app",
+    "ticks": [
+      "The member who invited types the confirmation words, so leaked words are not enough to get in.",
+      "Phones scan the QR with the camera where the browser supports it, or type the words.",
+      "After the first friend, the den connects each newcomer to everyone else by itself."
+    ],
+    "more": "How howlden works"
+  },
+  "private": {
+    "kicker": "Why it is private",
+    "title": "Nothing in the middle",
+    "text": "Most chat apps send every message through a company's servers. A howlden den is a small circle of browsers talking to each other. Here is exactly what that means, with no fine print.",
+    "items": [
+      {
+        "t": "No server of ours",
+        "d": "There is no howlden backend, database or account system. No server of ours ever sees your messages, voice, video or files. This website is static files."
+      },
+      {
+        "t": "Encrypted by WebRTC",
+        "d": "Every connection is encrypted end to end with DTLS, and audio and video with SRTP. It is built into the browser and cannot be switched off."
+      },
+      {
+        "t": "Relays cannot read",
+        "d": "The six word handshake travels encrypted through public relays (EMQX, HiveMQ, Mosquitto) that cannot read it, and a TURN relay, when a strict network needs one, only forwards encrypted packets."
+      },
+      {
+        "t": "Nothing stored online",
+        "d": "No email, no phone number, no profile in the cloud. Your profile, settings and dens live in your own browser."
+      },
+      {
+        "t": "Optional passphrase",
+        "d": "Give a den a passphrase for a second layer: PBKDF2 derives an AES-GCM key, so only members who know it can read messages and files."
+      },
+      {
+        "t": "Compare a fingerprint",
+        "d": "howlden shows a short connection fingerprint. Read it aloud on a call: if both sides see the same code, nobody is in the middle."
+      }
+    ],
+    "honest": "Honest note: private is not the same as anonymous. Members of a den connect directly, so they can see each other's network address, and your security still depends on your device and your browser.",
+    "pathLabel": "Where your messages travel",
+    "you": "You",
+    "friend": "Friend",
+    "noServer": "No server of ours",
+    "cap1": "howlden: browser to browser, encrypted",
+    "cap2": "There is simply no box in the middle to store or read anything."
+  },
+  "uses": {
+    "kicker": "Use cases",
+    "title": "A den for every pack",
+    "text": "Small groups of people who know each other are where howlden shines.",
+    "items": [
+      {
+        "t": "Friends gaming",
+        "d": "Hop into voice before the match, share your screen for the strategy and keep the memes in a text channel. Nothing to install for the friend with the new laptop."
+      },
+      {
+        "t": "Study groups",
+        "d": "A channel per subject, a voice room for exam night, notes passed straight between classmates. No accounts for anyone."
+      },
+      {
+        "t": "Family calls",
+        "d": "Grandpa types six words and he is in. Video with the whole family, no app store, no password to forget."
+      },
+      {
+        "t": "Small teams",
+        "d": "A quick room for a small team with nothing in the middle: no workspace to sign up for, no data held by a provider."
+      }
+    ]
+  },
+  "compare": {
+    "kicker": "Two approaches",
+    "title": "Server based or direct?",
+    "text": "Both approaches are good at different things. Server based apps are great for big communities, message history and reaching friends who are offline. A direct, peer to peer den is for small groups who want nothing in the middle.",
+    "topic": "Topic",
+    "server": "Server based chat apps",
+    "us": "howlden (direct)",
+    "serverShort": "Server based",
+    "usShort": "howlden",
+    "label": "Comparison of server based and direct chat",
+    "rows": [
+      [
+        "Where messages go",
+        "Through the provider's servers, which store and forward them",
+        "Straight between the members' browsers"
+      ],
+      [
+        "Account",
+        "Usually an email or a phone number and a password",
+        "A local profile on your device: username, avatar and identity key"
+      ],
+      [
+        "Group size",
+        "Large communities, thousands of people",
+        "Up to 5 people per den, or just you and one friend"
+      ],
+      [
+        "Friends who are away",
+        "Messages wait on the server until they come back",
+        "Everyone chats while online. History syncs from members who are online"
+      ],
+      [
+        "How people join",
+        "Public servers, search and invite links",
+        "Invite only. Nothing to discover"
+      ],
+      [
+        "Encryption",
+        "Depends on the app: to the server, or end to end",
+        "End to end by WebRTC, plus an optional passphrase"
+      ],
+      [
+        "Install",
+        "An app, or the browser",
+        "The browser. Installing is optional"
+      ],
+      [
+        "Moderation and bots",
+        "Often rich: roles, bots, moderation tools",
+        "Kept simple, for small groups who know each other"
+      ],
+      [
+        "Who runs it",
+        "The provider runs and pays for the servers",
+        "Nobody. The members' browsers do the work"
+      ]
+    ],
+    "note": "Want the long version? Read <a href=\"%s\">how howlden works</a>."
+  },
+  "mesh": {
+    "kicker": "Up to 5",
+    "title": "Why a den holds 5 wolves",
+    "p1": "In a den, everyone is linked to everyone, like five towers on five hills. With 4 members that is 6 links, with 5 members it is 10. Each member sends their voice and video to each of the others, so upload bandwidth grows with the size of the pack. Audio is light; video with 5 cameras on asks a lot of a home connection.",
+    "p2": "Five is where a mesh still feels good on ordinary connections. For bigger groups, a server based tool is the honest answer, and that is fine.",
+    "ticks": [
+      "Text, reactions and files are tiny and stay quick in a full den.",
+      "If two members cannot link directly, another member forwards their messages.",
+      "When both sides sit behind a strict NAT, a TURN relay can carry the encrypted traffic. <a href=\"%s\">When a connection fails</a>."
+    ],
+    "alt": "Five lookout towers on five hills, every tower linked to every other by a radio beam",
+    "links": "links"
+  },
+  "faq": {
+    "kicker": "FAQ",
+    "title": "Questions on the open channel",
+    "text": "Including the limits. A den is not the right tool for everything, and we would rather you know before you invite your pack.",
+    "items": [
+      [
+        "Is howlden really serverless?",
+        "Yes. The site and the app are static files on GitHub Pages, and once the page is loaded your messages, voice, video and files go directly between browsers. To find each other, the browsers pass a short handshake, sealed with a key made from the six words, through public relays that only see ciphertext, and each browser asks a public STUN server one question, \"what is my public address?\". When no direct route exists, an optional TURN relay forwards encrypted packets it cannot read. No server of ours ever sees your conversations."
+      ],
+      [
+        "Do I need an account or to sign up?",
+        "No email, no password and no phone number. You create a local profile: a username, an avatar and a cryptographic identity key (Ed25519 where the browser supports it), all made in your browser and kept on your device. The dens you join see your name, your avatar and your public key, nothing else."
+      ],
+      [
+        "How many people can be in a den?",
+        "Up to 5, or just two of you. A den is a full mesh: every member sends their audio, video and messages to every other member directly. That keeps everything private, but upload bandwidth grows with each person, so for big communities a server based tool is the better fit."
+      ],
+      [
+        "Do my friends need to be online?",
+        "Yes, to talk everyone has to be online at the same time, because there is no server holding messages. When you come back, members who are online share the messages you missed, but if nobody is online the den is quiet."
+      ],
+      [
+        "Why can't I connect to a friend?",
+        "Most often both of you are behind a strict NAT (some office, school, hotel and mobile carrier networks). Then a direct connection is not possible and you need a TURN relay. howlden tells you in plain words when this happens, and you can add your own TURN server in Settings."
+      ],
+      [
+        "Is howlden end to end encrypted?",
+        "Yes. WebRTC encrypts every connection end to end with DTLS (and SRTP for audio and video). You can add a den passphrase for a second layer, and compare the connection fingerprint to make sure nobody is in the middle. Your security still depends on your device: encryption cannot protect a device that is already compromised."
+      ],
+      [
+        "Can strangers find or join my den?",
+        "No. A den has no public address and is not listed anywhere. To get in, someone needs six words from a member, and that member has to type the confirmation words the newcomer reads back. Words that leak are not enough on their own, and they expire after ten minutes."
+      ],
+      [
+        "Can someone record a call?",
+        "The app has a local recording option: it saves what that device hears, only on that device, after the person confirms, and everyone in the call sees a Recording notice and hears a short sound. The notice comes from the howlden app, so it cannot stop someone who records with another program. Only talk with people you trust."
+      ],
+      [
+        "What happens if I clear my browser data?",
+        "Your local profile, identity key and dens live in your browser, so clearing site data removes them. There is no server copy to restore from, which is exactly the point, so save an encrypted backup file from Settings first: you can import it on any device, and only your backup password opens it."
+      ],
+      [
+        "Does it work on phones?",
+        "Yes, in modern mobile browsers on Android and iOS, with text, voice and video. Screen sharing from a phone browser is limited by the phone, not by howlden."
+      ],
+      [
+        "Is howlden free and open source?",
+        "Yes. It is free, MIT licensed and has no ads and no tracking. The code is on GitHub, so anyone can read how it works."
+      ]
+    ]
+  },
+  "guides": {
+    "kicker": "Guides",
+    "title": "Guides from the lookout",
+    "text": "Four short guides, in plain words.",
+    "all": "All guides",
+    "inEnglish": "In English",
+    "inPortuguese": "In Portuguese",
+    "items": {
+      "chat-without-signing-up": {
+        "short": "Getting started",
+        "description": "How to start a den with only a name and an avatar, how friends join with six words, and what you give up without an account."
+      },
+      "voice-chat-in-browser-no-download": {
+        "short": "Voice and video calls",
+        "description": "How to start a call in the browser, fix microphone permissions, share a camera or a screen, and keep the sound clean."
+      },
+      "peer-to-peer-chat-explained": {
+        "short": "How howlden works",
+        "description": "How two browsers find each other, how six words carry the handshake, what STUN and TURN do, and where a peer to peer den has limits."
+      },
+      "webrtc-connection-failed-strict-nat": {
+        "short": "When a connection fails",
+        "description": "Why two browsers sometimes cannot reach each other, the quick checks that fix most cases, and how to add a TURN relay when nothing else works."
+      }
+    }
+  },
+  "closing": {
+    "title": "Your pack is waiting. Start howling.",
+    "text": "Open a den, share six words, and you are on air in under a minute. No account to make, nothing to download, no server of ours.",
+    "cta": "Open howlden in your browser"
+  },
+  "guidesPage": {
+    "home": "Home",
+    "crumb": "Guides",
+    "h1": "Guides from the lookout",
+    "lede": "Four short guides: getting started, calls, how the connection works, and what to do when it fails.",
+    "englishTitle": "Guides in English",
+    "portugueseTitle": "Guides in Portuguese",
+    "portugueseText": "The same dens, explained in Brazilian Portuguese.",
+    "note": "The full guides are written in English, and two of them also in Portuguese. The summaries above are in your language."
+  },
+  "article": {
+    "home": "Home",
+    "guides": "Guides",
+    "guide": "Guide",
+    "updated": "Updated",
+    "read": "min read",
+    "toc": "On this page",
+    "faq": "Frequently asked questions",
+    "related": "Keep reading",
+    "cta": "Ready to try it?",
+    "ctaText": "Open a den, share six words and talk. No account, no download, no server of ours.",
+    "open": "Open a den",
+    "date": "October 14, 2026",
+    "copy": "Copy"
+  },
+  "notFound": {
+    "kicker": "404, no signal",
+    "title": "Lost in the woods",
+    "lede": "Luna tuned every band, but this page is not on the air. It may have moved, or the link has a typo.",
+    "home": "Back to the den",
+    "browse": "Browse the guides",
+    "note": "Looking for the app? <a href=\"%s\">Open a den</a>. Searching? Press <kbd class=\"kbd kbd-xs\">Ctrl K</kbd>.",
+    "short": "Page not found.",
+    "art": "A radio dial with no signal and a wolf pup holding a lantern"
+  },
+  "search": {
+    "page": "Page",
+    "guide": "Guide",
+    "section": "Section",
+    "question": "Question",
+    "homeFaq": "Home FAQ",
+    "pages": [
+      [
+        "Open a den",
+        "Start the app, no account needed"
+      ],
+      [
+        "Watch two friends connect",
+        "An animated demo of six word pairing"
+      ],
+      [
+        "30 second tour",
+        "Six pictures, from opening the app to talking"
+      ],
+      [
+        "Live preview",
+        "Try the app layout on the home page"
+      ],
+      [
+        "How inviting works",
+        "Six words out, six words back"
+      ],
+      [
+        "Why it is private",
+        "No server of ours, DTLS, relays, passphrase, fingerprint"
+      ],
+      [
+        "Features",
+        "Text, voice, video, screen share, files, reactions"
+      ],
+      [
+        "Server based or direct",
+        "Two approaches compared"
+      ],
+      [
+        "All guides",
+        "Every guide on the site"
+      ]
+    ]
+  }
+}

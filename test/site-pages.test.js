@@ -12,7 +12,9 @@ const attr = (html, re) => (re.exec(html) || [])[1];
 
 const en = readdirSync(join(process.cwd(), 'scripts', 'site', 'guides')).filter((f) => f.endsWith('.html'));
 const pt = readdirSync(join(process.cwd(), 'scripts', 'site', 'guides', 'pt')).filter((f) => f.endsWith('.html'));
-const pages = ['index.html', 'guides.html', '404.html', ...en, ...pt.map((f) => `pt/${f}`)];
+const langs = ['pt', 'es', 'ja'];
+const homes = ['index.html', 'guides.html', ...langs.flatMap((l) => [`${l}/index.html`, `${l}/guides.html`])];
+const pages = [...homes, '404.html', ...en, ...pt.map((f) => `pt/${f}`)];
 
 describe('site pages', () => {
   it('keeps a small set of guides: at most 4 in English and 2 in Portuguese', () => {
@@ -69,13 +71,13 @@ describe('site pages', () => {
     expect(og.startsWith(SITE)).toBe(true);
     expect(existsSync(join(docs, og.slice(SITE.length)))).toBe(true);
     expect(html).toContain('rel="me noopener"');
-    expect(html).toMatch(/Built with <a href="https:\/\/kwy404\.github\.io\/monsoon\/">Monsoon<\/a>/);
-    expect(html).toMatch(/Interactive parts built with <a href="https:\/\/kwy404\.github\.io\/Voodoo\.js\/">Voodoo\.js<\/a>/);
-    for (const name of ['monsoon', 'Voodoo.js', 'filefinch', 'breakhound', 'vueleap', 'graphemely', 'numberparrot', 'edgegoat', 'cookieowl', 'installkite', 'a11ymedic', 'fontsketch', 'kastor']) {
+    for (const repo of ['monsoon', 'Voodoo.js', 'glyphfox']) expect(html).toContain(`<a href="https://github.com/kwy404/${repo}">`);
+    if (html.includes('<html lang="en">')) expect(html).toMatch(/Built with <a href="https:\/\/github\.com\/kwy404\/monsoon">Monsoon<\/a>, <a href="https:\/\/github\.com\/kwy404\/Voodoo\.js">Voodoo\.js<\/a> and <a href="https:\/\/github\.com\/kwy404\/glyphfox">glyphfox<\/a>/);
+    for (const name of ['monsoon', 'Voodoo.js', 'glyphfox', 'filefinch', 'breakhound', 'vueleap', 'graphemely', 'numberparrot', 'edgegoat', 'cookieowl', 'installkite', 'a11ymedic', 'fontsketch', 'kastor']) {
       expect(html).toContain(`https://kwy404.github.io/${name}/`);
     }
-    expect(html).toContain('https://cdn.jsdelivr.net/npm/monsooncss@0.2.0/dist/monsoon.min.css');
-    expect(html).toContain('https://cdn.jsdelivr.net/npm/voodoojs@1.0.0/dist/voodoo.full.min.js');
+    expect(html).toContain('https://cdn.jsdelivr.net/npm/monsooncss@0.2.1/dist/monsoon.min.css');
+    expect(html).toContain('https://cdn.jsdelivr.net/npm/voodoojs@1.1.1/dist/voodoo.full.min.js');
   });
 
   it.each(pages)('%s follows the house rules', (p) => {
@@ -110,10 +112,26 @@ describe('site pages', () => {
 
   it('lists every indexable page in the sitemap, and robots points to it', () => {
     const sitemap = read('sitemap.xml');
-    for (const p of pages.filter((x) => x !== '404.html')) expect(sitemap).toContain(`<loc>${SITE}${p === 'index.html' ? '' : p}</loc>`);
+    for (const p of pages.filter((x) => x !== '404.html')) expect(sitemap).toContain(`<loc>${SITE}${p.replace(/(^|\/)index\.html$/, '$1')}</loc>`);
     expect(sitemap).toContain('xhtml:link rel="alternate" hreflang="pt-BR"');
     expect(read('robots.txt')).toContain(`Sitemap: ${SITE}sitemap.xml`);
     expect(read('404.html')).toContain('<meta name="robots" content="noindex">');
+  });
+
+  it('ships the home page and the guide index in four languages, linked by hreflang', () => {
+    const tags = { en: 'en', pt: 'pt-BR', es: 'es', ja: 'ja' };
+    for (const page of ['index.html', 'guides.html']) {
+      for (const [l, tag] of Object.entries(tags)) {
+        const html = read(l === 'en' ? page : `${l}/${page}`);
+        expect(html).toContain(`<html lang="${tag}">`);
+        for (const [o, otag] of Object.entries(tags)) expect(html).toContain(`hreflang="${otag}" href="${SITE}${o === 'en' ? '' : `${o}/`}${page === 'index.html' ? '' : page}"`);
+        expect(html).toContain('hreflang="x-default"');
+        expect(existsSync(join(docs, `search.${l}.json`))).toBe(true);
+      }
+    }
+    const ja = read('ja/index.html');
+    expect(ja).not.toContain('Call your pack');
+    expect(ja).toContain('id="lk-i18n"');
   });
 
   it('describes the app as a WebApplication with price 0 and an FAQ', () => {
