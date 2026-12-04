@@ -127,7 +127,9 @@ describe('backup', () => {
     const me = await createIdentity('ECDSA-P256');
     const payload = { profile: { id: me.id, name: 'Ana' }, alg: me.alg, publicKey: me.publicKey, pkcs8: Array.from(me.pkcs8), friends: [{ id: 'f1', name: 'Bia' }] };
     const file = await exportBackup(payload, 'correct horse battery', FAST);
-    expect(file).not.toContain('Ana');
+    // The file is JSON around base64 ciphertext, so look for the name as a JSON value, not as three letters that base64 can produce.
+    expect(file).not.toContain('"Ana"');
+    expect(file).not.toContain('"Bia"');
     expect(JSON.parse(file)).toMatchObject({ format: 'howlden-backup', v: 1, cipher: 'AES-GCM', kdf: { name: 'PBKDF2', hash: 'SHA-256', iterations: FAST } });
     const back = await importBackup(file, 'correct horse battery');
     expect(back).toEqual(payload);
