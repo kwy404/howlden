@@ -11,14 +11,16 @@
 
 <p align="center">
   <a href="https://github.com/kwy404/howlden/actions/workflows/ci.yml"><img src="https://github.com/kwy404/howlden/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <a href="https://github.com/kwy404/howlden/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-7c5cff" alt="MIT license"></a>
+  <a href="https://github.com/kwy404/howlden/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-a33a24" alt="MIT license"></a>
 </p>
 
 <p align="center">
   <a href="https://kwy404.github.io/howlden/app/"><b>Open the app</b></a> &middot;
   <a href="https://kwy404.github.io/howlden/">Website</a> &middot;
   <a href="https://kwy404.github.io/howlden/guides.html">Guides</a> &middot;
-  <a href="https://github.com/kwy404/howlden/blob/main/i18n/README.pt-BR.md">Português</a>
+  <a href="https://github.com/kwy404/howlden/blob/main/i18n/README.pt-BR.md">Português</a> &middot;
+  <a href="https://github.com/kwy404/howlden/blob/main/i18n/README.es.md">Español</a> &middot;
+  <a href="https://github.com/kwy404/howlden/blob/main/i18n/README.ja.md">日本語</a>
 </p>
 
 howlden is a small group chat that runs entirely in the browser: dens with text channels, voice channels, video and screen share. You pick a name and an avatar, share six words with a friend, and you are talking. Messages, calls and files go straight between the browsers over WebRTC, end to end encrypted.
@@ -90,8 +92,9 @@ npm run serve   # http://127.0.0.1:8080/
 | `npm run e2e` | A real two browser connection test with fake media devices |
 | `npm run site` | Builds the website, guides, sitemap and art from `scripts/site/` |
 | `npm run site:check` | Fails when the built site is stale or has a broken internal link |
+| `npm run site:i18n` | Fails when a site language is missing a string |
 
-The website is built with [Monsoon](https://kwy404.github.io/monsoon/) and its interactive parts with [Voodoo.js](https://kwy404.github.io/Voodoo.js/). The art (Luna, her pack, the icons and the scenes) is original SVG drawn in code in `scripts/site/`. See [CONTRIBUTING.md](https://github.com/kwy404/howlden/blob/main/CONTRIBUTING.md).
+The website comes in English, Portuguese, Spanish and Japanese. Its strings live in `scripts/site/i18n/`, and `npm run site:i18n` fails when a language is missing a key. It is built with [Monsoon](https://github.com/kwy404/monsoon), [Voodoo.js](https://github.com/kwy404/Voodoo.js) and [glyphfox](https://github.com/kwy404/glyphfox). The art (Luna, her pack, the fire lookout and the scenes) is original SVG drawn in code in `scripts/site/`, and the design notes are in `scripts/site/DESIGN.md`. See [CONTRIBUTING.md](https://github.com/kwy404/howlden/blob/main/CONTRIBUTING.md).
 
 ## Author
 

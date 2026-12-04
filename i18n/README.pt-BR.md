@@ -11,14 +11,16 @@
 
 <p align="center">
   <a href="https://github.com/kwy404/howlden/actions/workflows/ci.yml"><img src="https://github.com/kwy404/howlden/actions/workflows/ci.yml/badge.svg" alt="Status do CI"></a>
-  <a href="https://github.com/kwy404/howlden/blob/main/LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-7c5cff" alt="Licença MIT"></a>
+  <a href="https://github.com/kwy404/howlden/blob/main/LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-a33a24" alt="Licença MIT"></a>
 </p>
 
 <p align="center">
   <a href="https://kwy404.github.io/howlden/app/"><b>Abrir o app</b></a> &middot;
   <a href="https://kwy404.github.io/howlden/">Site</a> &middot;
   <a href="https://kwy404.github.io/howlden/pt/chat-sem-cadastro.html">Primeiros passos</a> &middot;
-  <a href="https://github.com/kwy404/howlden/blob/main/README.md">English</a>
+  <a href="https://github.com/kwy404/howlden/blob/main/README.md">English</a> &middot;
+  <a href="https://github.com/kwy404/howlden/blob/main/i18n/README.es.md">Español</a> &middot;
+  <a href="https://github.com/kwy404/howlden/blob/main/i18n/README.ja.md">日本語</a>
 </p>
 
 O howlden é um chat em grupo pequeno que roda inteiro no navegador: dens com canais de texto, canais de voz, vídeo e compartilhamento de tela. Você escolhe um nome e um avatar, passa seis palavras para um amigo e já estão conversando. Mensagens, chamadas e arquivos vão direto entre os navegadores por WebRTC, com criptografia de ponta a ponta.
@@ -72,6 +74,8 @@ npm run serve   # http://127.0.0.1:8080/
 ```
 
 Os comandos de desenvolvimento estão no [README em inglês](https://github.com/kwy404/howlden/blob/main/README.md#development).
+
+O site existe em inglês, português, espanhol e japonês, e é feito com [Monsoon](https://github.com/kwy404/monsoon), [Voodoo.js](https://github.com/kwy404/Voodoo.js) e [glyphfox](https://github.com/kwy404/glyphfox).
 
 ## Autor
 
