@@ -182,7 +182,11 @@ for (const g of [...en, ...pt]) {
 }
 
 // The 404 page is served at any missing path, so its links are rooted.
-const rootLinks = (html) => html.replace(/\b(href|src)="(?![a-z]+:|#|\/)([^"]*)"/g, (_, a, v) => `${a}="/howlden/${v.replace(/^\.\//, '')}"`);
+// Bound attributes (:href) hold expressions, so the search results get the base as a string.
+const rootLinks = (html) =>
+  html
+    .replace(/(?<![:\w-])(href|src)="(?![a-z]+:|#|\/)([^"]*)"/g, (_, a, v) => `${a}="/howlden/${v.replace(/^\.\//, '')}"`)
+    .replace(/:href="r\.url"/g, `:href="'/howlden/' + r.url"`);
 out['404.html'] = rootLinks(
   page(
     { kind: 'notfound', lang: 'en', path: '404.html', base: '', noindex: true, og: 'og.png', title: STR.en.meta.notFoundTitle, description: STR.en.meta.notFoundDesc },

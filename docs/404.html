@@ -110,7 +110,7 @@
     <label class="command-palette-search"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><input id="search-input" class="command-palette-input" v-model="q" @input="sel = 0" placeholder="Search guides and questions" autocomplete="off" spellcheck="false" aria-label="Search" aria-controls="search-results"></label>
     <div id="search-results" class="command-palette-list" role="listbox" aria-label="Results">
       <p class="command-palette-heading" v-if="!q">Luna suggests</p>
-      <a v-for="(r, i) in hits(q, S.ready)" :key="r.url" :href="/howlden/r.url" class="command-palette-item" role="option" :aria-selected="i === sel ? 'true' : 'false'" @mouseenter="sel = i"><span class="hit-kind" v-text="r.kind"></span><span class="hit-text"><span class="hit-title" v-text="r.title"></span><span class="hit-sub" v-text="r.sub"></span></span></a>
+      <a v-for="(r, i) in hits(q, S.ready)" :key="r.url" :href="'/howlden/' + r.url" class="command-palette-item" role="option" :aria-selected="i === sel ? 'true' : 'false'" @mouseenter="sel = i"><span class="hit-kind" v-text="r.kind"></span><span class="hit-text"><span class="hit-title" v-text="r.title"></span><span class="hit-sub" v-text="r.sub"></span></span></a>
       <p class="command-palette-empty" v-if="q &amp;&amp; !hits(q, S.ready).length">No signal. Luna tuned every band and found nothing.</p>
     </div>
     <div class="command-palette-footer"><span><kbd class="kbd kbd-xs">Enter</kbd> open</span><span><kbd class="kbd kbd-xs">Esc</kbd> close</span></div>

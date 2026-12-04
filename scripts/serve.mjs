@@ -1,4 +1,5 @@
 // Tiny static server for local QA and the browser test: node scripts/serve.mjs [port] [root]
+// It also answers under /howlden/, the base path of GitHub Pages, so 404.html works here too.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -16,6 +17,9 @@ export function serve(port = 8080, root = 'docs') {
   const server = createServer(async (req, res) => {
     try {
       let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      // GitHub Pages serves the site under /howlden/, and 404.html links there
+      // with absolute paths; map that base back to the root here.
+      if (path === '/howlden' || path.startsWith('/howlden/')) path = path.slice('/howlden'.length) || '/';
       let file = normalize(join(base, path));
       if (!file.startsWith(base)) throw new Error('outside');
       const info = await stat(file).catch(() => null);
