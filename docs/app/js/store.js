@@ -3,7 +3,7 @@
 // with AES-GCM under the PIN key before it is written. Nothing leaves the
 // device except through the peer connections the user opens.
 
-import { seal, unseal } from '../core/identity.js';
+import { seal, unseal } from '../core/identity.js?v=299c60f18d';
 
 const DB = 'howlden';
 const VERSION = 2;

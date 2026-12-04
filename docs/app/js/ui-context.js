@@ -3,11 +3,11 @@
 // ui-voice.js. Everything here acts on this device or through the den, never
 // through a server.
 
-import { copyText } from './dom.js';
-import { contextMenu, setCopyLabel } from './menu.js';
-import { memberCard } from './ui-shell.js';
-import { toast } from './ui-modal.js';
-import { DM_TEXT } from './session.js';
+import { copyText } from './dom.js?v=299c60f18d';
+import { contextMenu, setCopyLabel } from './menu.js?v=299c60f18d';
+import { memberCard } from './ui-shell.js?v=299c60f18d';
+import { toast } from './ui-modal.js?v=299c60f18d';
+import { DM_TEXT } from './session.js?v=299c60f18d';
 
 /** The notification level submenu for a den (this device only). */
 export function notifyItems(app, s) {

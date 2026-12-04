@@ -1,15 +1,15 @@
 // The first screen (create a local profile or join with an invite), the PIN
 // unlock screen, the friendly human check and the avatar cropper.
 
-import { h, replace } from './dom.js';
-import { icon } from './icons.js';
-import { modal, toast } from './ui-modal.js';
-import { avatarUrl } from '../core/avatar.js';
-import { randomId } from '../core/crypto.js';
-import { findCode } from '../core/invite.js';
-import { resolvePhrase, splitPhrase, wordsFromLink } from '../core/words.js';
-import { LANGS } from './i18n.js';
-import { vSelect, vSlider, vSwatches, vSwitch } from './controls.js';
+import { h, replace } from './dom.js?v=299c60f18d';
+import { icon } from './icons.js?v=299c60f18d';
+import { modal, toast } from './ui-modal.js?v=299c60f18d';
+import { avatarUrl } from '../core/avatar.js?v=299c60f18d';
+import { randomId } from '../core/crypto.js?v=299c60f18d';
+import { findCode } from '../core/invite.js?v=299c60f18d';
+import { resolvePhrase, splitPhrase, wordsFromLink } from '../core/words.js?v=299c60f18d';
+import { LANGS } from './i18n.js?v=299c60f18d';
+import { vSelect, vSlider, vSwatches, vSwitch } from './controls.js?v=299c60f18d';
 
 /** Image source for an avatar value: a generated seed or an uploaded data URL. */
 export function avatarSrc(value) {

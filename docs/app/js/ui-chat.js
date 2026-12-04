@@ -3,21 +3,21 @@
 // saved messages and reminders, search, the file gallery, read markers, and
 // the composer with mentions, slash commands, formatting and attachments.
 
-import { h, replace, formatDay, copyText } from './dom.js';
-import { icon, reactionIcon } from './icons.js';
-import { stickerEl } from './stickers.js';
-import { avatarImg, closePopover, colorOf, idBadge, memberCard, popover } from './ui-shell.js';
-import { confirmDialog, modal, promptDialog, toast } from './ui-modal.js';
-import { forwardModal, formatBar, historyModal, pollBlock, pollDialog, recordVoice, remindItems, voicePlayer } from './ui-chat-kinds.js';
-import { contextMenu, openMenu } from './menu.js';
-import { copyImage } from './ui-context.js';
-import { pickableReactions, pickableStickers, season } from './seasonal.js';
-import { plainText, render as renderMarkdown } from '../core/markdown.js';
-import { BASE_REACTIONS, REACTIONS, isPinned, reactors } from '../core/history.js';
-import { formatSize, MAX_FILE } from '../core/chunks.js';
-import { COMMANDS, parseCommand, suggestCommands } from '../core/commands.js';
-import { HAS, emptySearch, matchRecord, parseSearch } from '../core/search.js';
-import { formatDuration } from '../core/call.js';
+import { h, replace, formatDay, copyText } from './dom.js?v=299c60f18d';
+import { icon, reactionIcon } from './icons.js?v=299c60f18d';
+import { stickerEl } from './stickers.js?v=299c60f18d';
+import { avatarImg, closePopover, colorOf, idBadge, memberCard, popover } from './ui-shell.js?v=299c60f18d';
+import { confirmDialog, modal, promptDialog, toast } from './ui-modal.js?v=299c60f18d';
+import { forwardModal, formatBar, historyModal, pollBlock, pollDialog, recordVoice, remindItems, voicePlayer } from './ui-chat-kinds.js?v=299c60f18d';
+import { contextMenu, openMenu } from './menu.js?v=299c60f18d';
+import { copyImage } from './ui-context.js?v=299c60f18d';
+import { pickableReactions, pickableStickers, season } from './seasonal.js?v=299c60f18d';
+import { plainText, render as renderMarkdown } from '../core/markdown.js?v=299c60f18d';
+import { BASE_REACTIONS, REACTIONS, isPinned, reactors } from '../core/history.js?v=299c60f18d';
+import { formatSize, MAX_FILE } from '../core/chunks.js?v=299c60f18d';
+import { COMMANDS, parseCommand, suggestCommands } from '../core/commands.js?v=299c60f18d';
+import { HAS, emptySearch, matchRecord, parseSearch } from '../core/search.js?v=299c60f18d';
+import { formatDuration } from '../core/call.js?v=299c60f18d';
 
 const GROUP_MS = 7 * 60 * 1000;
 const PAGE = 150;

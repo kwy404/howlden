@@ -1,8 +1,8 @@
 // One den on this device: its settings, messages, mesh connection, typing and
 // voice state, file transfers and the optional passphrase layer.
 
-import { DIRECT_MEMBERS, Emitter, MAX_MEMBERS, Mesh, MeshError } from '../core/mesh.js';
-import { RtcLink } from '../core/rtc.js';
+import { DIRECT_MEMBERS, Emitter, MAX_MEMBERS, Mesh, MeshError } from '../core/mesh.js?v=299c60f18d';
+import { RtcLink } from '../core/rtc.js?v=299c60f18d';
 import {
   HistorySync,
   REACTIONS,
@@ -18,16 +18,16 @@ import {
   votePoll,
   sortRecords,
   toggleReaction,
-} from '../core/history.js';
-import { channelName, denConfig, mergeDen, visibleChannels } from '../core/denstate.js';
-import { decryptBytes, decryptJSON, deriveKey, encryptBytes, encryptJSON, keyCheck, randomId, sdpFingerprints, verifyKeyCheck } from '../core/crypto.js';
-import { codeLink, invitePayload, packCode, replyPayload } from '../core/invite.js';
-import { Assembler, CHUNK_SIZE, MAX_FILE, decodeChunk, encodeChunk, slices } from '../core/chunks.js';
-import { mentions } from '../core/markdown.js';
-import { checkProof, friendStatus, nonce, proveIdentity } from '../core/identity.js';
-import { confirmWords } from '../core/words.js';
-import { RateLimit } from '../core/call.js';
-import * as store from './store.js';
+} from '../core/history.js?v=299c60f18d';
+import { channelName, denConfig, mergeDen, visibleChannels } from '../core/denstate.js?v=299c60f18d';
+import { decryptBytes, decryptJSON, deriveKey, encryptBytes, encryptJSON, keyCheck, randomId, sdpFingerprints, verifyKeyCheck } from '../core/crypto.js?v=299c60f18d';
+import { codeLink, invitePayload, packCode, replyPayload } from '../core/invite.js?v=299c60f18d';
+import { Assembler, CHUNK_SIZE, MAX_FILE, decodeChunk, encodeChunk, slices } from '../core/chunks.js?v=299c60f18d';
+import { mentions } from '../core/markdown.js?v=299c60f18d';
+import { checkProof, friendStatus, nonce, proveIdentity } from '../core/identity.js?v=299c60f18d';
+import { confirmWords } from '../core/words.js?v=299c60f18d';
+import { RateLimit } from '../core/call.js?v=299c60f18d';
+import * as store from './store.js?v=299c60f18d';
 
 const PLAIN_TYPES = new Set(['key', 'key-ok', 'key-bad', 'id-hello', 'id-proof']);
 export const DM_TEXT = 'c0de0001';

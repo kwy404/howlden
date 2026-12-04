@@ -1,13 +1,13 @@
 // Keyboard: the quick switcher (Ctrl+K), the shortcuts sheet (Ctrl+/) and the
 // app wide shortcuts. Everything here only moves around this device.
 
-import { h, replace } from './dom.js';
-import { icon } from './icons.js';
-import { modal } from './ui-modal.js';
-import { avatarImg } from './ui-shell.js';
-import { closeMenus, menuOpen } from './menu.js';
-import { DM_TEXT } from './session.js';
-import { visibleChannels } from '../core/denstate.js';
+import { h, replace } from './dom.js?v=299c60f18d';
+import { icon } from './icons.js?v=299c60f18d';
+import { modal } from './ui-modal.js?v=299c60f18d';
+import { avatarImg } from './ui-shell.js?v=299c60f18d';
+import { closeMenus, menuOpen } from './menu.js?v=299c60f18d';
+import { DM_TEXT } from './session.js?v=299c60f18d';
+import { visibleChannels } from '../core/denstate.js?v=299c60f18d';
 
 const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
 export const MOD = mac ? 'Cmd' : 'Ctrl';

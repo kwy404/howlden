@@ -36,7 +36,8 @@ for (const page of pages) {
     const url = m[1];
     if (/^(https?:|mailto:|data:)/.test(url) || url.startsWith(':')) continue;
     checked++;
-    const [path, frag] = url.split('#');
+    const [withQuery, frag] = url.split('#');
+    const path = withQuery.split('?')[0];
     let target;
     if (!path) target = page;
     else if (path.startsWith('/howlden/')) target = join(docs, path.slice('/howlden/'.length));

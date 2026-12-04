@@ -9,7 +9,7 @@
 // 1. lists, autolinks and [text](https://url) for http and https only,
 // <@peerid> mentions, @everyone, and backslash escapes.
 
-import { highlight } from './highlight.js';
+import { highlight } from './highlight.js?v=299c60f18d';
 
 const ESCAPABLE = new Set('\\`*_~|[]()<>#@-.!>'.split(''));
 const MAX_DEPTH = 8;

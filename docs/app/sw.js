@@ -1,7 +1,10 @@
 // howlden service worker: keeps the app shell available offline and opens
 // the right channel when a mention notification is clicked.
 
-const CACHE = 'howlden-app-v7';
+// VERSION is the asset version stamped by scripts/sync-core.mjs. The pages ask for scripts and
+// styles with ?v=VERSION, so the cache name and the precached URLs change with them.
+const VERSION = '299c60f18d';
+const CACHE = `howlden-app-${VERSION}`;
 const SHELL = [
   './',
   'index.html',
@@ -76,7 +79,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => Promise.all(SHELL.map((url) => cache.add(url).catch(() => null))))
+      .then((cache) => Promise.all(SHELL.map((url) => cache.add(/^(js|core)\/|^app\.css$|^\.\.\/seasons\.js$/.test(url) ? `${url}?v=${VERSION}` : url).catch(() => null))))
       .then(() => self.skipWaiting()),
   );
 });

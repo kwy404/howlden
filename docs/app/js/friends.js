@@ -1,8 +1,8 @@
 // The friends list: everyone whose identity key was verified on a connection.
 
-import { Emitter } from '../core/mesh.js';
-import { friendStatus } from '../core/identity.js';
-import * as store from './store.js';
+import { Emitter } from '../core/mesh.js?v=299c60f18d';
+import { friendStatus } from '../core/identity.js?v=299c60f18d';
+import * as store from './store.js?v=299c60f18d';
 
 export class Friends extends Emitter {
   constructor(app) {

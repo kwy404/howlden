@@ -2,17 +2,17 @@
 // friend types or scans them, and the handshake travels encrypted through
 // public relays that cannot read it.
 
-import { h, replace, copyText } from './dom.js';
-import { icon } from './icons.js';
-import { modal, toast } from './ui-modal.js';
-import { avatarSrc } from './ui-account.js';
-import { codeErrorText, failureBox, qrElement } from './ui-flows.js';
-import { findCode, readInvite, readReply } from '../core/invite.js';
-import { MeshError } from '../core/mesh.js';
-import { CODE_LIFETIME_MS, CodeCreator, CodeJoiner } from '../core/pairing.js';
-import { WORDLIST } from '../core/wordlist.js';
-import { WORD_COUNT, normalizeWord, resolvePhrase, resolveWord, splitPhrase, suggestWords, wordsFromLink, wordsLink } from '../core/words.js';
-import { randomId } from '../core/crypto.js';
+import { h, replace, copyText } from './dom.js?v=299c60f18d';
+import { icon } from './icons.js?v=299c60f18d';
+import { modal, toast } from './ui-modal.js?v=299c60f18d';
+import { avatarSrc } from './ui-account.js?v=299c60f18d';
+import { codeErrorText, failureBox, qrElement } from './ui-flows.js?v=299c60f18d';
+import { findCode, readInvite, readReply } from '../core/invite.js?v=299c60f18d';
+import { MeshError } from '../core/mesh.js?v=299c60f18d';
+import { CODE_LIFETIME_MS, CodeCreator, CodeJoiner } from '../core/pairing.js?v=299c60f18d';
+import { WORDLIST } from '../core/wordlist.js?v=299c60f18d';
+import { WORD_COUNT, normalizeWord, resolvePhrase, resolveWord, splitPhrase, suggestWords, wordsFromLink, wordsLink } from '../core/words.js?v=299c60f18d';
+import { randomId } from '../core/crypto.js?v=299c60f18d';
 
 // Six word inputs
 

@@ -2,8 +2,8 @@
 // per member volume, output device, push to talk, music mode, local call
 // recording and the speaking ring.
 
-import { Emitter } from '../core/mesh.js';
-import { MUSIC_BITRATE, micConstraints, pickRecordingType, tunedParameters, usesDenoise } from '../core/call.js';
+import { Emitter } from '../core/mesh.js?v=299c60f18d';
+import { MUSIC_BITRATE, micConstraints, pickRecordingType, tunedParameters, usesDenoise } from '../core/call.js?v=299c60f18d';
 
 const SLOTS = ['mic', 'camera', 'screen'];
 const SPEAK_LEVEL = 0.018;
@@ -71,7 +71,7 @@ export class MediaManager extends Emitter {
     for (const track of raw.getAudioTracks()) if ('contentHint' in track) track.contentHint = this.music ? 'music' : 'speech';
     if (!usesDenoise({ noiseMode: this.noiseMode, music: this.music }) || !this.ctx?.audioWorklet || typeof AudioWorkletNode === 'undefined') return { raw, out: raw, chain: null };
     try {
-      this.workletReady ??= this.ctx.audioWorklet.addModule(new URL('./denoise-worklet.js', import.meta.url));
+      this.workletReady ??= this.ctx.audioWorklet.addModule(new URL('./denoise-worklet.js?v=299c60f18d', import.meta.url));
       await this.workletReady;
       const src = this.ctx.createMediaStreamSource(raw);
       const node = new AudioWorkletNode(this.ctx, 'howlden-denoise', { processorOptions: { sensitivity: this.sensitivity } });
