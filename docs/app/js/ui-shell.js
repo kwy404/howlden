@@ -1,18 +1,18 @@
 // The frame around the chat: den rail, channel sidebar, header, member list,
 // voice panel and user panel, plus menus and popouts.
 
-import { vSlider, vSwitch } from './controls.js?v=299c60f18d';
-import { h, replace } from './dom.js?v=299c60f18d';
-import { icon } from './icons.js?v=299c60f18d';
-import { avatarTraits, nameColor } from '../core/avatar.js?v=299c60f18d';
-import { avatarSrc } from './ui-account.js?v=299c60f18d';
-import { renderHomeSide } from './ui-home.js?v=299c60f18d';
-import { DM_TEXT } from './session.js?v=299c60f18d';
-import { visibleChannels } from '../core/denstate.js?v=299c60f18d';
-import { activeStatus } from '../core/mesh.js?v=299c60f18d';
-import { openMenu } from './menu.js?v=299c60f18d';
-import { notifyItems } from './ui-context.js?v=299c60f18d';
-import { promptDialog } from './ui-modal.js?v=299c60f18d';
+import { vSlider, vSwitch } from './controls.js?v=50326ccf65';
+import { h, replace } from './dom.js?v=50326ccf65';
+import { icon } from './icons.js?v=50326ccf65';
+import { avatarTraits, nameColor } from '../core/avatar.js?v=50326ccf65';
+import { avatarSrc } from './ui-account.js?v=50326ccf65';
+import { renderHomeSide } from './ui-home.js?v=50326ccf65';
+import { DM_TEXT } from './session.js?v=50326ccf65';
+import { visibleChannels } from '../core/denstate.js?v=50326ccf65';
+import { activeStatus } from '../core/mesh.js?v=50326ccf65';
+import { openMenu } from './menu.js?v=50326ccf65';
+import { notifyItems } from './ui-context.js?v=50326ccf65';
+import { promptDialog } from './ui-modal.js?v=50326ccf65';
 
 /** Display color for a member: their accent, or a color from their avatar. */
 export const colorOf = (m, id = '') => m?.accent || nameColor(m?.avatar || id || m?.id || '');
@@ -464,7 +464,7 @@ function denMenu(app, anchor) {
       { label: t('channel.ctx.markAllRead'), icon: 'check', disabled: !u.count && !u.mention, run: () => s.markAllRead() },
       { label: t('channel.ctx.notifications'), icon: 'bell', items: () => notifyItems(app, s) },
       '-',
-      s.status !== 'offline' ? { label: t('den.disconnect'), icon: 'logout', run: () => s.leave() } : null,
+      s.status !== 'offline' ? { label: t('den.disconnect'), icon: 'logout', run: () => ((s.paused = true), s.leave()) } : { label: t('den.connect'), icon: 'link', run: () => ((s.paused = false), s.connect() || app.inviteFlow(s)) },
       { label: t('den.remove'), icon: 'trash', danger: true, run: () => app.removeDenFlow(s) },
     ],
     { anchor, label: s.den.name, className: 'den-menu' },

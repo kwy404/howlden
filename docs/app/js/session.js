@@ -1,8 +1,10 @@
 // One den on this device: its settings, messages, mesh connection, typing and
-// voice state, file transfers and the optional passphrase layer.
+// voice state, file transfers and the optional passphrase layer. A den (or a
+// direct conversation) that has a secret stays reachable: while the app is
+// open it listens for its members and connects to them by itself.
 
-import { DIRECT_MEMBERS, Emitter, MAX_MEMBERS, Mesh, MeshError } from '../core/mesh.js?v=299c60f18d';
-import { RtcLink } from '../core/rtc.js?v=299c60f18d';
+import { DIRECT_MEMBERS, Emitter, MAX_MEMBERS, Mesh, MeshError } from '../core/mesh.js?v=50326ccf65';
+import { RtcLink } from '../core/rtc.js?v=50326ccf65';
 import {
   HistorySync,
   REACTIONS,
@@ -18,16 +20,16 @@ import {
   votePoll,
   sortRecords,
   toggleReaction,
-} from '../core/history.js?v=299c60f18d';
-import { channelName, denConfig, mergeDen, visibleChannels } from '../core/denstate.js?v=299c60f18d';
-import { decryptBytes, decryptJSON, deriveKey, encryptBytes, encryptJSON, keyCheck, randomId, sdpFingerprints, verifyKeyCheck } from '../core/crypto.js?v=299c60f18d';
-import { codeLink, invitePayload, packCode, replyPayload } from '../core/invite.js?v=299c60f18d';
-import { Assembler, CHUNK_SIZE, MAX_FILE, decodeChunk, encodeChunk, slices } from '../core/chunks.js?v=299c60f18d';
-import { mentions } from '../core/markdown.js?v=299c60f18d';
-import { checkProof, friendStatus, nonce, proveIdentity } from '../core/identity.js?v=299c60f18d';
-import { confirmWords } from '../core/words.js?v=299c60f18d';
-import { RateLimit } from '../core/call.js?v=299c60f18d';
-import * as store from './store.js?v=299c60f18d';
+} from '../core/history.js?v=50326ccf65';
+import { channelName, denConfig, mergeDen, visibleChannels } from '../core/denstate.js?v=50326ccf65';
+import { decryptBytes, decryptJSON, deriveKey, encryptBytes, encryptJSON, keyCheck, randomId, verifyKeyCheck } from '../core/crypto.js?v=50326ccf65';
+import { codeLink, invitePayload, packCode, replyPayload } from '../core/invite.js?v=50326ccf65';
+import { Assembler, CHUNK_SIZE, MAX_FILE, decodeChunk, encodeChunk, slices } from '../core/chunks.js?v=50326ccf65';
+import { mentions } from '../core/markdown.js?v=50326ccf65';
+import { checkProof, nonce, proveIdentity } from '../core/identity.js?v=50326ccf65';
+import { Rejoin, Room, mergeSecrets, newSecret } from '../core/presence.js?v=50326ccf65';
+import { RateLimit } from '../core/call.js?v=50326ccf65';
+import * as store from './store.js?v=50326ccf65';
 
 const PLAIN_TYPES = new Set(['key', 'key-ok', 'key-bad', 'id-hello', 'id-proof']);
 export const DM_TEXT = 'c0de0001';
@@ -50,7 +52,8 @@ export class DenSession extends Emitter {
     this.requested = new Set();
     this.verified = new Set();
     this.ids = new Map();
-    this.pairing = new Map();
+    this.rejoin = null;
+    this.rooms = new Map();
     this.byes = new Set();
     this.decryptWarned = false;
     this.queue = Promise.resolve();
@@ -117,6 +120,17 @@ export class DenSession extends Emitter {
     this._saveSoon();
   }
 
+  /** Write the den now: for things that must survive a reload a moment later. */
+  saveNow() {
+    this._saveSoon.cancel();
+    return store.putDen(this.den);
+  }
+
+  /** Write a pending save at once (the page is being hidden or closed). */
+  flush() {
+    if (this._saveSoon.pending()) this.saveNow();
+  }
+
   // Members
 
   members() {
@@ -169,6 +183,7 @@ export class DenSession extends Emitter {
       den: { id: this.id, name: this.den.name, locked: !!this.den.locked },
       transport: { createLink: () => new RtcLink({ iceServers: app.iceServers() }) },
       host,
+      joinedAt: this.den.joinedAt ?? null,
       max: this.maxMembers,
     });
     mesh.addKnownMembers(this.den.members);
@@ -202,31 +217,105 @@ export class DenSession extends Emitter {
       this.emit('link-failed', { ...info, diagnosis: info.link?.diagnose?.(navigator.onLine) || 'strict-nat' });
     });
     mesh.on('welcome', () => {
-      mesh.welcomed = true;
-      this._saveFriend(mesh.introducer);
-      this.sync.start(mesh.introducer);
+      // My place in the den, kept so I can come back to it without an invite.
+      if (mesh.self.joinedAt != null && this.den.joinedAt == null) {
+        this.den.joinedAt = mesh.self.joinedAt;
+        this.saveNow();
+      }
       this.emit('welcome');
     });
     mesh.on('full', (f) => this.emit('notice', { kind: 'full', ...f }));
-    mesh.on('refused', (r) => this.emit('notice', { kind: 'refused', ...r }));
-    mesh.on('held', ({ peerId }) => {
-      this._startIdentity(peerId);
-      this.emit('held', peerId);
-    });
-    mesh.on('held-close', ({ peerId }) => {
-      this.ids.delete(peerId);
-      this.pairing.delete(peerId);
-      this.emit('held-close', peerId);
-    });
     mesh.on('rejected', (r) => this.emit('notice', { kind: 'rejected', name: r.peer.name, peerId: r.peer.id, count: r.count, max: r.max }));
     mesh.on('message', ({ from, body }) => this._receive(from, body));
     mesh.on('error', (err) => console.warn('howlden mesh:', err));
+    if (host && this.den.joinedAt == null) {
+      this.den.joinedAt = mesh.self.joinedAt;
+      this.saveNow();
+    }
+    this._startRejoin();
     this.emit('status');
     return mesh;
   }
 
+  // Staying connected
+
+  /** Secrets this den (or this conversation, through the friend) is found by. */
+  secrets() {
+    if (this.isDirect) return this.app.friends?.get(this.den.peer)?.secrets || [];
+    return this.den.secrets || [];
+  }
+
+  /** Go online and find the members: nothing to type, nobody to ask. */
+  connect() {
+    if (this.needsPassphrase || !this.secrets().length) return null;
+    const mesh = this.ensureMesh(false);
+    this._startRejoin();
+    return mesh;
+  }
+
+  _startRejoin() {
+    const pool = this.app.pool?.();
+    const mesh = this.mesh;
+    if (!pool || !mesh || mesh.closed) return;
+    if (!this.rejoin || this.rejoin.mesh !== mesh) {
+      this.rejoin?.stop();
+      for (const r of this.rooms.values()) r.stop();
+      this.rooms.clear();
+      const peer = this.den.peer;
+      // A conversation kept only to stay reachable waits for the other side to want it.
+      this.rejoin = new Rejoin({ mesh, allow: this.isDirect ? (id) => id === peer : () => true, passive: () => this.isDirect && !!this.den.auto && !this.messages.size });
+      this.rejoin.on('error', (err) => !/full|closed/.test(err?.reason || '') && console.warn('howlden rejoin:', err));
+    }
+    let added = false;
+    for (const secret of this.secrets()) {
+      if (this.rooms.has(secret)) continue;
+      const room = new Room({ pool, secret, selfId: this.self.id });
+      this.rooms.set(secret, room);
+      added = true;
+      room.start().then(() => {
+        if (this.rejoin?.mesh !== mesh || this.rooms.get(secret) !== room) return room.stop();
+        this.rejoin.addRoom(room);
+        this.rejoin.start();
+      });
+    }
+    return added;
+  }
+
+  /** The network came back or the tab woke up: say hello again now. */
+  wake() {
+    this.rejoin?.soon(200);
+  }
+
+  /** Learn the den's secrets from a member (or start them, for a den made before they existed). */
+  _shareDenSecret(peerId) {
+    if (this.isDirect || !this.mesh?.links.has(peerId)) return;
+    if (!this.den.secrets?.length && this.self.id < peerId) this._setDenSecrets([newSecret()]);
+    if (this.den.secrets?.length) this.sendTo(peerId, { type: 'den-secret', secrets: this.den.secrets });
+  }
+
+  _setDenSecrets(list) {
+    const merged = mergeSecrets(this.den.secrets, list);
+    if (merged.join() === (this.den.secrets || []).join()) return;
+    this.den.secrets = merged;
+    this.saveNow();
+    if (this.mesh && !this.mesh.closed) this._startRejoin();
+  }
+
+  /** Give a friend the secret we find each other by, on a direct link only. */
+  async _shareFriendSecret(peerId) {
+    if (!this.mesh?.links.has(peerId)) return;
+    const f = this.app.friends.get(peerId);
+    if (!f) return;
+    if (!f.secrets?.length && this.self.id < peerId) await this.app.friends.addSecrets(peerId, [newSecret()]);
+    const secrets = this.app.friends.get(peerId)?.secrets;
+    if (secrets?.length) this.sendTo(peerId, { type: 'friend-secret', secrets });
+  }
+
   _onLinkOpen(peerId, link) {
     link.polite = this.self.id > peerId;
+    this._shareDenSecret(peerId);
+    // Catch up on what was said while either of us was away.
+    this.sync.start(peerId);
     link.onbinary = (buf) => this._onBinary(peerId, buf);
     this.app.media.attach(this, peerId, link);
     this._startIdentity(peerId);
@@ -239,7 +328,7 @@ export class DenSession extends Emitter {
     this.emit('link-open', peerId);
   }
 
-  /** Start the identity proof with a peer once per connection (also for held peers). */
+  /** Start the identity proof with a peer once per connection. */
   _startIdentity(peerId) {
     const st = this.ids.get(peerId) || {};
     if (st.myNonce) return;
@@ -252,61 +341,7 @@ export class DenSession extends Emitter {
   }
 
   _linkOf(peerId) {
-    return this.mesh?.links.get(peerId) || this.mesh?.held.get(peerId) || null;
-  }
-
-  /** Remember the pairing nonce for a guest who joins with six words. */
-  expectPairing(peerId, pairNonce) {
-    this.pairing.set(peerId, { nonce: pairNonce, attempts: 0 });
-  }
-
-  /** The six confirmation words for the connection with a peer: the same on both ends. */
-  async confirmationWords(peerId, pairNonce) {
-    const link = this._linkOf(peerId);
-    const local = sdpFingerprints(link?.pc?.localDescription?.sdp).join(',');
-    const remote = sdpFingerprints(link?.pc?.remoteDescription?.sdp).join(',');
-    if (!local || !remote || !pairNonce) return null;
-    return confirmWords(local, remote, pairNonce);
-  }
-
-  /**
-   * The inviter typed the words the guest sees. Returns 'ok' (let in),
-   * 'refused' (third wrong try) or { left } tries.
-   */
-  async confirmHeld(peerId, typed, pairNonce) {
-    const p = this.pairing.get(peerId) || { nonce: pairNonce, attempts: 0 };
-    this.pairing.set(peerId, p);
-    const expected = await this.confirmationWords(peerId, p.nonce || pairNonce);
-    if (expected && expected.join(' ') === typed.join(' ')) {
-      this._letIn(peerId, false);
-      return 'ok';
-    }
-    p.attempts++;
-    if (p.attempts >= 3) {
-      await this.sendTo(peerId, { type: 'pair', ok: false });
-      this.mesh?.refuse(peerId, 'words');
-      return 'refused';
-    }
-    return { left: 3 - p.attempts };
-  }
-
-  /** Save a verified peer as a friend once they are really in. */
-  _saveFriend(peerId) {
-    const st = this.ids.get(peerId);
-    if (!st?.pendingFriend) return;
-    const card = st.pendingFriend;
-    st.pendingFriend = null;
-    this.app.friends.verified(card);
-  }
-
-  _letIn(peerId, auto) {
-    if (!this.mesh?.held.has(peerId)) return;
-    this._saveFriend(peerId);
-    this.sendTo(peerId, { type: 'pair', ok: true });
-    this.queue.then(() => {
-      this.mesh?.release(peerId);
-      this.emit('paired', { peerId, auto });
-    });
+    return this.mesh?.links.get(peerId) || null;
   }
 
   async createInvite() {
@@ -323,9 +358,9 @@ export class DenSession extends Emitter {
     this.mesh?.cancelInvite(inviteId);
   }
 
-  async acceptReply(reply, opts) {
+  async acceptReply(reply) {
     if (!this.mesh) throw new MeshError('expired', 'no open invite');
-    return this.mesh.acceptReply(reply, opts);
+    return this.mesh.acceptReply(reply);
   }
 
   /** Guest side: answer an invite and return the reply link. */
@@ -341,6 +376,10 @@ export class DenSession extends Emitter {
 
   leave() {
     this.app.media.leaveIfIn(this);
+    this.rejoin?.stop();
+    this.rejoin = null;
+    for (const r of this.rooms.values()) r.stop();
+    this.rooms.clear();
     this.mesh?.leave();
     this.mesh = null;
     this.typing.clear();
@@ -449,10 +488,18 @@ export class DenSession extends Emitter {
         this._check(from);
         return;
       }
-      case 'pair':
-        if (msg.ok === false) this.emit('notice', { kind: 'refused', reason: 'words' });
-        else this.emit('pair', { from, ok: true });
+      case 'den-secret':
+        // Only from a direct link: a relayed copy could come from anyone in the middle.
+        if (!this.isDirect && Array.isArray(msg.secrets) && this.mesh?.links.has(from)) this._setDenSecrets(msg.secrets.slice(0, 4));
         return;
+      case 'friend-secret': {
+        if (!Array.isArray(msg.secrets) || !this.mesh?.links.has(from)) return;
+        const st = this.ids.get(from) || {};
+        st.friendSecrets = msg.secrets.slice(0, 4);
+        this.ids.set(from, st);
+        if (st.status === 'verified') this._takeFriendSecrets(from);
+        return;
+      }
       case 'read': {
         // Read receipts: only sent by people who turned them on. Kept in memory only.
         if (!msg.reads || typeof msg.reads !== 'object') return;
@@ -500,22 +547,27 @@ export class DenSession extends Emitter {
     const result = await checkProof({ claimedId: peerId, alg: st.claim.alg, publicKey: st.claim.publicKey, signature: st.proof, connection, myNonce: st.myNonce, myId: this.self.id });
     st.status = result;
     if (result === 'verified') {
-      const m = this.member(peerId) || this.mesh?.held.get(peerId)?.peer || {};
+      const m = this.member(peerId) || {};
       const card = { id: peerId, name: m.name, avatar: m.avatar, status: m.status, statusUntil: m.statusUntil || 0, accent: m.accent, publicKey: st.claim.publicKey, alg: st.claim.alg, tag: st.claim.tag || peerId.slice(0, 4) };
-      // Someone waiting to be let in (or the inviter before it lets us in) is
-      // not a friend yet: remember the card and save it only once both agree.
-      const waiting = this.mesh?.held.has(peerId) || (this.mesh?.introducer === peerId && !this.mesh?.welcomed);
-      if (waiting) {
-        st.friend = friendStatus(this.app.friends.list(), card);
-        st.pendingFriend = card;
-      } else {
-        st.friend = await this.app.friends.verified(card);
+      // Everyone I am connected to with a proven key is a friend from now on,
+      // on both sides, until one of us removes the other. A changed key is
+      // only a notice: the connection goes on.
+      st.friend = await this.app.friends.verified(card, { explicit: this.isDirect });
+      if (st.friend !== 'removed') {
+        await this._shareFriendSecret(peerId);
+        if (st.friendSecrets) await this._takeFriendSecrets(peerId);
       }
     }
     this.emit('identity', peerId);
     this.emit('members');
-    // A known friend whose key just proved itself skips the confirmation words.
-    if (result === 'verified' && st.friend === 'known' && this.mesh?.held.has(peerId)) this._letIn(peerId, true);
+  }
+
+  async _takeFriendSecrets(peerId) {
+    const st = this.ids.get(peerId);
+    const list = st?.friendSecrets;
+    if (!list) return;
+    st.friendSecrets = null;
+    await this.app.friends.addSecrets(peerId, list);
   }
 
   /** Identity state of a peer: { status, friend } where status is 'verified', 'pending' or a failure. */
@@ -948,10 +1000,19 @@ export class DenSession extends Emitter {
 
 function debounce(fn, ms) {
   let t = null;
-  return () => {
+  const run = () => {
     clearTimeout(t);
-    t = setTimeout(fn, ms);
+    t = setTimeout(() => {
+      t = null;
+      fn();
+    }, ms);
   };
+  run.cancel = () => {
+    clearTimeout(t);
+    t = null;
+  };
+  run.pending = () => t !== null;
+  return run;
 }
 
 async function thumbnail(file) {

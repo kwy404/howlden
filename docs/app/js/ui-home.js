@@ -1,14 +1,14 @@
 // Home: friends list, direct messages, and the first steps for new dens.
 
-import { vSwitch } from './controls.js?v=299c60f18d';
-import { h, replace } from './dom.js?v=299c60f18d';
-import { icon } from './icons.js?v=299c60f18d';
-import { avatarImg, chatTools } from './ui-shell.js?v=299c60f18d';
-import { stickerEl } from './stickers.js?v=299c60f18d';
-import { season, seasonAvailable, seasonLabel, setSeasonOff } from './seasonal.js?v=299c60f18d';
-import { avatarTraits } from '../core/avatar.js?v=299c60f18d';
-import { DM_TEXT } from './session.js?v=299c60f18d';
-import { MAX_MEMBERS, activeStatus } from '../core/mesh.js?v=299c60f18d';
+import { vSwitch } from './controls.js?v=50326ccf65';
+import { h, replace } from './dom.js?v=50326ccf65';
+import { icon } from './icons.js?v=50326ccf65';
+import { avatarImg, chatTools } from './ui-shell.js?v=50326ccf65';
+import { stickerEl } from './stickers.js?v=50326ccf65';
+import { season, seasonAvailable, seasonLabel, setSeasonOff } from './seasonal.js?v=50326ccf65';
+import { avatarTraits } from '../core/avatar.js?v=50326ccf65';
+import { DM_TEXT } from './session.js?v=50326ccf65';
+import { MAX_MEMBERS, activeStatus } from '../core/mesh.js?v=50326ccf65';
 
 const ago = (app, ts) => {
   if (!ts) return '';
@@ -23,7 +23,8 @@ const ago = (app, ts) => {
 /** Sidebar on the home screen: friends link, direct messages, dens. */
 export function renderHomeSide(app) {
   const t = app.t;
-  const dms = [...app.sessions.values()].filter((s) => s.isDirect).sort((a, b) => lastTs(b) - lastTs(a));
+  // A conversation kept only so a friend can be found again is listed once something is said in it.
+  const dms = [...app.sessions.values()].filter((s) => s.isDirect && (!s.den.auto || s.messages.size || app.activeDen === s)).sort((a, b) => lastTs(b) - lastTs(a));
   return [
     h('div', { class: 'side-head is-static' }, h('span', { class: 'side-title' }, 'howlden')),
     h(
@@ -183,13 +184,14 @@ export function renderDmHeader(app, el, s) {
     h('h1', { class: 'hd-title' }, f.name, h('span', { class: 'friend-tag' }, `#${f.tag || s.den.peer.slice(0, 4)}`)),
     idState?.status === 'verified' && idState.friend === 'known' ? h('span', { class: 'verified', title: t('id.verifiedHint') }, icon('shield', { size: 14 }), t('id.verified')) : null,
     idState?.status && idState.status !== 'verified' && idState.status !== 'pending' ? h('span', { class: 'warn-tag' }, icon('warning', { size: 14 }), t('id.failed')) : null,
-    h('span', { class: 'hd-status' }, online ? t('home.connected') : t('home.notConnected')),
+    h('span', { class: 'hd-status' }, online ? t('home.connected') : f.secrets?.length ? t('home.offlineAuto', { name: f.name }) : t('home.notConnected')),
     h('span', { class: 'hd-spacer' }),
     chatTools(app),
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('call.voice', { name: f.name }), 'data-tip': t('call.voiceShort'), onclick: () => app.callFriend(f, false) }, icon('phone', { size: 22 })),
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': t('call.video', { name: f.name }), 'data-tip': t('call.videoShort'), onclick: () => app.callFriend(f, true) }, icon('camera', { size: 22 })),
     h('button', { class: `icon-btn${app.settings.dmInfo ? ' on' : ''}`, type: 'button', 'aria-pressed': String(!!app.settings.dmInfo), 'aria-label': t('info.toggle'), 'data-tip': t('info.toggle'), onclick: () => app.toggleDmInfo() }, icon('info', { size: 22 })),
-    online ? null : h('button', { class: 'btn btn-brand btn-sm', type: 'button', onclick: () => app.reconnectFriend(f) }, icon('link', { size: 16 }), t('call.reconnect')),
+    // Friends with a shared secret connect by themselves; only an older friendship needs one more invite.
+    online || f.secrets?.length ? null : h('button', { class: 'btn btn-brand btn-sm', type: 'button', onclick: () => app.reconnectFriend(f) }, icon('link', { size: 16 }), t('call.reconnect')),
   );
   el.style.setProperty('--den-hue', avatarTraits(f.avatar || f.id).hue);
 }

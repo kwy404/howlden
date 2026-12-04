@@ -1,8 +1,12 @@
 // The friends list: everyone whose identity key was verified on a connection.
+// A friend stays until removed on purpose. Each friendship keeps the secrets
+// both devices find each other by (see core/presence.js), so friends connect
+// again by themselves after a reload, a network change or days apart.
 
-import { Emitter } from '../core/mesh.js?v=299c60f18d';
-import { friendStatus } from '../core/identity.js?v=299c60f18d';
-import * as store from './store.js?v=299c60f18d';
+import { Emitter } from '../core/mesh.js?v=50326ccf65';
+import { friendStatus } from '../core/identity.js?v=50326ccf65';
+import { mergeSecrets } from '../core/presence.js?v=50326ccf65';
+import * as store from './store.js?v=50326ccf65';
 
 export class Friends extends Emitter {
   constructor(app) {
@@ -33,12 +37,15 @@ export class Friends extends Emitter {
 
   /**
    * Record a peer whose key was just verified. Returns 'known' when the same
-   * key was seen before, 'new' for a first meeting and 'name-clash' when a
-   * friend with the same name uses another key.
+   * key was seen before, 'new' for a first meeting, 'key-changed' when a
+   * friend now uses another key and 'name-clash' when a friend with the same
+   * name uses another key. None of these stops the connection.
    */
-  async verified(peer) {
+  async verified(peer, { explicit = false } = {}) {
     const status = friendStatus(this.list(), peer);
     const have = this.map.get(peer.id);
+    // Removed on purpose: meeting again in a den does not bring them back, a new invite does.
+    if (have?.removed && !explicit) return 'removed';
     const now = Date.now();
     const f = {
       ...have,
@@ -58,8 +65,22 @@ export class Friends extends Emitter {
     this.map.set(f.id, f);
     await store.putFriend(f);
     if (status === 'name-clash') this.emit('warning', f);
+    if (status === 'key-changed') this.emit('key-changed', f);
     this.emit('change');
+    if (status === 'new' || have?.removed) this.emit('added', f);
     return status;
+  }
+
+  /** Keep the secrets a friend and I find each other by. Emits 'secrets' when they change. */
+  async addSecrets(id, list) {
+    const f = this.get(id);
+    if (!f) return false;
+    const merged = mergeSecrets(f.secrets, list);
+    if (merged.join() === (f.secrets || []).join()) return false;
+    f.secrets = merged;
+    await store.putFriend(f);
+    this.emit('secrets', f);
+    return true;
   }
 
   async touch(id, patch) {
@@ -71,6 +92,7 @@ export class Friends extends Emitter {
   }
 
   async remove(id) {
-    await this.touch(id, { removed: true });
+    await this.touch(id, { removed: true, secrets: [] });
+    this.emit('removed', id);
   }
 }

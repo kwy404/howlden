@@ -1,16 +1,20 @@
 // End to end test in a real browser with live public relays: seven people
 // with fake cameras and microphones create profiles; a den is built with six
-// words (confirmed with six more words) and no link is ever shown, wrong
-// words and a sixth member are refused, five people chat and talk with noise
+// words and nothing else (no link is ever shown, the guest never presses a
+// button and nobody types words back), one set of words lets two people in,
+// a sixth member is turned away, five people chat and talk with noise
 // suppression on (audio bytes must flow), polls, threads, pins, edit history,
-// voice messages and search sync, friends pair with six words, "Call
-// a friend" rings a new friend, stickers, live reactions, music mode, push
-// to talk and a local recording with its notice work in that call, a known
+// voice messages and search sync, friends pair with six words, "Call a
+// friend" rings a new friend, stickers, live reactions, music mode, push to
+// talk and a local recording with its notice work in that call, a known
 // friend is called with only six words, a screen share fills the call view,
-// and accounts survive a PIN lock and a backup. The shared menu opens on right
-// click, long press and Shift+F10 on messages, people, channels and call
-// tiles, and the quick switcher, shortcuts sheet, read receipts, notification
-// levels, local mute and volume, mark unread and message links work.
+// friends and den members reconnect by themselves after a reload on either
+// side and after the host was away, messages sent meanwhile arrive, and
+// accounts survive a PIN lock and a backup. No confirmation prompt appears
+// anywhere at any point. The shared menu opens on right click, long press and
+// Shift+F10 on messages, people, channels and call tiles, and the quick
+// switcher, shortcuts sheet, read receipts, notification levels, local mute
+// and volume, mark unread and message links work.
 //
 // Usage: node test/app-e2e.mjs [path-to-chromium-browser]
 // Uses BROWSER, then common Edge and Chrome install paths.
@@ -73,6 +77,12 @@ async function person(name) {
     } catch {
       // ignore
     }
+    // Any confirmation step, on either side, at any moment, is a failure.
+    window.__confirmSeen = [];
+    const gate = '.confirm-step, .confirm-words, [id^="confirm-word-"], .join-modal .btn-block';
+    new MutationObserver(() => {
+      for (const el of document.querySelectorAll(gate)) if (!window.__confirmSeen.includes(el.className || el.id)) window.__confirmSeen.push(el.className || el.id);
+    }).observe(document, { childList: true, subtree: true });
   });
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
@@ -128,8 +138,8 @@ async function typeWords(page, prefix, words) {
   for (let i = 0; i < words.length; i++) await page.fill(`#${prefix}-${i}`, words[i]);
 }
 
-/** The guest joins with words; returns the confirmation words it shows (or null when let in by key). */
-async function joinWithWords(guest, words, { viaDialog = false, accept = true } = {}) {
+/** The guest joins with words, and that is all they do. Returns the text of the invite card. */
+async function joinWithWords(guest, words, { viaDialog = false } = {}) {
   if (viaDialog) {
     await guest.page.click('.rail-btn[aria-label="Join a den"]');
     await guest.page.waitForSelector('#join-word-0');
@@ -139,36 +149,28 @@ async function joinWithWords(guest, words, { viaDialog = false, accept = true } 
   } else {
     await evalApp(guest, (w) => window.howlden.joinWithWords(w), words);
   }
-  // A known friend's call is accepted by itself, so the invite card may only flash by.
-  await guest.page.waitForSelector('.join-modal .join-hero', { timeout: 60000 });
-  const hero = (await guest.page.evaluate(() => document.querySelector('.join-modal .join-hero')?.innerText)) || '';
-  if (accept && (await guest.page.locator('.join-modal .btn-block').count())) await guest.page.click('.join-modal .btn-block').catch(() => {});
-  return hero;
+  // The card may only flash by: joining starts on its own.
+  const hero = await guest.page.waitForFunction(() => document.querySelector('.join-modal .join-hero')?.innerText, null, { timeout: 60000, polling: 50 });
+  return (await hero.jsonValue()) || '';
 }
 
-async function confirmWordsOf(guest) {
-  const list = guest.page.locator('.join-modal .confirm-words');
-  await list.waitFor({ timeout: 40000 });
-  return (await list.getAttribute('data-words')).split(' ');
-}
-
-async function hostConfirms(host, words) {
-  await host.page.waitForSelector('#confirm-word-0', { timeout: 30000 });
-  // The whole phrase lands in the first box, as a phone keyboard paste does, and spreads out.
-  await host.page.fill('#confirm-word-0', words.join(' '));
-  const boxes = await host.page.evaluate(() => [...document.querySelectorAll('[id^="confirm-word-"].word-field')].map((x) => x.value).join(' '));
-  ok(boxes === words.join(' '), 'a phrase put in one box fills one word per box');
-  await host.page.click('.confirm-step .btn');
+/** The guest is in: their dialog says so and closes. The host's den invite stays open for more people. */
+async function joined(host, guest) {
+  await guest.page.waitForFunction(() => !!document.querySelector('.join-modal .invite-status.ok') || !document.querySelector('.join-modal'), null, { timeout: 60000 });
+  await host.page.waitForFunction((name) => !document.querySelector('.invite-modal') || [...document.querySelectorAll('.invite-modal .joined-list li, .invite-modal .invite-status.ok')].some((x) => x.textContent.includes(name)), guest.name, { timeout: 30000 });
 }
 
 async function wordsJoin(host, guest, open, opts) {
   const words = await openWords(host, open);
   const hero = await joinWithWords(guest, words, opts);
-  await hostConfirms(host, await confirmWordsOf(guest));
-  // The guest's dialog says "connected" and closes itself shortly after.
-  await guest.page.waitForFunction(() => !!document.querySelector('.join-modal .invite-status.ok') || !document.querySelector('.join-modal'), null, { timeout: 30000 });
-  await host.page.waitForSelector('.invite-modal', { state: 'detached', timeout: 10000 });
+  await joined(host, guest);
+  await closeInvite(host);
   return hero;
+}
+
+async function closeInvite(host) {
+  if (await host.page.locator('.invite-modal').count()) await host.page.keyboard.press('Escape');
+  await host.page.waitForSelector('.invite-modal', { state: 'detached', timeout: 10000 });
 }
 
 const inviteButton = (p) => () => p.page.click('.main-head button[aria-label="Invite people"]');
@@ -231,33 +233,21 @@ try {
   // Six words, typed in the Join dialog, with the confirmation words
   await wordsJoin(ana, caio, inviteButton(ana), { viaDialog: true });
   for (const p of [ana, bia, caio]) await waitFor(p, () => window.howlden.activeDen?.mesh?.links.size === 2);
-  log('Caio joined with six words through the live public relays and the confirmation words; full mesh of 3');
+  log('Caio typed six words in the Join dialog and was in: no button, no words to read back; Bia met him by herself; full mesh of 3');
 
-  // Wrong confirmation words: refused, nothing shared
+  // One set of words lets two people in, each with an invite of their own.
   {
     const words = await openWords(ana, inviteButton(ana));
-    await joinWithWords(fabi, words);
-    await confirmWordsOf(fabi);
-    for (let i = 0; i < 3; i++) {
-      await hostConfirms(ana, ['zoo', 'zoo', 'zoo', 'zoo', 'zoo', 'zoo']);
-      if (i < 2) await ana.page.waitForSelector('.confirm-step .form-error:not(:empty)');
-    }
-    await ana.page.waitForSelector('.invite-modal .fail-box');
-    await fabi.page.waitForSelector('.join-modal .full-msg', { timeout: 20000 });
-    ok(/did not confirm the words/.test(await fabi.page.locator('.join-modal .full-msg').innerText()), 'the guest is told the words were not confirmed');
-    ok((await evalApp(ana, () => window.howlden.activeDen.mesh.onlineCount())) === 3, 'the refused guest never joined');
-    ok(!(await evalApp(fabi, () => [...window.howlden.sessions.values()].some((s) => s.messages.size))), 'nothing was shared with the refused guest');
-    await ana.page.keyboard.press('Escape');
-    await fabi.page.keyboard.press('Escape');
+    await Promise.all([joinWithWords(dani, words), joinWithWords(edu, words)]);
+    await Promise.all([joined(ana, dani), joined(ana, edu)]);
+    ok((await ana.page.locator('.invite-modal .joined-list li').count()) === 2, 'the same words let both Dani and Edu in');
+    await closeInvite(ana);
   }
-  log('wrong confirmation words three times: the guest is refused and receives nothing');
-
-  for (const guest of [dani, edu]) await wordsJoin(ana, guest, inviteButton(ana));
   const five = [ana, bia, caio, dani, edu];
   for (const p of five) await waitFor(p, () => window.howlden.activeDen?.mesh?.links.size === 4, null, 40000);
   for (const p of five) await waitFor(p, () => document.querySelector('.hd-count')?.textContent === '5/5');
   ok((await ana.page.locator('.members-head').first().innerText()).includes('5/5'), 'member list shows 5/5');
-  log('Dani and Edu joined with six words: full mesh of 5, header and member list show 5/5');
+  log('Dani and Edu joined with the same six words: full mesh of 5, header and member list show 5/5');
 
   {
     const words = await openWords(ana, inviteButton(ana));
@@ -268,7 +258,7 @@ try {
     ok((await fabi.page.locator('.join-modal .full-msg').innerText()) === 'This den is full (5 of 5). Ask the host for a new invite once someone leaves.', 'the sixth person gets the full message');
     await ana.page.waitForSelector('.invite-modal .invite-status.bad', { timeout: 20000 });
     ok(/Fabi could not join: this den is full \(5 of 5\)/.test(await ana.page.locator('.invite-modal .invite-status').innerText()), 'the host sees the rejection');
-    await ana.page.keyboard.press('Escape');
+    await closeInvite(ana);
     await fabi.page.keyboard.press('Escape');
   }
   for (const p of five) ok((await evalApp(p, () => window.howlden.activeDen.mesh.onlineCount())) === 5, `${p.name} still counts 5 online`);
@@ -547,7 +537,7 @@ try {
     await waitFor(ana, (id) => !!window.howlden.friends.get(id), ids.Fabi);
     await waitFor(fabi, (id) => !!window.howlden.friends.get(id), ids.Ana);
   }
-  log('Fabi became a friend with six words and the confirmation words');
+  log('Fabi became a friend with six words and nothing else, saved on both sides');
 
   // Call a friend: one button, six words copied as text, and the call rings when the friend types them
   {
@@ -559,7 +549,6 @@ try {
     const clip = await ana.page.evaluate(() => navigator.clipboard.readText());
     ok(clip.includes(words.join(' ')) && !/https?:|#w=/.test(clip), `the six words are copied as text only (${clip})`);
     await joinWithWords(gabi, words);
-    await hostConfirms(ana, await confirmWordsOf(gabi));
     await waitFor(ana, () => window.howlden.activeDen?.isDirect && !!window.howlden.media.current, null, 40000);
     await waitFor(gabi, () => !!document.querySelector('.call-ring'), null, 40000);
     await gabi.page.click('.call-ring button[aria-label="Accept call"]');
@@ -630,20 +619,18 @@ try {
     for (const p of [ana, gabi]) await evalApp(p, () => window.howlden.media.leave());
   }
 
-  // Calling a known friend needs only the six words
+  // Calling a friend met in the den: no words at all, the call finds them
   await ana.page.click('.rail-home .rail-btn');
   await ana.page.waitForSelector('.friend');
-  const callWords = await openWords(ana, () => ana.page.click(`.friend:has-text("Bia") button[aria-label="Start a voice call with Bia"]`));
-  await evalApp(bia, (w) => window.howlden.joinWithWords(w), callWords);
+  await ana.page.click(`.friend:has-text("Bia") button[aria-label="Start a voice call with Bia"]`);
+  ok(!(await ana.page.locator('.invite-modal').count()), 'calling a friend opens no invite');
   await waitFor(bia, () => !!document.querySelector('.call-ring'), null, 60000);
-  await waitFor(bia, () => !!document.querySelector('.main-head .verified'), null, 20000);
-  ok(!(await ana.page.locator('#confirm-word-0').count()), 'no confirmation words needed for a known key');
   await bia.page.click('.call-ring button[aria-label="Accept call"]');
   await waitFor(ana, () => window.howlden.activeDen?.isDirect && window.howlden.media.current);
   await waitFor(bia, () => window.howlden.activeDen?.isDirect && window.howlden.media.current);
   await ana.page.waitForTimeout(2500);
   const dmGrew = await audioFlows(bia, ids.Ana, 'Bia hears Ana in the 1 to 1 call');
-  log(`calling a known friend took only the six words: verified key, ring, 1 to 1 audio (grew ${dmGrew} bytes)`);
+  log(`calling a friend from the den needed no invite: it rang by itself and 1 to 1 audio flows (grew ${dmGrew} bytes)`);
 
   // Screen share takes most of the call view
   {
@@ -683,18 +670,35 @@ try {
   await evalApp(ana, () => window.howlden.media.leave());
   log('direct message works next to the call');
 
-  // Reconnect after Bia reloads: six words again, recognized by key, no confirmation step
-  await bia.page.reload();
-  await bia.page.waitForSelector('#app:not([hidden]) .rail');
-  await waitFor(ana, () => !window.howlden.activeDen.mesh?.links.size);
-  const againWords = await openWords(ana, () => ana.page.click('.main-head button:has-text("Reconnect")'));
-  await evalApp(bia, (w) => window.howlden.joinWithWords(w), againWords);
-  await waitFor(bia, () => window.howlden.activeDen?.isDirect && window.howlden.activeDen.status === 'online', null, 60000);
-  ok(!(await ana.page.locator('#confirm-word-0').count()), 'no confirmation words needed on reconnect');
-  await waitFor(bia, () => !!document.querySelector('.main-head .verified'), null, 20000);
-  await waitFor(ana, () => !!document.querySelector('.main-head .verified'), null, 20000);
-  log('reconnect with six words: both sides show the verified badge for a known key');
-  await shot(bia, 'e2e-verified.png');
+  // Bia reloads: friends and dens come back by themselves, on both sides, with what was said meanwhile
+  {
+    const denId = await evalApp(bia, () => [...window.howlden.sessions.values()].find((s) => s.den.name === 'Night owls').id);
+    await bia.page.reload();
+    await bia.page.waitForSelector('#app:not([hidden]) .rail');
+    await evalApp(ana, (text) => window.howlden.activeDen.post(window.howlden.channelId, text), 'sent while you were reloading');
+    await waitFor(bia, (id) => window.howlden.friends.get(id) && [...window.howlden.sessions.values()].some((s) => s.isDirect && s.den.peer === id && s.mesh?.links.has(id)), ids.Ana, 60000);
+    await waitFor(ana, (id) => window.howlden.activeDen.mesh?.links.has(id), ids.Bia, 30000);
+    ok(await evalApp(ana, (id) => !!window.howlden.friends.get(id), ids.Bia), 'Ana still has Bia as a friend');
+    await waitFor(bia, () => [...window.howlden.sessions.values()].some((s) => s.isDirect && [...s.messages.values()].some((r) => r.text === 'sent while you were reloading')), null, 30000);
+    ok(!(await ana.page.locator('.main-head button:has-text("Reconnect")').count()), 'no Reconnect button for a friend who comes back by themselves');
+    await waitFor(bia, (id) => window.howlden.sessions.get(id)?.mesh?.links.size === 4, denId, 60000);
+    log('Bia reloaded: the friendship and the den reconnected by themselves on both sides, and the message sent meanwhile arrived');
+    await shot(bia, 'e2e-reconnected.png');
+
+    // The host goes away; the others keep talking; the host comes back and catches up
+    await ana.page.goto('about:blank');
+    await waitFor(bia, ([id, peer]) => !window.howlden.sessions.get(id).mesh.links.has(peer), [denId, ids.Ana], 40000);
+    const ch = await evalApp(caio, (id) => window.howlden.sessions.get(id).den.channels.find((c) => c.kind === 'text').id, denId);
+    await evalApp(caio, ([id, c]) => window.howlden.sessions.get(id).post(c, 'the host is out, we carry on'), [denId, ch]);
+    await waitFor(bia, (id) => [...window.howlden.sessions.get(id).messages.values()].some((r) => r.text === 'the host is out, we carry on'), denId, 20000);
+    log('the host went offline and the others kept talking');
+    await ana.page.goto(base);
+    await ana.page.waitForSelector('#app:not([hidden]) .rail');
+    await waitFor(ana, (id) => window.howlden.sessions.get(id)?.mesh?.links.size === 4, denId, 60000);
+    await waitFor(ana, (id) => [...window.howlden.sessions.get(id).messages.values()].some((r) => r.text === 'the host is out, we carry on'), denId, 30000);
+    await waitFor(ana, () => window.howlden.friends.list().length >= 6);
+    log('the host came back with no invite: full mesh again, the message from while away arrived, every friend still there');
+  }
 
   // PIN lock and backup round trip on Caio's account
   const before = await evalApp(caio, () => ({ id: window.howlden.profile.id, msgs: [...window.howlden.sessions.values()].reduce((n, s) => n + s.messages.size, 0) }));
@@ -726,6 +730,12 @@ try {
   const moved = await dan.evaluate(() => [window.howlden.profile.id, window.howlden.identity.id, window.howlden.friends.list().length]);
   ok(moved[0] === before.id && moved[1] === before.id && moved[2] >= 2, 'backup moves the identity and friends to a new browser');
   log('PIN lock seals local data and unlocks; the encrypted backup moves the account');
+
+  for (const p of [...Object.values(people)]) {
+    const seen = await evalApp(p, () => window.__confirmSeen);
+    ok(!seen.length, `${p.name} never saw a confirmation step (${seen.join(', ')})`);
+  }
+  log('no confirmation prompt appeared on any device at any point');
 
   const real = errors.filter((e) => !/favicon|net::ERR_|Failed to load resource|WebSocket connection to/.test(e));
   ok(!real.length, `no console errors:\n${real.join('\n')}`);

@@ -1,18 +1,18 @@
 // Inviting and joining: the inviter shows six words and a QR code, the
 // friend types or scans them, and the handshake travels encrypted through
-// public relays that cannot read it.
+// public relays that cannot read it. That is all: knowing the words lets the
+// guest in, and nobody is asked to confirm anything afterwards.
 
-import { h, replace, copyText } from './dom.js?v=299c60f18d';
-import { icon } from './icons.js?v=299c60f18d';
-import { modal, toast } from './ui-modal.js?v=299c60f18d';
-import { avatarSrc } from './ui-account.js?v=299c60f18d';
-import { codeErrorText, failureBox, qrElement } from './ui-flows.js?v=299c60f18d';
-import { findCode, readInvite, readReply } from '../core/invite.js?v=299c60f18d';
-import { MeshError } from '../core/mesh.js?v=299c60f18d';
-import { CODE_LIFETIME_MS, CodeCreator, CodeJoiner } from '../core/pairing.js?v=299c60f18d';
-import { WORDLIST } from '../core/wordlist.js?v=299c60f18d';
-import { WORD_COUNT, normalizeWord, resolvePhrase, resolveWord, splitPhrase, suggestWords, wordsFromLink, wordsLink } from '../core/words.js?v=299c60f18d';
-import { randomId } from '../core/crypto.js?v=299c60f18d';
+import { h, replace, copyText } from './dom.js?v=50326ccf65';
+import { icon } from './icons.js?v=50326ccf65';
+import { modal, toast } from './ui-modal.js?v=50326ccf65';
+import { avatarSrc } from './ui-account.js?v=50326ccf65';
+import { codeErrorText, failureBox, qrElement } from './ui-flows.js?v=50326ccf65';
+import { findCode, readInvite, readReply } from '../core/invite.js?v=50326ccf65';
+import { MeshError } from '../core/mesh.js?v=50326ccf65';
+import { CODE_LIFETIME_MS, CodeCreator, CodeJoiner } from '../core/pairing.js?v=50326ccf65';
+import { WORDLIST } from '../core/wordlist.js?v=50326ccf65';
+import { WORD_COUNT, normalizeWord, resolvePhrase, resolveWord, splitPhrase, suggestWords, wordsFromLink, wordsLink } from '../core/words.js?v=50326ccf65';
 
 // Six word inputs
 
@@ -144,24 +144,29 @@ function relaysText(t, st) {
 async function makeInvite(app, { session, friend }) {
   if (friend) return app.newFriendInvite();
   const made = await session.createInvite();
-  return { ...made, accept: async (reply, opts) => (await session.acceptReply(reply, opts), session), cancel: () => session.cancelInvite(made.inviteId) };
+  return { ...made, accept: async (reply) => (await session.acceptReply(reply), session), cancel: () => session.cancelInvite(made.inviteId) };
 }
 
 /**
  * Invite modal: the inviter shows six words and a QR code (which holds the
- * same words); the friend types or scans them and nothing has to be sent back.
+ * same words). Whoever types or scans them is connected: nothing has to be
+ * sent back or confirmed. A den invite lets in everyone who uses the words
+ * before they expire, each with an invite of their own; a friend invite is
+ * for one person.
  */
 export async function inviteModal(app, { session, friend = false, autoShare = false, title, call = false, copy = false }) {
   const t = app.t;
+  const multi = !friend && !session?.isDirect;
   const status = h('div', { class: 'invite-status', 'aria-live': 'polite' }, h('span', { class: 'spinner spinner-xs' }), t('pair.making'));
+  const joinedList = h('ul', { class: 'joined-list', 'aria-live': 'polite' });
   const body = h('div', { class: 'hl-stack' }, status);
   const err = h('p', { class: 'form-error', role: 'alert' });
   const setError = (text) => (err.textContent = text);
-  let invite = null;
+  const invites = new Map();
+  const connected = new Set();
   let creator = null;
   let countdown = null;
   let state = 'waiting';
-  let peerName = '';
   const offs = [];
   const m = modal({
     title: title || (friend ? t('home.friendInvite') : t('invite.title', { den: session?.den.name || '' })),
@@ -172,8 +177,7 @@ export async function inviteModal(app, { session, friend = false, autoShare = fa
       offs.forEach((off) => off());
       clearInterval(countdown);
       creator?.stop();
-      if (invite) app.invites.delete(invite.inviteId);
-      if (invite && state === 'waiting') invite.cancel?.();
+      for (const inv of invites.values()) if (!inv.used) inv.cancel?.();
     },
   });
 
@@ -182,133 +186,112 @@ export async function inviteModal(app, { session, friend = false, autoShare = fa
     status.className = `invite-status${kind ? ` ${kind}` : ''}`;
   };
 
-  const watch = (s, peerId, nonce) => {
-    const onHeld = () => {
-      if (state === 'done' || state === 'confirming') return;
-      state = 'confirming';
-      setStatus('', h('span', { class: 'spinner spinner-xs' }), t('pair.checking', { name: peerName }));
-      // A known friend with a verified key is let in by the session itself; otherwise ask for the words.
-      setTimeout(() => s.mesh?.held.has(peerId) && state !== 'done' && askConfirm(s, peerId, nonce), 2500);
-    };
+  /** One more invite (a fresh WebRTC offer) for the next guest. */
+  const fresh = () =>
+    makeInvite(app, { session, friend }).then((inv) => {
+      invites.set(inv.inviteId, inv);
+      return inv;
+    });
+  let spare = fresh();
+  spare.catch(() => {});
+
+  const watch = (s, peerId, name) => {
     const onOpen = () => {
-      if (state === 'done') return;
+      if (connected.has(peerId)) return;
+      connected.add(peerId);
+      app.sounds?.play('connected');
+      if (multi) {
+        joinedList.append(h('li', null, icon('check', { size: 16 }), t('invite.connected', { name })));
+        setStatus('', h('span', { class: 'dot alone' }), t('pair.waitingMore'));
+        return;
+      }
       state = 'done';
       clearInterval(countdown);
-      setStatus('ok', icon('check', { size: 18 }), t('invite.connected', { name: peerName }));
+      creator?.stop();
+      setStatus('ok', icon('check', { size: 18 }), t(friend || session?.isDirect ? 'invite.connectedFriend' : 'invite.connected', { name }));
       setTimeout(() => m.close(), 1300);
     };
     // The link may already be open (fast local networks) by the time we listen.
-    setTimeout(() => {
-      if (s.mesh?.links.has(peerId)) onOpen();
-      else if (s.mesh?.held.has(peerId)) onHeld();
-    }, 0);
+    setTimeout(() => s.mesh?.links.has(peerId) && onOpen(), 0);
     offs.push(
       s.on('link-open', (id) => id === peerId && onOpen()),
-      s.on('held', (id) => id === peerId && onHeld()),
       s.on('notice', (n) => {
-        if (n.peerId !== peerId || state === 'done') return;
-        if (n.kind === 'rejected') {
-          state = 'done';
-          setStatus('bad', icon('warning', { size: 18 }), t('invite.rejected', { name: n.name, count: n.count, max: n.max }));
-        }
+        if (n.peerId !== peerId || n.kind !== 'rejected') return;
+        setStatus('bad', icon('warning', { size: 18 }), t('invite.rejected', { name: n.name, count: n.count, max: n.max }));
       }),
       s.on('link-failed', (f) => {
-        if (f.peerId !== peerId || state === 'done') return;
+        if (f.peerId !== peerId || connected.has(peerId)) return;
+        if (multi) return setError(t('invite.failedOne', { name }));
         state = 'failed';
         replace(body, failureBox(app, f.diagnosis, () => (m.close(), inviteModal(app, { session, friend, title, call }))));
       }),
     );
   };
 
-  function askConfirm(s, peerId, nonce) {
-    const inputs = wordInputs(t, { idPrefix: 'confirm-word', onReady: () => check() });
-    const cerr = h('p', { class: 'form-error', role: 'alert' });
-    const btn = h('button', { class: 'btn btn-brand', type: 'button', onclick: () => check() }, t('pair.confirm'));
-    const box = h('section', { class: 'hl-step confirm-step' }, h('h3', { class: 'step-title' }, t('pair.confirmTitle', { name: peerName })), h('p', { class: 'muted' }, t('pair.confirmHint', { name: peerName })), inputs.el, cerr, h('div', { class: 'row-btns' }, btn));
-    replace(body, box, status);
-    setStatus('', h('span', { class: 'dot alone' }), t('pair.confirmWaiting', { name: peerName }));
-    setTimeout(() => inputs.focus(), 50);
-    async function check() {
-      const res = inputs.values();
-      if (!res.ok) return (cerr.textContent = t('words.incomplete'));
-      btn.disabled = true;
-      const r = await s.confirmHeld(peerId, res.words, nonce);
-      btn.disabled = false;
-      if (r === 'ok') {
-        replace(body, status);
-        setStatus('', h('span', { class: 'spinner spinner-xs' }), t('invite.connecting', { name: peerName }));
-      } else if (r === 'refused') {
-        state = 'done';
-        replace(body, h('div', { class: 'fail-box', role: 'alert' }, h('div', { class: 'fail-head' }, icon('warning', { size: 20 }), h('strong', null, t('pair.refusedHost', { name: peerName })))));
-      } else {
-        inputs.setError();
-        cerr.textContent = t('pair.wrong', { left: r.left });
-      }
-    }
-  }
-
-  /** Apply a reply once. Repeats (paste then click, another tab, two relays) say "Already connected". */
-  async function accept(reply, { hold = false, nonce } = {}) {
-    if (state === 'connecting' || state === 'confirming' || state === 'done') {
-      if (state === 'done') setStatus('ok', icon('check', { size: 18 }), t('fail.answered'));
-      return;
-    }
-    if (reply.inviteId !== invite.inviteId) {
-      const other = app.invites.get(reply.inviteId);
-      if (other) return other.accept(reply);
-      return setError(t('fail.expired'));
-    }
-    state = 'connecting';
-    peerName = reply.peer.name;
-    setStatus('', h('span', { class: 'spinner spinner-xs' }), t('invite.connecting', { name: peerName }));
+  /** Apply a reply once: whoever knew the words is in. */
+  async function accept(reply) {
+    const inv = invites.get(reply.inviteId);
+    if (!inv) return;
+    if (inv.used) return;
+    inv.used = true;
+    const name = reply.peer.name;
+    if (!multi) state = 'connecting';
+    setStatus('', h('span', { class: 'spinner spinner-xs' }), t('invite.connecting', { name }));
     try {
-      // Listen before the answer is applied: a full den can refuse the guest at once.
-      if (session) watch(session, reply.peer.id, nonce);
-      const target = await invite.accept(reply, { hold });
+      // Listen before the answer is applied: a full den turns the guest away at once.
+      if (session) watch(session, reply.peer.id, name);
+      const target = await inv.accept(reply);
       // "Call a friend": ring them as soon as the link is up.
       if (call && target.isDirect && !target.pendingCall) target.pendingCall = 'voice';
-      if (hold) target.expectPairing(reply.peer.id, nonce);
-      if (target !== session) watch(target, reply.peer.id, nonce);
+      if (target !== session) watch(target, reply.peer.id, name);
       setError('');
     } catch (e) {
-      if (e instanceof MeshError && e.reason === 'answered') {
-        state = 'done';
-        return setStatus('ok', icon('check', { size: 18 }), t('fail.answered'));
-      }
-      state = 'waiting';
+      if (e instanceof MeshError && e.reason === 'answered') return setStatus('ok', icon('check', { size: 18 }), t('fail.answered'));
+      if (!multi) state = 'waiting';
       setStatus('', h('span', { class: 'dot alone' }), t('invite.waiting'));
       setError(codeErrorText(t, e));
     }
   }
 
   try {
-    invite = await makeInvite(app, { session, friend });
+    await spare;
   } catch (e) {
     replace(body, h('p', { class: 'form-error' }, codeErrorText(t, e)));
     return;
   }
-  if (!m.open) return invite.cancel?.();
-  app.invites.set(invite.inviteId, { accept });
+  if (!m.open) return;
+  const first = await spare;
   const notes = [
     session?.den.locked ? h('p', { class: 'callout-warn' }, icon('lock', { size: 16 }), t('invite.locked')) : null,
-    invite.full ? h('p', { class: 'callout-warn full-note', role: 'status' }, icon('members', { size: 16 }), t('invite.full', { count: invite.count, max: invite.max })) : null,
+    first.full ? h('p', { class: 'callout-warn full-note', role: 'status' }, icon('members', { size: 16 }), t('invite.full', { count: first.count, max: first.max })) : null,
   ];
 
-
-  const nonce = randomId(12);
-  creator = new CodeCreator(Promise.resolve({ invite: invite.payload, nonce }));
+  // Each device that knocks with the words gets its own invite.
+  creator = new CodeCreator(
+    () => {
+      const mine = spare;
+      if (multi) {
+        spare = fresh();
+        spare.catch(() => {});
+      }
+      return mine.then((inv) => ({ invite: inv.payload }));
+    },
+    { multi },
+  );
   creator.on('status', (st) => relays && (relays.textContent = relaysText(t, st)));
   creator.on('expired', () => {
     if (state !== 'waiting') return;
     state = 'failed';
     clearInterval(countdown);
-    replace(body, h('div', { class: 'fail-box', role: 'alert' }, h('div', { class: 'fail-head' }, icon('warning', { size: 20 }), h('strong', null, t('pair.expired'))), h('button', { class: 'btn btn-brand btn-sm', type: 'button', onclick: () => (m.close(), inviteModal(app, { session, friend, title, call })) }, t('fail.retry'))));
+    replace(body, connected.size ? joinedList : null, h('div', { class: 'fail-box', role: 'alert' }, h('div', { class: 'fail-head' }, icon('warning', { size: 20 }), h('strong', null, t('pair.expired'))), h('button', { class: 'btn btn-brand btn-sm', type: 'button', onclick: () => (m.close(), inviteModal(app, { session, friend, title, call })) }, t('fail.retry'))));
   });
   creator.on('answer', async (msg) => {
-    creator.stop();
-    clearInterval(countdown);
+    if (!multi) {
+      creator.stop();
+      clearInterval(countdown);
+    }
     try {
-      await accept(readReply(msg.reply), { hold: true, nonce });
+      await accept(readReply(msg.reply));
     } catch (e) {
       setError(codeErrorText(t, e));
     }
@@ -379,8 +362,9 @@ export async function inviteModal(app, { session, friend = false, autoShare = fa
     ),
     h('div', { class: 'row-btns' }, shareBtn, copyBtn, relays),
     notes,
-    h('p', { class: 'pair-note' }, icon('shield', { size: 16 }), t('pair.privacy')),
+    h('p', { class: 'pair-note' }, icon('shield', { size: 16 }), t(multi ? 'pair.privacyMulti' : 'pair.privacy')),
     err,
+    joinedList,
     status,
   );
   setStatus('', h('span', { class: 'dot alone' }), t(call ? 'pair.waitingCall' : 'pair.waiting'));
@@ -414,6 +398,7 @@ function inviteCard(app, invite) {
       badge,
     ),
     invite.den.full ? h('p', { class: 'callout-warn', role: 'status' }, icon('members', { size: 16 }), t('join.fullInvite', invite.den.full)) : null,
+    // A changed key or a look-alike name is worth knowing, but it does not stop the join.
     (known && !keyOk) || clash ? h('p', { class: 'callout-warn' }, icon('warning', { size: 16 }), t(known ? 'id.keyChangedHint' : 'id.nameClashHint', { name: invite.host.name })) : null,
     pass ? h('label', { class: 'hl-field', for: 'join-pass' }, h('span', { class: 'field-label' }, t('join.passphrase')), pass, h('span', { class: 'field-hint' }, t('join.passphraseHint'))) : null,
     h('div', { class: 'join-as' }, h('span', { class: 'muted' }, t('join.as')), h('img', { class: 'av', src: avatarSrc(app.profile.avatar), alt: '', width: 24, height: 24 }), h('strong', null, `${app.profile.name}#${app.profile.tag}`)),
@@ -422,17 +407,19 @@ function inviteCard(app, invite) {
 }
 
 /**
- * Guest side, after the six words found the invite (options.joiner): the
- * reply goes back through the relays by itself, then the guest shows
- * confirmation words for the inviter to type.
+ * Guest side, after the six words found the invite (options.joiner). Opening
+ * the invite is the whole decision: the reply goes back through the relays at
+ * once and the guest is in when the link opens. Only a den with a passphrase
+ * asks for something first: the passphrase.
  */
-export function joinModal(app, invite, { joiner, nonce, m: existing } = {}) {
+export function joinModal(app, invite, { joiner, m: existing } = {}) {
   const t = app.t;
   const card = inviteCard(app, invite);
   const err = h('p', { class: 'form-error', role: 'alert' });
   const body = existing ? existing.body.firstChild : h('div', { class: 'hl-stack' });
-  const accept = h('button', { class: 'btn btn-brand btn-lg btn-block', type: 'button' }, t(invite.kind === 'dm' ? 'join.acceptDm' : 'join.accept'));
-  replace(body, card.el, err, accept);
+  const joinBtn = card.pass ? h('button', { class: 'btn btn-brand btn-lg btn-block', type: 'button' }, t('join.unlock')) : null;
+  const status = h('div', { class: 'invite-status', 'aria-live': 'polite' }, h('span', { class: 'spinner spinner-xs' }), t('join.connecting', { host: invite.host.name }));
+  replace(body, card.el, err, joinBtn || status);
   const m =
     existing ||
     modal({
@@ -447,8 +434,10 @@ export function joinModal(app, invite, { joiner, nonce, m: existing } = {}) {
     if (started) return;
     if (card.pass && !card.pass.value) return card.pass.focus();
     started = true;
-    accept.disabled = true;
-    accept.textContent = t('join.making');
+    if (joinBtn) {
+      joinBtn.disabled = true;
+      joinBtn.textContent = t('join.making');
+    }
     let session;
     let reply;
     try {
@@ -456,59 +445,53 @@ export function joinModal(app, invite, { joiner, nonce, m: existing } = {}) {
     } catch (e) {
       started = false;
       err.textContent = codeErrorText(t, e);
-      accept.disabled = false;
-      accept.textContent = t('join.accept');
+      if (joinBtn) {
+        joinBtn.disabled = false;
+        joinBtn.textContent = t('join.unlock');
+      }
       return;
     }
     if (!m.open) return;
-    const status = h('div', { class: 'invite-status', 'aria-live': 'polite' }, h('span', { class: 'spinner spinner-xs' }), t('join.waiting', { host: invite.host.name }));
     joiner?.sendAnswer({ reply: reply.payload });
     replace(body, card.el[0], status);
-    let welcomed = false;
     const fail = (text, cls = 'warning') => {
       offs.forEach((off) => off());
       joiner?.stop();
       replace(body, h('div', { class: 'fail-box', role: 'alert' }, h('div', { class: 'fail-head' }, icon(cls, { size: 20 }), h('strong', { class: 'full-msg' }, text))));
     };
+    const done = () => {
+      offs.forEach((off) => off());
+      joiner?.stop();
+      replace(body, status);
+      replace(status, icon('check', { size: 18 }), t('join.connected', { den: session.isDirect ? invite.host.name : session.den.name }));
+      status.className = 'invite-status ok';
+      setTimeout(() => {
+        m.close();
+        app.openSession(session);
+      }, 900);
+    };
     const offs = [
-      session.on('link-open', async (id) => {
-        if (id !== invite.host.id || !joiner) return;
-        joiner.stop();
-        const words = await session.confirmationWords(id, nonce);
-        if (!words || welcomed) return;
-        replace(body, card.el[0], h('section', { class: 'hl-step' }, h('h3', { class: 'step-title' }, t('pair.showTitle', { host: invite.host.name })), h('p', { class: 'muted' }, t('pair.showHint', { host: invite.host.name })), wordList(words, 'confirm-words')), status);
-        replace(status, h('span', { class: 'spinner spinner-xs' }), t('pair.waitHost', { host: invite.host.name }));
-      }),
-      session.on('welcome', () => {
-        welcomed = true;
-        offs.forEach((off) => off());
-        replace(body, status);
-        replace(status, icon('check', { size: 18 }), t('join.connected', { den: session.isDirect ? invite.host.name : session.den.name }));
-        status.className = 'invite-status ok';
-        setTimeout(() => {
-          m.close();
-          app.openSession(session);
-        }, 900);
-      }),
+      session.on('welcome', done),
       session.on('notice', (n) => {
-        if (n.kind === 'full') {
-          app.discardEmptyDen(session);
-          fail(t('join.full', { count: n.count, max: n.max }), 'members');
-        } else if (n.kind === 'refused') {
-          app.discardEmptyDen(session);
-          fail(t('pair.refusedGuest', { host: invite.host.name }));
-        }
+        if (n.kind !== 'full') return;
+        app.discardEmptyDen(session);
+        fail(t('join.full', { count: n.count, max: n.max }), 'members');
       }),
       session.on('link-failed', (f) => {
         if (f.peerId !== invite.host.id) return;
         offs.forEach((off) => off());
+        joiner?.stop();
         replace(body, failureBox(app, f.diagnosis));
       }),
     ];
   };
-  accept.addEventListener('click', go);
-  // Calling a known friend needs only the six words: their key is already trusted.
-  if (joiner && card.keyOk && invite.kind === 'dm' && !card.pass) go();
+  if (joinBtn) joinBtn.addEventListener('click', go);
+  if (card.pass) {
+    card.pass.addEventListener('keydown', (e) => e.key === 'Enter' && (e.preventDefault(), go()));
+    setTimeout(() => card.pass.focus(), 30);
+  } else {
+    go();
+  }
   return m;
 }
 
@@ -536,7 +519,7 @@ export async function joinWordsModal(app, words) {
     }
     offered = true;
     if (invite.host.id === app.profile.id) return fail(t('fail.self'));
-    joinModal(app, invite, { joiner, nonce: String(msg.nonce || '').slice(0, 64), m });
+    joinModal(app, invite, { joiner, m });
   });
   try {
     await joiner.start(words);

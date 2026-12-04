@@ -1,13 +1,13 @@
 // Invite, join, scan and den management flows.
 
-import { vCheckbox, vRadioGroup } from './controls.js?v=299c60f18d';
-import { h } from './dom.js?v=299c60f18d';
-import { icon } from './icons.js?v=299c60f18d';
-import { confirmDialog, modal, promptDialog } from './ui-modal.js?v=299c60f18d';
-import { encodeQR, qrPath } from '../core/qr.js?v=299c60f18d';
-import { CodeError, findCode, unpackCode } from '../core/invite.js?v=299c60f18d';
-import { wordsFromLink } from '../core/words.js?v=299c60f18d';
-import { MeshError } from '../core/mesh.js?v=299c60f18d';
+import { vCheckbox, vRadioGroup } from './controls.js?v=50326ccf65';
+import { h } from './dom.js?v=50326ccf65';
+import { icon } from './icons.js?v=50326ccf65';
+import { confirmDialog, modal, promptDialog } from './ui-modal.js?v=50326ccf65';
+import { encodeQR, qrPath } from '../core/qr.js?v=50326ccf65';
+import { CodeError, findCode, unpackCode } from '../core/invite.js?v=50326ccf65';
+import { wordsFromLink } from '../core/words.js?v=50326ccf65';
+import { MeshError } from '../core/mesh.js?v=50326ccf65';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -233,6 +233,8 @@ export async function passphraseFlow(app, session) {
   const value = await promptDialog(t, { title: t('pass.title', { den: session.den.name }), label: t('pass.label'), type: 'password', hint: t('pass.hint'), ok: t('pass.unlock'), maxlength: 200 });
   if (!value) return false;
   await session.setPassphrase(value);
+  // With the passphrase known, the den can find its members again by itself.
+  session.connect();
   return true;
 }
 

@@ -1,20 +1,20 @@
 // howlden app controller: account gate, sessions, routing and rendering.
 
-import { $, frameThrottle, h, replace } from './dom.js?v=299c60f18d';
-import { icon } from './icons.js?v=299c60f18d';
-import { detectLang, translator } from './i18n.js?v=299c60f18d';
-import * as store from './store.js?v=299c60f18d';
-import * as account from './account.js?v=299c60f18d';
-import { Friends } from './friends.js?v=299c60f18d';
-import { DenSession, DM_CALL, DM_TEXT } from './session.js?v=299c60f18d';
-import { MediaManager } from './media.js?v=299c60f18d';
-import { Sounds } from './sounds.js?v=299c60f18d';
-import { createChat } from './ui-chat.js?v=299c60f18d';
-import { createVoice } from './ui-voice.js?v=299c60f18d';
-import { closePopover, renderHeader, renderMembers, renderRail, renderSide } from './ui-shell.js?v=299c60f18d';
-import { renderDmHeader, renderHome } from './ui-home.js?v=299c60f18d';
-import { avatarSrc, loginCard, pinScreen } from './ui-account.js?v=299c60f18d';
-import { confirmDialog, modal, toast } from './ui-modal.js?v=299c60f18d';
+import { $, frameThrottle, h, replace } from './dom.js?v=50326ccf65';
+import { icon } from './icons.js?v=50326ccf65';
+import { detectLang, translator } from './i18n.js?v=50326ccf65';
+import * as store from './store.js?v=50326ccf65';
+import * as account from './account.js?v=50326ccf65';
+import { Friends } from './friends.js?v=50326ccf65';
+import { DenSession, DM_CALL, DM_TEXT } from './session.js?v=50326ccf65';
+import { MediaManager } from './media.js?v=50326ccf65';
+import { Sounds } from './sounds.js?v=50326ccf65';
+import { createChat } from './ui-chat.js?v=50326ccf65';
+import { createVoice } from './ui-voice.js?v=50326ccf65';
+import { closePopover, renderHeader, renderMembers, renderRail, renderSide } from './ui-shell.js?v=50326ccf65';
+import { renderDmHeader, renderHome } from './ui-home.js?v=50326ccf65';
+import { avatarSrc, loginCard, pinScreen } from './ui-account.js?v=50326ccf65';
+import { confirmDialog, modal, toast } from './ui-modal.js?v=50326ccf65';
 import {
   createChannelModal,
   createDenModal,
@@ -23,22 +23,23 @@ import {
   passphraseFlow,
   renameChannelFlow,
   scanModal,
-} from './ui-flows.js?v=299c60f18d';
-import { openSettings, restoreModal } from './ui-settings.js?v=299c60f18d';
-import { initContextMenus } from './menu.js?v=299c60f18d';
-import { initContexts } from './ui-context.js?v=299c60f18d';
-import { initKeys, quickSwitcher, shortcutsSheet } from './ui-keys.js?v=299c60f18d';
-import { inviteModal, joinEntryModal, joinWordsModal } from './ui-pair.js?v=299c60f18d';
-import { wordsFromLink, resolvePhrase } from '../core/words.js?v=299c60f18d';
-import { buildIceServers, RtcLink } from '../core/rtc.js?v=299c60f18d';
-import { newDen, visibleChannels } from '../core/denstate.js?v=299c60f18d';
-import { randomId } from '../core/crypto.js?v=299c60f18d';
-import { directId } from '../core/identity.js?v=299c60f18d';
-import { codeLink, findCode, invitePayload, packCode } from '../core/invite.js?v=299c60f18d';
-import { MeshError } from '../core/mesh.js?v=299c60f18d';
-import { plainText } from '../core/markdown.js?v=299c60f18d';
-import { formatDuration, recordingFileName } from '../core/call.js?v=299c60f18d';
-import { formatSize } from '../core/chunks.js?v=299c60f18d';
+} from './ui-flows.js?v=50326ccf65';
+import { openSettings, restoreModal } from './ui-settings.js?v=50326ccf65';
+import { initContextMenus } from './menu.js?v=50326ccf65';
+import { initContexts } from './ui-context.js?v=50326ccf65';
+import { initKeys, quickSwitcher, shortcutsSheet } from './ui-keys.js?v=50326ccf65';
+import { inviteModal, joinEntryModal, joinWordsModal } from './ui-pair.js?v=50326ccf65';
+import { wordsFromLink, resolvePhrase } from '../core/words.js?v=50326ccf65';
+import { buildIceServers, RtcLink } from '../core/rtc.js?v=50326ccf65';
+import { newDen, visibleChannels } from '../core/denstate.js?v=50326ccf65';
+import { randomId } from '../core/crypto.js?v=50326ccf65';
+import { directId } from '../core/identity.js?v=50326ccf65';
+import { codeLink, findCode, invitePayload, packCode } from '../core/invite.js?v=50326ccf65';
+import { MeshError } from '../core/mesh.js?v=50326ccf65';
+import { RelayPool } from '../core/presence.js?v=50326ccf65';
+import { plainText } from '../core/markdown.js?v=50326ccf65';
+import { formatDuration, recordingFileName } from '../core/call.js?v=50326ccf65';
+import { formatSize } from '../core/chunks.js?v=50326ccf65';
 
 const settings = store.loadSettings();
 
@@ -68,6 +69,29 @@ window.howlden = app;
 app.saveSettings = () => store.save('settings', { ...settings, showMembers: app.showMembers });
 
 app.iceServers = () => buildIceServers({ custom: settings.turn });
+
+// One set of relay connections for every den and friend this device keeps up with.
+let pool = null;
+app.pool = () => {
+  if (!pool) pool = new RelayPool().start();
+  return pool;
+};
+
+/** The network came back or the app was brought to the front: find everyone again now. */
+app.wake = () => {
+  if (!app.profile) return;
+  pool?.wake();
+  for (const s of app.sessions.values()) {
+    if ((!s.mesh || s.mesh.closed) && !s.paused) s.connect();
+    s.wake();
+  }
+};
+window.addEventListener('online', () => app.wake());
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && app.wake());
+// Pending den writes (members, read marks, secrets) must not be lost to a reload.
+window.addEventListener('pagehide', () => {
+  for (const s of app.sessions.values()) s.flush();
+});
 
 app.applyTheme = () => {
   const root = document.documentElement;
@@ -188,8 +212,16 @@ async function enter(acc) {
   await app.friends.load();
   app.friends.on('change', () => app.render());
   app.friends.on('warning', (f) => toast(app.t('id.nameClashHint', { name: f.name }), 'error', 8000));
+  app.friends.on('key-changed', (f) => toast(app.t('id.keyChangedNotice', { name: f.name }), 'info', 9000));
+  // A friend's secrets arrived: keep a conversation with them ready, so we find each other again.
+  app.friends.on('secrets', (f) => app.keepFriend(f));
+  app.friends.on('removed', (id) => {
+    for (const s of app.sessions.values()) if (s.isDirect && s.den.peer === id) s.leave();
+  });
   wireMedia();
   for (const den of await store.listDens()) await addSession(den);
+  for (const f of app.friends.list()) if (f.secrets?.length) await app.keepFriend(f, { quiet: true });
+  for (const s of app.sessions.values()) s.connect();
   setupShell();
   app.openHome();
   if (app.pendingWords) {
@@ -352,11 +384,22 @@ app.createDen = async ({ name, passphrase }) => {
   app.inviteFlow(s);
 };
 
-/** The 1 to 1 conversation with a friend, created on first use. */
-app.dmSession = async (friend) => {
+/**
+ * The 1 to 1 conversation with a friend, created on first use. One made only
+ * to stay reachable (auto) is not listed until something is said in it.
+ */
+app.dmSession = async (friend, { auto = false } = {}) => {
   const id = await directId(app.profile.id, friend.id);
-  if (app.sessions.has(id)) return app.sessions.get(id);
+  if (app.sessions.has(id)) {
+    const s = app.sessions.get(id);
+    if (!auto && s.den.auto) {
+      s.setLocal('auto', false);
+      s.wake();
+    }
+    return s;
+  }
   const den = {
+    auto,
     id,
     kind: 'dm',
     peer: friend.id,
@@ -377,6 +420,14 @@ app.dmSession = async (friend) => {
 
 // Invites and joining
 
+/** Listen for a friend with secrets, so a reload or days apart never needs a new invite. */
+app.keepFriend = async (friend, { quiet = false } = {}) => {
+  const s = await app.dmSession(friend, { auto: true });
+  s.connect();
+  if (!quiet) app.render();
+  return s;
+};
+
 /** Host side of a friend invite: the conversation id is known only after the reply. */
 app.newFriendInvite = async () => {
   const link = new RtcLink({ iceServers: app.iceServers() });
@@ -392,7 +443,7 @@ app.newFriendInvite = async () => {
     payload,
     link: codeLink(app.baseUrl, 'i', code),
     cancel: () => link.close(),
-    accept: async (reply, { hold = false } = {}) => {
+    accept: async (reply) => {
       // A reply applied twice (paste then click, another tab, two relays) is not an error.
       if (used) throw new MeshError('answered', 'already used');
       if (reply.inviteId !== inviteId) throw new MeshError('expired', 'other invite');
@@ -404,7 +455,7 @@ app.newFriendInvite = async () => {
       if (s.mesh?.links.has(reply.peer.id)) throw new MeshError('already', app.t('fail.already', { name: reply.peer.name }));
       used = true;
       const mesh = s.ensureMesh(true);
-      link.onopen = () => mesh.adopt(link, { id: reply.peer.id, name: reply.peer.name, avatar: reply.peer.avatar }, { hold });
+      link.onopen = () => mesh.adopt(link, { id: reply.peer.id, name: reply.peer.name, avatar: reply.peer.avatar }, { sid: inviteId });
       link.onfail = (reason) => s.emit('link-failed', { peerId: reply.peer.id, reason, diagnosis: link.diagnose(navigator.onLine) });
       await link.complete(reply.sdp);
       return s;
@@ -638,11 +689,21 @@ app.messageFriend = async (friend) => {
   app.openSession(s);
 };
 
-/** One click reconnect: make an invite for the friend and open the share sheet. */
+/**
+ * Reconnect with a friend. A friend we share a secret with is found by
+ * itself: this only says hello again. Only a friend from an older version,
+ * with no secret yet, needs one more invite (after it, never again).
+ */
 app.reconnectFriend = async (friend, call = null) => {
   const s = await app.dmSession(friend);
   if (call) s.pendingCall = call;
   app.openSession(s);
+  if (friend.secrets?.length) {
+    s.connect();
+    s.wake();
+    toast(app.t(call ? 'call.waitingOnline' : 'home.findingFriend', { name: friend.name }), 'info', 6000);
+    return;
+  }
   inviteModal(app, { session: s, autoShare: true, title: app.t('call.inviteTitle', { name: friend.name }) });
 };
 
