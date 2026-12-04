@@ -15,7 +15,7 @@
 //   fingerprints of that very connection, so a signature cannot be replayed on
 //   another connection or relayed by someone in the middle.
 
-import { fromBase64Url, toBase64Url } from './invite.js?v=50326ccf65';
+import { fromBase64Url, toBase64Url } from './invite.js?v=329de9f48b';
 
 const enc = new TextEncoder();
 const subtle = () => globalThis.crypto.subtle;

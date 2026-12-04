@@ -2,17 +2,17 @@
 // focused view, speaking rings, live reactions, the recording notice, a hold
 // to talk button for touch screens and the call controls.
 
-import { h, replace } from './dom.js?v=50326ccf65';
-import { icon, reactionIcon } from './icons.js?v=50326ccf65';
-import { avatarImg, deviceMenu, popover, voiceMembers } from './ui-shell.js?v=50326ccf65';
-import { confirmDialog, toast } from './ui-modal.js?v=50326ccf65';
-import { contextMenu, openMenu } from './menu.js?v=50326ccf65';
-import { memberItems } from './ui-context.js?v=50326ccf65';
-import { avatarTraits } from '../core/avatar.js?v=50326ccf65';
-import { BASE_REACTIONS } from '../core/history.js?v=50326ccf65';
-import { formatDuration } from '../core/call.js?v=50326ccf65';
-import { season } from './seasonal.js?v=50326ccf65';
-import { stickerEl } from './stickers.js?v=50326ccf65';
+import { h, replace } from './dom.js?v=329de9f48b';
+import { icon, reactionIcon } from './icons.js?v=329de9f48b';
+import { avatarImg, deviceMenu, popover, voiceMembers } from './ui-shell.js?v=329de9f48b';
+import { confirmDialog, toast } from './ui-modal.js?v=329de9f48b';
+import { contextMenu, openMenu } from './menu.js?v=329de9f48b';
+import { memberItems } from './ui-context.js?v=329de9f48b';
+import { avatarTraits } from '../core/avatar.js?v=329de9f48b';
+import { BASE_REACTIONS } from '../core/history.js?v=329de9f48b';
+import { formatDuration } from '../core/call.js?v=329de9f48b';
+import { season } from './seasonal.js?v=329de9f48b';
+import { stickerEl } from './stickers.js?v=329de9f48b';
 
 export function createVoice(app) {
   const t = (k, v) => app.t(k, v);

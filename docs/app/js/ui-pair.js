@@ -3,16 +3,16 @@
 // public relays that cannot read it. That is all: knowing the words lets the
 // guest in, and nobody is asked to confirm anything afterwards.
 
-import { h, replace, copyText } from './dom.js?v=50326ccf65';
-import { icon } from './icons.js?v=50326ccf65';
-import { modal, toast } from './ui-modal.js?v=50326ccf65';
-import { avatarSrc } from './ui-account.js?v=50326ccf65';
-import { codeErrorText, failureBox, qrElement } from './ui-flows.js?v=50326ccf65';
-import { findCode, readInvite, readReply } from '../core/invite.js?v=50326ccf65';
-import { MeshError } from '../core/mesh.js?v=50326ccf65';
-import { CODE_LIFETIME_MS, CodeCreator, CodeJoiner } from '../core/pairing.js?v=50326ccf65';
-import { WORDLIST } from '../core/wordlist.js?v=50326ccf65';
-import { WORD_COUNT, normalizeWord, resolvePhrase, resolveWord, splitPhrase, suggestWords, wordsFromLink, wordsLink } from '../core/words.js?v=50326ccf65';
+import { h, replace, copyText } from './dom.js?v=329de9f48b';
+import { icon } from './icons.js?v=329de9f48b';
+import { modal, toast } from './ui-modal.js?v=329de9f48b';
+import { avatarSrc } from './ui-account.js?v=329de9f48b';
+import { codeErrorText, failureBox, qrElement } from './ui-flows.js?v=329de9f48b';
+import { findCode, readInvite, readReply } from '../core/invite.js?v=329de9f48b';
+import { MeshError } from '../core/mesh.js?v=329de9f48b';
+import { CODE_LIFETIME_MS, CodeCreator, CodeJoiner } from '../core/pairing.js?v=329de9f48b';
+import { WORDLIST } from '../core/wordlist.js?v=329de9f48b';
+import { WORD_COUNT, normalizeWord, resolvePhrase, resolveWord, splitPhrase, suggestWords, wordsFromLink, wordsLink } from '../core/words.js?v=329de9f48b';
 
 // Six word inputs
 

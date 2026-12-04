@@ -20,7 +20,7 @@
 // The protocol only needs links with offer(), answer(), complete(), send()
 // and close(), so tests run it over an in-memory transport.
 
-import { randomId } from './crypto.js?v=50326ccf65';
+import { randomId } from './crypto.js?v=329de9f48b';
 
 /** The most people online in one den, the host included. Change it here only. */
 export const MAX_MEMBERS = 5;

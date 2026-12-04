@@ -3,10 +3,10 @@
 // both devices find each other by (see core/presence.js), so friends connect
 // again by themselves after a reload, a network change or days apart.
 
-import { Emitter } from '../core/mesh.js?v=50326ccf65';
-import { friendStatus } from '../core/identity.js?v=50326ccf65';
-import { mergeSecrets } from '../core/presence.js?v=50326ccf65';
-import * as store from './store.js?v=50326ccf65';
+import { Emitter } from '../core/mesh.js?v=329de9f48b';
+import { friendStatus } from '../core/identity.js?v=329de9f48b';
+import { mergeSecrets } from '../core/presence.js?v=329de9f48b';
+import * as store from './store.js?v=329de9f48b';
 
 export class Friends extends Emitter {
   constructor(app) {

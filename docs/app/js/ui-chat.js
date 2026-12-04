@@ -3,21 +3,21 @@
 // saved messages and reminders, search, the file gallery, read markers, and
 // the composer with mentions, slash commands, formatting and attachments.
 
-import { h, replace, formatDay, copyText } from './dom.js?v=50326ccf65';
-import { icon, reactionIcon } from './icons.js?v=50326ccf65';
-import { stickerEl } from './stickers.js?v=50326ccf65';
-import { avatarImg, closePopover, colorOf, idBadge, memberCard, popover } from './ui-shell.js?v=50326ccf65';
-import { confirmDialog, modal, promptDialog, toast } from './ui-modal.js?v=50326ccf65';
-import { forwardModal, formatBar, historyModal, pollBlock, pollDialog, recordVoice, remindItems, voicePlayer } from './ui-chat-kinds.js?v=50326ccf65';
-import { contextMenu, openMenu } from './menu.js?v=50326ccf65';
-import { copyImage } from './ui-context.js?v=50326ccf65';
-import { pickableReactions, pickableStickers, season } from './seasonal.js?v=50326ccf65';
-import { plainText, render as renderMarkdown } from '../core/markdown.js?v=50326ccf65';
-import { BASE_REACTIONS, REACTIONS, isPinned, reactors } from '../core/history.js?v=50326ccf65';
-import { formatSize, MAX_FILE } from '../core/chunks.js?v=50326ccf65';
-import { COMMANDS, parseCommand, suggestCommands } from '../core/commands.js?v=50326ccf65';
-import { HAS, emptySearch, matchRecord, parseSearch } from '../core/search.js?v=50326ccf65';
-import { formatDuration } from '../core/call.js?v=50326ccf65';
+import { h, replace, formatDay, copyText } from './dom.js?v=329de9f48b';
+import { icon, reactionIcon } from './icons.js?v=329de9f48b';
+import { stickerEl } from './stickers.js?v=329de9f48b';
+import { avatarImg, closePopover, colorOf, idBadge, memberCard, popover } from './ui-shell.js?v=329de9f48b';
+import { confirmDialog, modal, promptDialog, toast } from './ui-modal.js?v=329de9f48b';
+import { forwardModal, formatBar, historyModal, pollBlock, pollDialog, recordVoice, remindItems, voicePlayer } from './ui-chat-kinds.js?v=329de9f48b';
+import { contextMenu, openMenu } from './menu.js?v=329de9f48b';
+import { copyImage } from './ui-context.js?v=329de9f48b';
+import { pickableReactions, pickableStickers, season } from './seasonal.js?v=329de9f48b';
+import { plainText, render as renderMarkdown } from '../core/markdown.js?v=329de9f48b';
+import { BASE_REACTIONS, REACTIONS, isPinned, reactors } from '../core/history.js?v=329de9f48b';
+import { formatSize, MAX_FILE } from '../core/chunks.js?v=329de9f48b';
+import { COMMANDS, parseCommand, suggestCommands } from '../core/commands.js?v=329de9f48b';
+import { HAS, emptySearch, matchRecord, parseSearch } from '../core/search.js?v=329de9f48b';
+import { formatDuration } from '../core/call.js?v=329de9f48b';
 
 const GROUP_MS = 7 * 60 * 1000;
 const PAGE = 150;

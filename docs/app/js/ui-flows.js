@@ -1,13 +1,13 @@
 // Invite, join, scan and den management flows.
 
-import { vCheckbox, vRadioGroup } from './controls.js?v=50326ccf65';
-import { h } from './dom.js?v=50326ccf65';
-import { icon } from './icons.js?v=50326ccf65';
-import { confirmDialog, modal, promptDialog } from './ui-modal.js?v=50326ccf65';
-import { encodeQR, qrPath } from '../core/qr.js?v=50326ccf65';
-import { CodeError, findCode, unpackCode } from '../core/invite.js?v=50326ccf65';
-import { wordsFromLink } from '../core/words.js?v=50326ccf65';
-import { MeshError } from '../core/mesh.js?v=50326ccf65';
+import { vCheckbox, vRadioGroup } from './controls.js?v=329de9f48b';
+import { h } from './dom.js?v=329de9f48b';
+import { icon } from './icons.js?v=329de9f48b';
+import { confirmDialog, modal, promptDialog } from './ui-modal.js?v=329de9f48b';
+import { encodeQR, qrPath } from '../core/qr.js?v=329de9f48b';
+import { CodeError, findCode, unpackCode } from '../core/invite.js?v=329de9f48b';
+import { wordsFromLink } from '../core/words.js?v=329de9f48b';
+import { MeshError } from '../core/mesh.js?v=329de9f48b';
 
 const NS = 'http://www.w3.org/2000/svg';
 

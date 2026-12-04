@@ -1,18 +1,18 @@
 // The frame around the chat: den rail, channel sidebar, header, member list,
 // voice panel and user panel, plus menus and popouts.
 
-import { vSlider, vSwitch } from './controls.js?v=50326ccf65';
-import { h, replace } from './dom.js?v=50326ccf65';
-import { icon } from './icons.js?v=50326ccf65';
-import { avatarTraits, nameColor } from '../core/avatar.js?v=50326ccf65';
-import { avatarSrc } from './ui-account.js?v=50326ccf65';
-import { renderHomeSide } from './ui-home.js?v=50326ccf65';
-import { DM_TEXT } from './session.js?v=50326ccf65';
-import { visibleChannels } from '../core/denstate.js?v=50326ccf65';
-import { activeStatus } from '../core/mesh.js?v=50326ccf65';
-import { openMenu } from './menu.js?v=50326ccf65';
-import { notifyItems } from './ui-context.js?v=50326ccf65';
-import { promptDialog } from './ui-modal.js?v=50326ccf65';
+import { vSlider, vSwitch } from './controls.js?v=329de9f48b';
+import { h, replace } from './dom.js?v=329de9f48b';
+import { icon } from './icons.js?v=329de9f48b';
+import { avatarTraits, nameColor } from '../core/avatar.js?v=329de9f48b';
+import { avatarSrc } from './ui-account.js?v=329de9f48b';
+import { renderHomeSide } from './ui-home.js?v=329de9f48b';
+import { DM_TEXT } from './session.js?v=329de9f48b';
+import { visibleChannels } from '../core/denstate.js?v=329de9f48b';
+import { activeStatus } from '../core/mesh.js?v=329de9f48b';
+import { openMenu } from './menu.js?v=329de9f48b';
+import { notifyItems } from './ui-context.js?v=329de9f48b';
+import { promptDialog } from './ui-modal.js?v=329de9f48b';
 
 /** Display color for a member: their accent, or a color from their avatar. */
 export const colorOf = (m, id = '') => m?.accent || nameColor(m?.avatar || id || m?.id || '');

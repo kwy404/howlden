@@ -3,7 +3,7 @@
 
 // VERSION is the asset version stamped by scripts/sync-core.mjs. The pages ask for scripts and
 // styles with ?v=VERSION, so the cache name and the precached URLs change with them.
-const VERSION = '50326ccf65';
+const VERSION = '329de9f48b';
 const CACHE = `howlden-app-${VERSION}`;
 const SHELL = [
   './',

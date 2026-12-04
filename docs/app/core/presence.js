@@ -16,11 +16,11 @@
 // topic, so a stranger on the broker cannot connect. Once the link is open the
 // identity keys are checked on it as on any other link.
 
-import { Emitter } from './mesh.js?v=50326ccf65';
-import { MqttClient } from './mqtt.js?v=50326ccf65';
-import { DEFAULT_BROKERS } from './relay.js?v=50326ccf65';
-import { fromBase64Url, randomBytes, toBase64Url, utf8 } from './bytes.js?v=50326ccf65';
-import { ReplayGuard, openMessage, sealMessage } from './rendezvous.js?v=50326ccf65';
+import { Emitter } from './mesh.js?v=329de9f48b';
+import { MqttClient } from './mqtt.js?v=329de9f48b';
+import { DEFAULT_BROKERS } from './relay.js?v=329de9f48b';
+import { fromBase64Url, randomBytes, toBase64Url, utf8 } from './bytes.js?v=329de9f48b';
+import { ReplayGuard, openMessage, sealMessage } from './rendezvous.js?v=329de9f48b';
 
 export const SECRET_BYTES = 32;
 /** How often to say "here" while someone is missing: quickly at first, then calmly. */

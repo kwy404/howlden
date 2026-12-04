@@ -2,7 +2,7 @@
 // script (docs/seasons.js), which sets data-season on <html>; this module
 // only reads it and offers the seasonal reaction and sticker while it lasts.
 
-import { BASE_REACTIONS, BASE_STICKERS, SEASONAL } from '../core/history.js?v=50326ccf65';
+import { BASE_REACTIONS, BASE_STICKERS, SEASONAL } from '../core/history.js?v=329de9f48b';
 
 /** The season showing right now, or ''. */
 export function season() {

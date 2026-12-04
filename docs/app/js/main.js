@@ -1,20 +1,20 @@
 // howlden app controller: account gate, sessions, routing and rendering.
 
-import { $, frameThrottle, h, replace } from './dom.js?v=50326ccf65';
-import { icon } from './icons.js?v=50326ccf65';
-import { detectLang, translator } from './i18n.js?v=50326ccf65';
-import * as store from './store.js?v=50326ccf65';
-import * as account from './account.js?v=50326ccf65';
-import { Friends } from './friends.js?v=50326ccf65';
-import { DenSession, DM_CALL, DM_TEXT } from './session.js?v=50326ccf65';
-import { MediaManager } from './media.js?v=50326ccf65';
-import { Sounds } from './sounds.js?v=50326ccf65';
-import { createChat } from './ui-chat.js?v=50326ccf65';
-import { createVoice } from './ui-voice.js?v=50326ccf65';
-import { closePopover, renderHeader, renderMembers, renderRail, renderSide } from './ui-shell.js?v=50326ccf65';
-import { renderDmHeader, renderHome } from './ui-home.js?v=50326ccf65';
-import { avatarSrc, loginCard, pinScreen } from './ui-account.js?v=50326ccf65';
-import { confirmDialog, modal, toast } from './ui-modal.js?v=50326ccf65';
+import { $, frameThrottle, h, replace } from './dom.js?v=329de9f48b';
+import { icon } from './icons.js?v=329de9f48b';
+import { detectLang, translator } from './i18n.js?v=329de9f48b';
+import * as store from './store.js?v=329de9f48b';
+import * as account from './account.js?v=329de9f48b';
+import { Friends } from './friends.js?v=329de9f48b';
+import { DenSession, DM_CALL, DM_TEXT } from './session.js?v=329de9f48b';
+import { MediaManager } from './media.js?v=329de9f48b';
+import { Sounds } from './sounds.js?v=329de9f48b';
+import { createChat } from './ui-chat.js?v=329de9f48b';
+import { createVoice } from './ui-voice.js?v=329de9f48b';
+import { closePopover, renderHeader, renderMembers, renderRail, renderSide } from './ui-shell.js?v=329de9f48b';
+import { renderDmHeader, renderHome } from './ui-home.js?v=329de9f48b';
+import { avatarSrc, loginCard, pinScreen } from './ui-account.js?v=329de9f48b';
+import { confirmDialog, modal, toast } from './ui-modal.js?v=329de9f48b';
 import {
   createChannelModal,
   createDenModal,
@@ -23,23 +23,23 @@ import {
   passphraseFlow,
   renameChannelFlow,
   scanModal,
-} from './ui-flows.js?v=50326ccf65';
-import { openSettings, restoreModal } from './ui-settings.js?v=50326ccf65';
-import { initContextMenus } from './menu.js?v=50326ccf65';
-import { initContexts } from './ui-context.js?v=50326ccf65';
-import { initKeys, quickSwitcher, shortcutsSheet } from './ui-keys.js?v=50326ccf65';
-import { inviteModal, joinEntryModal, joinWordsModal } from './ui-pair.js?v=50326ccf65';
-import { wordsFromLink, resolvePhrase } from '../core/words.js?v=50326ccf65';
-import { buildIceServers, RtcLink } from '../core/rtc.js?v=50326ccf65';
-import { newDen, visibleChannels } from '../core/denstate.js?v=50326ccf65';
-import { randomId } from '../core/crypto.js?v=50326ccf65';
-import { directId } from '../core/identity.js?v=50326ccf65';
-import { codeLink, findCode, invitePayload, packCode } from '../core/invite.js?v=50326ccf65';
-import { MeshError } from '../core/mesh.js?v=50326ccf65';
-import { RelayPool } from '../core/presence.js?v=50326ccf65';
-import { plainText } from '../core/markdown.js?v=50326ccf65';
-import { formatDuration, recordingFileName } from '../core/call.js?v=50326ccf65';
-import { formatSize } from '../core/chunks.js?v=50326ccf65';
+} from './ui-flows.js?v=329de9f48b';
+import { openSettings, restoreModal } from './ui-settings.js?v=329de9f48b';
+import { initContextMenus } from './menu.js?v=329de9f48b';
+import { initContexts } from './ui-context.js?v=329de9f48b';
+import { initKeys, quickSwitcher, shortcutsSheet } from './ui-keys.js?v=329de9f48b';
+import { inviteModal, joinEntryModal, joinWordsModal } from './ui-pair.js?v=329de9f48b';
+import { wordsFromLink, resolvePhrase } from '../core/words.js?v=329de9f48b';
+import { buildIceServers, RtcLink } from '../core/rtc.js?v=329de9f48b';
+import { newDen, visibleChannels } from '../core/denstate.js?v=329de9f48b';
+import { randomId } from '../core/crypto.js?v=329de9f48b';
+import { directId } from '../core/identity.js?v=329de9f48b';
+import { codeLink, findCode, invitePayload, packCode } from '../core/invite.js?v=329de9f48b';
+import { MeshError } from '../core/mesh.js?v=329de9f48b';
+import { RelayPool } from '../core/presence.js?v=329de9f48b';
+import { plainText } from '../core/markdown.js?v=329de9f48b';
+import { formatDuration, recordingFileName } from '../core/call.js?v=329de9f48b';
+import { formatSize } from '../core/chunks.js?v=329de9f48b';
 
 const settings = store.loadSettings();
 

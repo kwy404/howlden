@@ -1,8 +1,8 @@
 // The local account: profile, identity keypair, optional PIN lock, backups.
 // The account lives only on this device. There is no server, email or password.
 
-import { createIdentity, createPinLock, deviceKey, exportBackup, importBackup, importIdentity, openPinLock, seal, unseal } from '../core/identity.js?v=50326ccf65';
-import * as store from './store.js?v=50326ccf65';
+import { createIdentity, createPinLock, deviceKey, exportBackup, importBackup, importIdentity, openPinLock, seal, unseal } from '../core/identity.js?v=329de9f48b';
+import * as store from './store.js?v=329de9f48b';
 
 const COOKIE = 'howlden_account';
 

@@ -3,8 +3,8 @@
 // direct conversation) that has a secret stays reachable: while the app is
 // open it listens for its members and connects to them by itself.
 
-import { DIRECT_MEMBERS, Emitter, MAX_MEMBERS, Mesh, MeshError } from '../core/mesh.js?v=50326ccf65';
-import { RtcLink } from '../core/rtc.js?v=50326ccf65';
+import { DIRECT_MEMBERS, Emitter, MAX_MEMBERS, Mesh, MeshError } from '../core/mesh.js?v=329de9f48b';
+import { RtcLink } from '../core/rtc.js?v=329de9f48b';
 import {
   HistorySync,
   REACTIONS,
@@ -20,16 +20,16 @@ import {
   votePoll,
   sortRecords,
   toggleReaction,
-} from '../core/history.js?v=50326ccf65';
-import { channelName, denConfig, mergeDen, visibleChannels } from '../core/denstate.js?v=50326ccf65';
-import { decryptBytes, decryptJSON, deriveKey, encryptBytes, encryptJSON, keyCheck, randomId, verifyKeyCheck } from '../core/crypto.js?v=50326ccf65';
-import { codeLink, invitePayload, packCode, replyPayload } from '../core/invite.js?v=50326ccf65';
-import { Assembler, CHUNK_SIZE, MAX_FILE, decodeChunk, encodeChunk, slices } from '../core/chunks.js?v=50326ccf65';
-import { mentions } from '../core/markdown.js?v=50326ccf65';
-import { checkProof, nonce, proveIdentity } from '../core/identity.js?v=50326ccf65';
-import { Rejoin, Room, mergeSecrets, newSecret } from '../core/presence.js?v=50326ccf65';
-import { RateLimit } from '../core/call.js?v=50326ccf65';
-import * as store from './store.js?v=50326ccf65';
+} from '../core/history.js?v=329de9f48b';
+import { channelName, denConfig, mergeDen, visibleChannels } from '../core/denstate.js?v=329de9f48b';
+import { decryptBytes, decryptJSON, deriveKey, encryptBytes, encryptJSON, keyCheck, randomId, verifyKeyCheck } from '../core/crypto.js?v=329de9f48b';
+import { codeLink, invitePayload, packCode, replyPayload } from '../core/invite.js?v=329de9f48b';
+import { Assembler, CHUNK_SIZE, MAX_FILE, decodeChunk, encodeChunk, slices } from '../core/chunks.js?v=329de9f48b';
+import { mentions } from '../core/markdown.js?v=329de9f48b';
+import { checkProof, nonce, proveIdentity } from '../core/identity.js?v=329de9f48b';
+import { Rejoin, Room, mergeSecrets, newSecret } from '../core/presence.js?v=329de9f48b';
+import { RateLimit } from '../core/call.js?v=329de9f48b';
+import * as store from './store.js?v=329de9f48b';
 
 const PLAIN_TYPES = new Set(['key', 'key-ok', 'key-bad', 'id-hello', 'id-proof']);
 export const DM_TEXT = 'c0de0001';

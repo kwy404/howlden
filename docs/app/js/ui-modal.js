@@ -1,7 +1,7 @@
 // Modal dialogs, confirmations, prompts and toasts.
 
-import { h } from './dom.js?v=50326ccf65';
-import { icon } from './icons.js?v=50326ccf65';
+import { h } from './dom.js?v=329de9f48b';
+import { icon } from './icons.js?v=329de9f48b';
 
 let counter = 0;
 

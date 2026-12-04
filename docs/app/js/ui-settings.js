@@ -1,18 +1,18 @@
 // The settings screen: profile, account, voice and video, connection,
 // privacy, notifications, language and appearance.
 
-import { h, replace } from './dom.js?v=50326ccf65';
-import { icon } from './icons.js?v=50326ccf65';
-import { confirmDialog, modal, promptDialog, toast } from './ui-modal.js?v=50326ccf65';
-import { avatarPicker } from './ui-account.js?v=50326ccf65';
-import { keyName } from './ui-shell.js?v=50326ccf65';
-import { LANGS } from './i18n.js?v=50326ccf65';
-import { STUN_SERVERS, parseTurn } from '../core/rtc.js?v=50326ccf65';
-import { BackupError } from '../core/identity.js?v=50326ccf65';
-import { SOUND_NAMES } from './sounds.js?v=50326ccf65';
-import { VERSION } from '../core/version.js?v=50326ccf65';
-import { activeStatus } from '../core/mesh.js?v=50326ccf65';
-import { filePicker, vRadioGroup, vSelect, vSlider, vSwatches, vSwitch, vTime } from './controls.js?v=50326ccf65';
+import { h, replace } from './dom.js?v=329de9f48b';
+import { icon } from './icons.js?v=329de9f48b';
+import { confirmDialog, modal, promptDialog, toast } from './ui-modal.js?v=329de9f48b';
+import { avatarPicker } from './ui-account.js?v=329de9f48b';
+import { keyName } from './ui-shell.js?v=329de9f48b';
+import { LANGS } from './i18n.js?v=329de9f48b';
+import { STUN_SERVERS, parseTurn } from '../core/rtc.js?v=329de9f48b';
+import { BackupError } from '../core/identity.js?v=329de9f48b';
+import { SOUND_NAMES } from './sounds.js?v=329de9f48b';
+import { VERSION } from '../core/version.js?v=329de9f48b';
+import { activeStatus } from '../core/mesh.js?v=329de9f48b';
+import { filePicker, vRadioGroup, vSelect, vSlider, vSwatches, vSwitch, vTime } from './controls.js?v=329de9f48b';
 
 const SECTIONS = [
   ['user', [['profile', 'edit'], ['account', 'lock'], ['privacy', 'shield']]],

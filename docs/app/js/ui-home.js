@@ -1,14 +1,14 @@
 // Home: friends list, direct messages, and the first steps for new dens.
 
-import { vSwitch } from './controls.js?v=50326ccf65';
-import { h, replace } from './dom.js?v=50326ccf65';
-import { icon } from './icons.js?v=50326ccf65';
-import { avatarImg, chatTools } from './ui-shell.js?v=50326ccf65';
-import { stickerEl } from './stickers.js?v=50326ccf65';
-import { season, seasonAvailable, seasonLabel, setSeasonOff } from './seasonal.js?v=50326ccf65';
-import { avatarTraits } from '../core/avatar.js?v=50326ccf65';
-import { DM_TEXT } from './session.js?v=50326ccf65';
-import { MAX_MEMBERS, activeStatus } from '../core/mesh.js?v=50326ccf65';
+import { vSwitch } from './controls.js?v=329de9f48b';
+import { h, replace } from './dom.js?v=329de9f48b';
+import { icon } from './icons.js?v=329de9f48b';
+import { avatarImg, chatTools } from './ui-shell.js?v=329de9f48b';
+import { stickerEl } from './stickers.js?v=329de9f48b';
+import { season, seasonAvailable, seasonLabel, setSeasonOff } from './seasonal.js?v=329de9f48b';
+import { avatarTraits } from '../core/avatar.js?v=329de9f48b';
+import { DM_TEXT } from './session.js?v=329de9f48b';
+import { MAX_MEMBERS, activeStatus } from '../core/mesh.js?v=329de9f48b';
 
 const ago = (app, ts) => {
   if (!ts) return '';

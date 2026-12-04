@@ -2770,6 +2770,30 @@ h5.md-h {
   color: var(--ok);
 }
 
+/* People who joined with the same den words, one row each. */
+.joined-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.joined-list:empty {
+  display: none;
+}
+
+.joined-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--ok);
+  font-size: 14px;
+}
+
 .callout-warn {
   display: flex;
   gap: 8px;
