@@ -561,7 +561,7 @@ try {
   // Stickers, live reactions, music mode, recording and push to talk in that call
   {
     await gabi.page.click('.composer-sticker');
-    await gabi.page.click('.sticker-picker .sticker-pick >> nth=1');
+    await gabi.page.click('.sticker-picker .sticker-pick[aria-label="Luna howls at the moon"]');
     await waitFor(ana, () => !!document.querySelector('.msg-content .sticker-howl[role="img"]'));
     ok((await ana.page.locator('.msg-content .sticker-howl').getAttribute('aria-label')) === 'Luna howls at the moon', 'the sticker has a label');
     log('a sticker drawn for howlden arrives and plays on the other side');
