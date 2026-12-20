@@ -167,7 +167,7 @@ export function topbar(p) {
     <div class="lk-top-right">
       <button type="button" class="lk-search-btn" data-search-open v-hotkey="mod+k" aria-haspopup="dialog" aria-label="${t.searchSite}">${icon('search')}<span class="lk-search-label">${t.search}</span><kbd class="kbd kbd-xs">Ctrl K</kbd></button>
       ${langMenu(p)}
-      <a href="${GITHUB}" class="lk-icon-btn lk-hide-xs" aria-label="${t.github}">${icon('github')}</a>
+      <a class="lk-icon-btn lk-hide-xs" href="https://github.com/sponsors/kwy404" rel="noopener" aria-label="Sponsor" title="Sponsor"><svg class="ic" viewBox="0 0 24 24" style="fill:#ea4aaa;stroke:none" aria-hidden="true" focusable="false"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.2 0 4 1.2 5.4 3.1 1.4-1.9 3.2-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg></a><a href="${GITHUB}" class="lk-icon-btn lk-hide-xs" aria-label="${t.github}">${icon('github')}</a>
       <button type="button" class="lk-icon-btn lk-theme" v-theme-toggle aria-label="${t.theme}" title="${t.theme}">${icon('sun', 'ic lk-ti-light')}${icon('moon', 'ic lk-ti-dark')}</button>
       <a href="${p.base}app/" class="lk-btn lk-btn-sm lk-open-btn">${icon('radio')}<span>${t.open}</span></a>
       <button type="button" class="lk-icon-btn lk-nav-btn" aria-controls="lk-nav" :aria-expanded="open ? 'true' : 'false'" aria-expanded="false" @click="open = !open" aria-label="${t.menu}">${icon('menu')}</button>
